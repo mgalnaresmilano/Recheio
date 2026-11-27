@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Substituto__c</fullName>
+    <label>Artigo substituto</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Product2</referenceTo>
+    <relationshipLabel>Artigo substituto</relationshipLabel>
+    <relationshipName>Recheio_Substituidos</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

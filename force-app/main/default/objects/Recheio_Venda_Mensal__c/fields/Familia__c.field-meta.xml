@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Familia__c</fullName>
+    <label>Família</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Mercearia</fullName>
+                <default>false</default>
+                <label>Mercearia</label>
+            </value>
+            <value>
+                <fullName>Congelados</fullName>
+                <default>false</default>
+                <label>Congelados</label>
+            </value>
+            <value>
+                <fullName>Frutas e legumes</fullName>
+                <default>false</default>
+                <label>Frutas e legumes</label>
+            </value>
+            <value>
+                <fullName>Laticínios e ovos</fullName>
+                <default>false</default>
+                <label>Laticínios e ovos</label>
+            </value>
+            <value>
+                <fullName>Talho e charcutaria</fullName>
+                <default>false</default>
+                <label>Talho e charcutaria</label>
+            </value>
+            <value>
+                <fullName>Peixaria</fullName>
+                <default>false</default>
+                <label>Peixaria</label>
+            </value>
+            <value>
+                <fullName>Bebidas</fullName>
+                <default>false</default>
+                <label>Bebidas</label>
+            </value>
+            <value>
+                <fullName>Garrafeira</fullName>
+                <default>false</default>
+                <label>Garrafeira</label>
+            </value>
+            <value>
+                <fullName>Detergentes e higiene</fullName>
+                <default>false</default>
+                <label>Detergentes e higiene</label>
+            </value>
+            <value>
+                <fullName>Descartáveis</fullName>
+                <default>false</default>
+                <label>Descartáveis</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Modo_Abastecimento__c</fullName>
+    <label>Modo de abastecimento</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Cash &amp; Carry</fullName>
+                <default>false</default>
+                <label>Cash &amp; Carry</label>
+            </value>
+            <value>
+                <fullName>Entrega Masterchef</fullName>
+                <default>false</default>
+                <label>Entrega Masterchef</label>
+            </value>
+            <value>
+                <fullName>Misto</fullName>
+                <default>false</default>
+                <label>Misto</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

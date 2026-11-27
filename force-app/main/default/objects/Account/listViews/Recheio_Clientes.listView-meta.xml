@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Clientes</fullName>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>Recheio_Segmento__c</columns>
+    <columns>Recheio_Territorio__c</columns>
+    <columns>Recheio_Canal__c</columns>
+    <columns>Recheio_Estado_Cliente__c</columns>
+    <columns>Recheio_Faturacao_12M__c</columns>
+    <columns>Recheio_Fim_Cardex__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>ACCOUNT.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Account.Recheio_Cliente</value>
+    </filters>
+    <label>Clientes Recheio</label>
+</ListView>

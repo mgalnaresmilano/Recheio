@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Opportunity</entityName>
+    <fieldName>StageName</fieldName>
+    <masterLabel>Proposta comercial Recheio</masterLabel>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Confirmar a necessidade: renovação, novo cliente ou concurso. Rever o Cardex vigente e a faturação dos últimos 12 meses.&lt;/p&gt;</info>
+        <picklistValueName>Identificação</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Criar a proposta a partir do catálogo Recheio. O preço vem da política: PVP da loja, Cardex do cliente e custo.&lt;/p&gt;</info>
+        <picklistValueName>Preparação da proposta</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Rever o semáforo de markup. As linhas em vermelho precisam de justificação ou de um artigo substituto.&lt;/p&gt;</info>
+        <picklistValueName>Validação de margem</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;A proposta está com a Comercial. O envio ao cliente fica bloqueado até à aprovação.&lt;/p&gt;</info>
+        <picklistValueName>Em aprovação</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Documento enviado ao cliente com o modelo da insígnia (Recheio ou Masterchef).&lt;/p&gt;</info>
+        <picklistValueName>Proposta enviada</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Cada contraproposta é uma nova versão. Comparar v1 e v2 antes de voltar a submeter.&lt;/p&gt;</info>
+        <picklistValueName>Em negociação</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Proposta aceite: o Cardex é criado como contrato e enviado para SAP/POS.&lt;/p&gt;</info>
+        <picklistValueName>Adjudicada</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Registar o motivo de perda e o concorrente.&lt;/p&gt;</info>
+        <picklistValueName>Perdida</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>Recheio_Proposta_Comercial</recordTypeName>
+</PathAssistant>

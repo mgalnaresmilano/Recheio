@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Cardex_a_expirar</fullName>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>Recheio_Fim_Cardex__c</columns>
+    <columns>Recheio_Dias_Fim_Cardex__c</columns>
+    <columns>Recheio_Faturacao_12M__c</columns>
+    <columns>Recheio_Territorio__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>ACCOUNT.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Account.Recheio_Cliente</value>
+    </filters>
+    <filters>
+        <field>Recheio_Fim_Cardex__c</field>
+        <operation>equals</operation>
+        <value>NEXT_N_DAYS:60</value>
+    </filters>
+    <label>Cardex a expirar (60 dias)</label>
+</ListView>

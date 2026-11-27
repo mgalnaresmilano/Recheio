@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Cumprimento_Objetivo__c</fullName>
+    <label>Cumprimento do objetivo</label>
+    <formula>IF(OR(ISBLANK(Recheio_Objetivo_Anual__c), Recheio_Objetivo_Anual__c = 0), NULL, Recheio_Faturacao_12M__c / Recheio_Objetivo_Anual__c)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <precision>18</precision>
+    <scale>1</scale>
+    <type>Percent</type>
+</CustomField>

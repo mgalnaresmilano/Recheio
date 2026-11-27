@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Plataforma__c</fullName>
+    <label>Plataforma</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Lisboa</fullName>
+                <default>false</default>
+                <label>Lisboa</label>
+            </value>
+            <value>
+                <fullName>Porto</fullName>
+                <default>false</default>
+                <label>Porto</label>
+            </value>
+            <value>
+                <fullName>Tavira</fullName>
+                <default>false</default>
+                <label>Tavira</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

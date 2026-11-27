@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Origem__c</fullName>
+    <label>Origem</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Alerta de renovação</fullName>
+                <default>false</default>
+                <label>Alerta de renovação</label>
+            </value>
+            <value>
+                <fullName>Visita</fullName>
+                <default>false</default>
+                <label>Visita</label>
+            </value>
+            <value>
+                <fullName>Pedido do cliente</fullName>
+                <default>false</default>
+                <label>Pedido do cliente</label>
+            </value>
+            <value>
+                <fullName>Concurso</fullName>
+                <default>false</default>
+                <label>Concurso</label>
+            </value>
+            <value>
+                <fullName>Campanha</fullName>
+                <default>false</default>
+                <label>Campanha</label>
+            </value>
+            <value>
+                <fullName>Portal B2B</fullName>
+                <default>false</default>
+                <label>Portal B2B</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

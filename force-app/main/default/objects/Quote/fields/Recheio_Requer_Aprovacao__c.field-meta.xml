@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Requer_Aprovacao__c</fullName>
+    <label>Requer aprovação</label>
+    <formula>OR(Recheio_Linhas_Vermelho__c &gt; 0, Recheio_Linhas_Desconto__c &gt; 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <type>Checkbox</type>
+</CustomField>

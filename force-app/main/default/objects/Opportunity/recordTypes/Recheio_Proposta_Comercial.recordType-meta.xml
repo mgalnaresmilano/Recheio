@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Proposta_Comercial</fullName>
+    <active>true</active>
+    <businessProcess>Recheio_Venda_Recheio</businessProcess>
+    <compactLayoutAssignment>Recheio_Proposta_Comercial</compactLayoutAssignment>
+    <description>Proposta comercial Recheio: renovação de Cardex, novo cliente, concurso ou pedido pontual.</description>
+    <label>Proposta comercial</label>
+    <picklistValues>
+        <picklist>Recheio_Tipo__c</picklist>
+        <values>
+            <fullName>Renovação de Cardex</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Novo cliente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Concurso</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pedido pontual</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Venda cruzada</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Recheio_Origem__c</picklist>
+        <values>
+            <fullName>Alerta de renovação</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Visita</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pedido do cliente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Concurso</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Campanha</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Portal B2B</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Recheio_Canal__c</picklist>
+        <values>
+            <fullName>Cash &amp; Carry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Masterchef (entrega)</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Recheio_Loja__c</picklist>
+        <values>
+            <fullName>Alfragide</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Amadora</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sintra</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cascais</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loures</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Setúbal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Albufeira</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Porto</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Recheio_Estado_Aprovacao__c</picklist>
+        <values>
+            <fullName>Não requerida</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pendente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Em aprovação</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Aprovada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejeitada</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Recheio_Motivo_Perda__c</picklist>
+        <values>
+            <fullName>Preço</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sortido</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Serviço e entrega</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Concorrente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem decisão</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Recheio_Concorrente__c</picklist>
+        <values>
+            <fullName>Makro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Aviludo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sogenave</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Garcias</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outro</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

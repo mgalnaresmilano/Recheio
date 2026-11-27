@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Profile xmlns="http://soap.sforce.com/2006/04/metadata">
+    <custom>false</custom>
+    <layoutAssignments>
+        <layout>Account-Recheio Cliente</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-Recheio Cliente</layout>
+        <recordType>Account.Recheio_Cliente</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Opportunity-Recheio Proposta Comercial</layout>
+        <recordType>Opportunity.Recheio_Proposta_Comercial</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Quote-Recheio Proposta</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>QuoteLineItem-Recheio Linha Proposta</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Product2-Recheio Artigo</layout>
+    </layoutAssignments>
+    <recordTypeVisibilities>
+        <default>true</default>
+        <recordType>Account.Recheio_Cliente</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>true</default>
+        <recordType>Opportunity.Recheio_Proposta_Comercial</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+</Profile>
