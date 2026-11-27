@@ -1,0 +1,1013 @@
+<template>
+    <div class={classePainel}>
+        <!-- Barra de marca -->
+        <header class="barra-marca">
+            <div class="barra-marca-esq">
+                <img class="logo" src={logoUrl} alt="Recheio" />
+                <span class="barra-sep" aria-hidden="true"></span>
+                <span class="barra-produto">Painel Comercial</span>
+            </div>
+        </header>
+
+        <!-- O seu dia -->
+        <section class="hero" aria-label="O seu dia">
+            <svg class="hero-arcos" viewBox="0 0 16 16" aria-hidden="true">
+                <path d={iconeRecheio}></path>
+            </svg>
+            <div class="hero-principal">
+                <p class="hero-data">{dataHoje}</p>
+                <h1 class="hero-titulo">{saudacao}, {nomeComercial}</h1>
+                <p class="hero-sub">{subtituloHero}</p>
+                <div class="hero-stats">
+                    <template for:each={diaStats} for:item="s">
+                        <button key={s.id} type="button" class="stat" data-id={s.id} onclick={handleDiaStat} aria-label={s.aria}>
+                            <span class="stat-icone">
+                                <lightning-icon icon-name={s.icone} size="x-small" variant="inverse"></lightning-icon>
+                            </span>
+                            <span class="stat-texto">
+                                <span class="stat-valor">{s.valor}</span>
+                                <span class="stat-label">{s.label}</span>
+                                <span class="stat-detalhe">{s.detalhe}</span>
+                            </span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+            <div class="hero-lateral">
+                <div class="objetivo dados">
+                    <div class="gauge-wrap">
+                        <svg class="gauge" viewBox="0 0 84 84" role="img" aria-label={gauge.aria}>
+                            <circle class="gauge-trilho" cx="42" cy="42" r="34"></circle>
+                            <circle
+                                class="gauge-valor"
+                                cx="42"
+                                cy="42"
+                                r="34"
+                                stroke-dasharray={gauge.dash}
+                                stroke-dashoffset={gauge.offset}
+                                transform="rotate(-90 42 42)"
+                            ></circle>
+                        </svg>
+                        <span class="gauge-pct">{gauge.pct}</span>
+                    </div>
+                    <div class="objetivo-texto">
+                        <p class="objetivo-label">{rotuloObjetivo}</p>
+                        <p class="objetivo-valor">{gauge.real}<span class="objetivo-meta"> de {gauge.meta}</span></p>
+                        <p class="objetivo-proj">{gauge.projecao}</p>
+                    </div>
+                </div>
+                <div class="filtros-hero">
+                    <div class="segmentado" role="group" aria-label="Canal">
+                        <template for:each={opcoesCanal} for:item="o">
+                            <button key={o.valor} type="button" class={o.classe} aria-pressed={o.pressed} data-valor={o.valor} onclick={handleCanal}>
+                                {o.label}
+                            </button>
+                        </template>
+                    </div>
+                    <div class="filtros-hero-linha">
+                        <div class="segmentado" role="group" aria-label="Período">
+                            <template for:each={opcoesPeriodo} for:item="o">
+                                <button key={o.valor} type="button" class={o.classe} aria-pressed={o.pressed} data-valor={o.valor} onclick={handlePeriodo}>
+                                    {o.label}
+                                </button>
+                            </template>
+                        </div>
+                        <button type="button" class={classeAtualizar} onclick={handleAtualizar} aria-label="Atualizar dados" title="Atualizar dados">
+                            <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                        </button>
+                        <span class="atualizado" role="status">{textoEstadoDados}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agenda e ações -->
+        <div class="linha">
+            <article class="cartao col-7" data-ancora="agenda">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Agenda de hoje</h2>
+                        <p class="cartao-sub">{resumoAgenda}</p>
+                    </div>
+                    <span class="progresso-dia" aria-hidden="true">
+                        <span class="progresso-dia-fill" style={progressoAgendaEstilo}></span>
+                    </span>
+                </header>
+                <ol class="agenda">
+                    <template for:each={agendaItens} for:item="a">
+                        <li key={a.id} class={a.classe}>
+                            <span class="agenda-hora">
+                                <strong>{a.hora}</strong>
+                                <span>{a.fim}</span>
+                            </span>
+                            <span class="agenda-marco" aria-hidden="true">
+                                <span class="agenda-ponto">
+                                    <lightning-icon icon-name={a.icone} size="xx-small"></lightning-icon>
+                                </span>
+                            </span>
+                            <div class="agenda-corpo">
+                                <p class="agenda-titulo">
+                                    <span>{a.titulo}</span>
+                                    <span class={a.estadoClasse}>{a.estadoLabel}</span>
+                                </p>
+                                <p class="agenda-meta">{a.tipoLabel} · {a.local} · <span class="agenda-objetivo">{a.objetivo}</span></p>
+                            </div>
+                            <div class="agenda-acoes">
+                                <template lwc:if={a.podeCheckin}>
+                                    <button type="button" class="btn-mini" data-id={a.id} onclick={handleCheckin} aria-label={a.ariaCheckin}>Check-in</button>
+                                </template>
+                            </div>
+                        </li>
+                    </template>
+                </ol>
+            </article>
+
+            <article class="cartao col-5" data-ancora="acoes">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Ações prioritárias</h2>
+                        <p class="cartao-sub">Ordenadas pelo impacto no seu dia</p>
+                    </div>
+                    <span class="badge-contagem" aria-label="Tarefas pendentes">{acoesPendentes}</span>
+                </header>
+                <ul class="acoes">
+                    <template for:each={acoesVisiveis} for:item="a">
+                        <li key={a.id} class={a.classe}>
+                            <span class={a.iconeClasse}>
+                                <lightning-icon icon-name={a.icone} size="x-small"></lightning-icon>
+                            </span>
+                            <div class="acao-corpo">
+                                <p class="acao-titulo">{a.titulo}</p>
+                                <p class="acao-desc">{a.descricao}</p>
+                            </div>
+                            <button type="button" class="btn-acao" data-id={a.id} onclick={handleAcao} disabled={a.desativado} aria-label={a.aria}>
+                                <template lwc:if={a.aProcessar}>
+                                    <span class="spinner-mini" aria-hidden="true"></span>
+                                </template>
+                                <template lwc:elseif={a.feita}>
+                                    <lightning-icon icon-name="utility:check" size="xx-small" variant="inverse"></lightning-icon>
+                                </template>
+                                <template lwc:else>{a.cta}</template>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+                <template lwc:if={semAcoes}>
+                    <div class="vazio vazio_ok">
+                        <lightning-icon icon-name="utility:success" size="small" class="ico-verde"></lightning-icon>
+                        <p>Tudo em dia. Bom trabalho!</p>
+                    </div>
+                </template>
+            </article>
+        </div>
+
+        <!-- KPIs da carteira -->
+        <section class="kpis" aria-label="Indicadores da carteira">
+            <template for:each={kpis} for:item="k">
+                <button key={k.id} type="button" class={k.classe} style={k.estilo} data-id={k.id} onclick={handleKpi} aria-label={k.aria}>
+                    <span class="kpi-cab">
+                        <span class="kpi-icone">
+                            <lightning-icon icon-name={k.icone} size="x-small"></lightning-icon>
+                        </span>
+                        <span class="kpi-label">{k.label}</span>
+                        <lightning-icon icon-name="utility:chevronright" size="xx-small" class="kpi-seta"></lightning-icon>
+                    </span>
+                    <span class="kpi-valor">{k.valor}<span class="kpi-sufixo">{k.sufixo}</span></span>
+                    <span class={k.tendenciaClasse}>{k.tendencia}</span>
+                    <span class="kpi-sub">{k.sub}</span>
+                    <svg class="kpi-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="spark-area" d={k.sparkArea}></path>
+                        <polyline class="spark-linha" points={k.sparkPontos}></polyline>
+                    </svg>
+                </button>
+            </template>
+        </section>
+
+        <!-- Território e clientes -->
+        <div class="linha">
+            <article class="cartao col-6 dados" data-ancora="territorio">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Território {territorio}</h2>
+                        <p class="cartao-sub">{legendaTerritorio}</p>
+                    </div>
+                    <div class="legenda-mini" aria-hidden="true">
+                        <span><span class="ponto ponto_verde"></span>≥ 100%</span>
+                        <span><span class="ponto ponto_amarelo"></span>90–99%</span>
+                        <span><span class="ponto ponto_vermelho"></span>&lt; 90%</span>
+                    </div>
+                </header>
+                <div class="mapa" onmouseleave={handleZonaLeave}>
+                    <svg class="mapa-svg" viewBox="0 0 480 260" role="group" aria-label="Mapa esquemático do território com o desempenho por zona">
+                        <rect class="mapa-agua" x="0" y="0" width="480" height="260"></rect>
+                        <path class="mapa-terra" d={mapaTerra}></path>
+                        <text class="mapa-rotulo-agua" x="318" y="244">Rio Tejo</text>
+                        <text class="mapa-rotulo-agua" x="12" y="250">Oceano Atlântico</text>
+                        <g class="mapa-loja" aria-hidden="true">
+                            <circle class="mapa-loja-fundo" cx={lojaMapa.cx} cy={lojaMapa.cy} r="13"></circle>
+                            <path class="mapa-loja-icone" d={iconeRecheio} transform={lojaMapa.transform}></path>
+                            <text class="mapa-loja-texto" x={lojaMapa.labelX} y={lojaMapa.labelY}>{lojaMapa.nome}</text>
+                        </g>
+                        <template for:each={zonasMapa} for:item="z">
+                            <g
+                                key={z.id}
+                                class={z.classe}
+                                data-id={z.id}
+                                tabindex="0"
+                                role="button"
+                                aria-label={z.aria}
+                                onmouseenter={handleZonaEnter}
+                                onfocus={handleZonaEnter}
+                                onblur={handleZonaLeave}
+                                onclick={handleZonaClick}
+                                onkeydown={handleZonaTecla}
+                            >
+                                <circle class="zona-halo" cx={z.x} cy={z.y} r={z.raioHalo}></circle>
+                                <circle class="zona-bolha" cx={z.x} cy={z.y} r={z.raio}></circle>
+                                <text class="zona-pct" x={z.x} y={z.pctY} text-anchor="middle">{z.pctTexto}</text>
+                                <text class="zona-nome" x={z.x} y={z.labelY} text-anchor="middle">{z.nome}</text>
+                                <template lwc:if={z.temRisco}>
+                                    <circle class="zona-risco" cx={z.riscoX} cy={z.riscoY} r="8"></circle>
+                                    <text class="zona-risco-texto" x={z.riscoX} y={z.riscoTextoY} text-anchor="middle">{z.risco}</text>
+                                </template>
+                            </g>
+                        </template>
+                    </svg>
+                    <template lwc:if={zonaTooltip}>
+                        <div class="tooltip tooltip_mapa" style={zonaTooltip.estilo}>
+                            <p class="tt-titulo">{zonaTooltip.nome}</p>
+                            <p class="tt-linha">{zonaTooltip.tooltip.linha1}</p>
+                            <p class="tt-linha">{zonaTooltip.tooltip.linha2}</p>
+                            <p class="tt-linha tt-forte">{zonaTooltip.tooltip.linha3}</p>
+                        </div>
+                    </template>
+                </div>
+                <p class="nota">Clique numa zona para filtrar os clientes. O número a vermelho indica clientes em risco.</p>
+            </article>
+
+            <article class="cartao col-6 dados" data-ancora="clientes">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Clientes da carteira</h2>
+                        <p class="cartao-sub">Faturação dos últimos 90 dias e variação face ao trimestre anterior</p>
+                    </div>
+                </header>
+                <div class="abas-linha">
+                    <div class="abas" role="tablist" aria-label="Vista de clientes">
+                        <template for:each={abasClientes} for:item="a">
+                            <button key={a.id} type="button" role="tab" class={a.classe} aria-selected={a.selecionada} data-id={a.id} onclick={handleAbaClientes}>
+                                <span>{a.label}</span>
+                                <template lwc:if={a.contagem}>
+                                    <span class="aba-contagem">{a.contagem}</span>
+                                </template>
+                            </button>
+                        </template>
+                    </div>
+                    <template lwc:if={zonaFiltro}>
+                        <button type="button" class="chip-filtro" onclick={limparZona} aria-label="Remover o filtro de zona">
+                            <span>Zona: {zonaFiltroNome}</span>
+                            <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                        </button>
+                    </template>
+                </div>
+                <ul class="clientes">
+                    <template for:each={clientesLista} for:item="c">
+                        <li key={c.id} class={c.classe}>
+                            <span class={c.avatarClasse} aria-hidden="true">{c.iniciais}</span>
+                            <div class="cliente-info">
+                                <p class="cliente-nome">{c.nome}</p>
+                                <p class="cliente-meta">{c.meta}</p>
+                                <p class="cliente-badges">
+                                    <span class={c.ultimaClasse}>{c.ultimaTexto}</span>
+                                    <template lwc:if={c.temCardex}>
+                                        <span class={c.cardexClasse}>{c.cardexTexto}</span>
+                                    </template>
+                                    <template lwc:if={c.visitaAgendada}>
+                                        <span class="mini-badge mini-badge_verde">Visita amanhã</span>
+                                    </template>
+                                </p>
+                            </div>
+                            <div class="cliente-numeros">
+                                <span class="cliente-fat">{c.fatTexto}</span>
+                                <span class={c.variacaoClasse}>{c.variacaoTexto}</span>
+                            </div>
+                            <div class="cliente-acoes">
+                                <button type="button" class="btn-icone" data-acao="ligar" data-id={c.id} onclick={handleClienteAcao} aria-label={c.ariaLigar} title="Ligar">
+                                    <lightning-icon icon-name="utility:call" size="xx-small"></lightning-icon>
+                                </button>
+                                <button type="button" class="btn-icone" data-acao="agendar" data-id={c.id} onclick={handleClienteAcao} aria-label={c.ariaAgendar} title="Agendar visita">
+                                    <lightning-icon icon-name="utility:event" size="xx-small"></lightning-icon>
+                                </button>
+                                <button type="button" class="btn-icone" data-acao="proposta" data-id={c.id} onclick={handleClienteAcao} aria-label={c.ariaProposta} title="Nova proposta">
+                                    <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                                </button>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+                <template lwc:if={semClientes}>
+                    <div class="vazio"><p>Nenhum cliente nesta vista.</p></div>
+                </template>
+            </article>
+        </div>
+
+        <!-- Evolução e funil -->
+        <div class="linha">
+            <article class="cartao col-8 dados" data-ancora="evolucao">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Evolução da carteira</h2>
+                        <p class="cartao-sub">Últimos 12 meses · clique num mês para ver o funil desse mês</p>
+                    </div>
+                    <div class="cab-direita">
+                        <template lwc:if={modoFaturacao}>
+                            <div class="legenda" aria-hidden="true">
+                                <span class="legenda-item legenda-item_fixo"><span class="ponto ponto_fat"></span>Faturação</span>
+                                <span class="legenda-item legenda-item_fixo"><span class="traco"></span>Objetivo</span>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <div class="legenda">
+                                <button type="button" class={legendaEnviadasClasse} aria-pressed={enviadasPressed} onclick={toggleEnviadas}>
+                                    <span class="ponto ponto_env"></span>Enviadas
+                                </button>
+                                <button type="button" class={legendaAdjudicadasClasse} aria-pressed={adjudicadasPressed} onclick={toggleAdjudicadas}>
+                                    <span class="ponto ponto_adj"></span>Adjudicadas
+                                </button>
+                            </div>
+                        </template>
+                        <div class="segmentado segmentado_claro" role="group" aria-label="Métrica do gráfico">
+                            <template for:each={modosEvolucao} for:item="m">
+                                <button key={m.id} type="button" class={m.classe} aria-pressed={m.pressed} data-id={m.id} onclick={handleModoEvolucao}>
+                                    {m.label}
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </header>
+                <div class="grafico" onmouseleave={limparHover}>
+                    <svg class="grafico-svg" viewBox="0 0 680 240" role="img" aria-label={grafico.aria}>
+                        <rect class="banda" x={grafico.banda.x} y={grafico.banda.y} width={grafico.banda.w} height={grafico.banda.h} rx="6"></rect>
+                        <template lwc:if={grafico.selecao}>
+                            <rect class="selecao-mes" x={grafico.selecao.x} y={grafico.selecao.y} width={grafico.selecao.w} height={grafico.selecao.h} rx="6"></rect>
+                        </template>
+                        <template for:each={grafico.eixoY} for:item="g">
+                            <g key={g.key}>
+                                <line class="grelha" x1={g.x1} x2={g.x2} y1={g.y} y2={g.y}></line>
+                                <text class="eixo-texto" x="40" y={g.yTexto} text-anchor="end">{g.label}</text>
+                            </g>
+                        </template>
+                        <template for:each={grafico.eixoX} for:item="m">
+                            <text key={m.key} class={m.classe} x={m.x} y={m.y} text-anchor="middle">{m.label}</text>
+                        </template>
+                        <template lwc:if={modoFaturacao}>
+                            <template for:each={grafico.barras} for:item="b">
+                                <rect key={b.key} class={b.classe} x={b.x} y={b.y} width={b.w} height={b.h} rx="4"></rect>
+                            </template>
+                            <rect
+                                class="barra-projecao"
+                                x={grafico.projecao.x}
+                                y={grafico.projecao.y}
+                                width={grafico.projecao.w}
+                                height={grafico.projecao.h}
+                                rx="4"
+                            ></rect>
+                            <path class="linha-objetivo" d={grafico.linhaObjetivo}></path>
+                            <template for:each={grafico.pontosObjetivo} for:item="o">
+                                <circle key={o.key} class="ponto-objetivo" cx={o.cx} cy={o.cy} r="2.5"></circle>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <template lwc:if={mostrarEnviadas}>
+                                <path class="area area_env" d={grafico.areaEnviadas}></path>
+                                <path class="serie serie_env" d={grafico.linhaEnviadas} pathLength="1"></path>
+                            </template>
+                            <template lwc:if={mostrarAdjudicadas}>
+                                <path class="area area_adj" d={grafico.areaAdjudicadas}></path>
+                                <path class="serie serie_adj" d={grafico.linhaAdjudicadas} pathLength="1"></path>
+                            </template>
+                            <g class="anotacao">
+                                <circle cx={grafico.anotacao.x} cy={grafico.anotacao.y} r="4"></circle>
+                                <text x={grafico.anotacao.x} y={grafico.anotacao.yTexto} text-anchor="middle">Pico de concursos</text>
+                            </g>
+                            <template lwc:if={mostrarMira}>
+                                <line class="mira" x1={grafico.mira.x} x2={grafico.mira.x} y1="16" y2={grafico.fundo}></line>
+                                <template lwc:if={mostrarEnviadas}>
+                                    <circle class="mira-ponto mira-ponto_env" cx={grafico.mira.x} cy={grafico.mira.yEnv} r="5"></circle>
+                                </template>
+                                <template lwc:if={mostrarAdjudicadas}>
+                                    <circle class="mira-ponto mira-ponto_adj" cx={grafico.mira.x} cy={grafico.mira.yAdj} r="5"></circle>
+                                </template>
+                            </template>
+                        </template>
+                        <template for:each={grafico.colunas} for:item="c">
+                            <rect key={c.key} class="coluna-hover" x={c.x} y={c.y} width={c.w} height={c.h} data-index={c.index} onmouseenter={handleHoverMes} onclick={handleSelecionarMes}></rect>
+                        </template>
+                    </svg>
+                    <template lwc:if={grafico.tooltip}>
+                        <div class={grafico.tooltip.classe} style={grafico.tooltip.estilo}>
+                            <p class="tt-titulo">{grafico.tooltip.titulo}</p>
+                            <template for:each={grafico.tooltip.linhas} for:item="l">
+                                <p key={l.key} class={l.classe}>{l.texto}</p>
+                            </template>
+                            <p class="tt-dica">{grafico.tooltip.dica}</p>
+                        </div>
+                    </template>
+                </div>
+                <table class="assistivo">
+                    <caption>Dados mensais da carteira</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Mês</th>
+                            <th scope="col">Faturação</th>
+                            <th scope="col">Objetivo</th>
+                            <th scope="col">Propostas enviadas</th>
+                            <th scope="col">Propostas adjudicadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={dadosEvolucao} for:item="d">
+                            <tr key={d.key}>
+                                <th scope="row">{d.mes}</th>
+                                <td>{d.fat}</td>
+                                <td>{d.obj}</td>
+                                <td>{d.env}</td>
+                                <td>{d.adj}</td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </article>
+
+            <article class={classeFunil} aria-busy={funilAPensar}>
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Funil de propostas</h2>
+                        <p class="cartao-sub" role="status">{funilSubtitulo}</p>
+                    </div>
+                    <template lwc:if={temMesFunil}>
+                        <button type="button" class="chip-filtro" onclick={limparMesFunil} aria-label="Voltar ao período selecionado">
+                            <span>{rotuloMesFunil}</span>
+                            <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                        </button>
+                    </template>
+                </header>
+                <ul class="funil">
+                    <template for:each={funil} for:item="f">
+                        <li key={f.id}>
+                            <button type="button" class={f.classe} data-estado={f.id} onclick={handleFunil} aria-pressed={f.pressed} aria-label={f.aria}>
+                                <span class="funil-topo">
+                                    <span class="funil-label">{f.label}</span>
+                                    <span class="funil-num">{f.contagem}</span>
+                                </span>
+                                <span class="funil-trilho">
+                                    <span class={f.barraClasse} style={f.estilo}></span>
+                                </span>
+                                <span class="funil-valor">{f.valorTexto}</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+                <footer class="cartao-rodape ciclo">
+                    <lightning-icon icon-name="utility:clock" size="xx-small" class="ico-verde"></lightning-icon>
+                    <span>Ciclo médio da proposta: <strong>{cicloTexto.atual}</strong></span>
+                    <span class="ciclo-antes">{cicloTexto.antes}</span>
+                </footer>
+            </article>
+        </div>
+
+        <!-- Propostas e Cardex -->
+        <div class="linha">
+            <article class="cartao col-8 dados" data-ancora="propostas">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Propostas</h2>
+                        <p class="cartao-sub">{resumoTabela}</p>
+                    </div>
+                    <lightning-input
+                        class="pesquisa"
+                        type="search"
+                        label="Pesquisar propostas"
+                        variant="label-hidden"
+                        placeholder="Cliente ou nº de proposta"
+                        value={pesquisa}
+                        onchange={handlePesquisa}
+                    ></lightning-input>
+                </header>
+                <div class="filtros" role="group" aria-label="Filtrar por estado">
+                    <template for:each={filtrosEstado} for:item="f">
+                        <button key={f.id} type="button" class={f.classe} aria-pressed={f.pressed} data-id={f.id} onclick={handleFiltro}>
+                            <span>{f.label}</span>
+                            <span class="filtro-contagem">{f.contagem}</span>
+                        </button>
+                    </template>
+                </div>
+                <div class="tabela-wrap">
+                    <table class="tabela">
+                        <thead>
+                            <tr>
+                                <template for:each={colunasTabela} for:item="col">
+                                    <th key={col.id} scope="col" class={col.classe} aria-sort={col.ariaSort}>
+                                        <template lwc:if={col.ordenavel}>
+                                            <button type="button" class="th-botao" data-id={col.id} onclick={handleOrdenar}>
+                                                <span>{col.label}</span>
+                                                <span class="th-seta" aria-hidden="true">{col.seta}</span>
+                                            </button>
+                                        </template>
+                                        <template lwc:elseif={col.oculto}>
+                                            <span class="assistivo">{col.label}</span>
+                                        </template>
+                                        <template lwc:else>{col.label}</template>
+                                    </th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={propostasVisiveis} for:item="p">
+                                <tr key={p.id} class={p.linhaClasse}>
+                                    <td class="td-numero">
+                                        <button type="button" class="link-proposta" data-id={p.id} onclick={handleAbrirProposta}>{p.numero}</button>
+                                        <span class="versao">{p.versaoLabel}</span>
+                                    </td>
+                                    <td class="td-cliente">
+                                        <p class="td-cliente-nome">{p.cliente}</p>
+                                        <template lwc:if={p.alerta}>
+                                            <p class={p.alertaClasse}>
+                                                <lightning-icon icon-name={p.alertaIcone} size="xx-small"></lightning-icon>
+                                                <span>{p.alerta}</span>
+                                            </p>
+                                        </template>
+                                        <template lwc:else>
+                                            <p class="td-sub">{p.linhasTexto}</p>
+                                        </template>
+                                    </td>
+                                    <td><span class={p.canalClasse}>{p.canalLabel}</span></td>
+                                    <td class="num">{p.valorTexto}</td>
+                                    <td class="num"><span class={p.margemClasse}>{p.margemTexto}</span></td>
+                                    <td class={p.descontoClasse}>{p.descontoTexto}</td>
+                                    <td><span class={p.estadoClasse}>{p.estado}</span></td>
+                                    <td class="td-data">{p.atualizada}</td>
+                                    <td class="td-acoes">
+                                        <lightning-button-menu
+                                            alternative-text={p.menuAlt}
+                                            icon-size="x-small"
+                                            menu-alignment="right"
+                                            data-id={p.id}
+                                            onselect={handleMenuProposta}
+                                        >
+                                            <lightning-menu-item value="abrir" label="Abrir resumo" prefix-icon-name="utility:preview"></lightning-menu-item>
+                                            <lightning-menu-item value="submeter" label="Submeter para aprovação" prefix-icon-name="utility:approval"></lightning-menu-item>
+                                            <lightning-menu-item value="enviar" label="Enviar ao cliente" prefix-icon-name="utility:email"></lightning-menu-item>
+                                            <lightning-menu-item value="duplicar" label="Nova versão (ronda)" prefix-icon-name="utility:copy"></lightning-menu-item>
+                                            <lightning-menu-item value="pdf" label="Gerar PDF" prefix-icon-name="utility:file"></lightning-menu-item>
+                                        </lightning-button-menu>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    <template lwc:if={semResultados}>
+                        <div class="vazio">
+                            <p>Nenhuma proposta corresponde aos filtros.</p>
+                            <button type="button" class="btn-link" onclick={limparFiltros}>Limpar filtros</button>
+                        </div>
+                    </template>
+                </div>
+                <template lwc:if={temMaisPropostas}>
+                    <footer class="cartao-rodape rodape-centro">
+                        <button type="button" class="btn-link" onclick={toggleVerTodas}>{textoVerTodas}</button>
+                    </footer>
+                </template>
+            </article>
+
+            <article class="cartao col-4" data-ancora="cardex">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Cardex a expirar</h2>
+                        <p class="cartao-sub">{cardexResumo}</p>
+                    </div>
+                </header>
+                <ul class="cardex">
+                    <template for:each={cardexItens} for:item="c">
+                        <li key={c.id} class="cardex-item">
+                            <div class="cardex-info">
+                                <p class="cardex-cliente">{c.cliente}</p>
+                                <p class="cardex-meta">
+                                    <span class={c.canalClasse}>{c.canalLabel}</span>
+                                    <span>{c.meta}</span>
+                                </p>
+                                <span class="cardex-trilho" aria-hidden="true">
+                                    <span class={c.barraClasse} style={c.estilo}></span>
+                                </span>
+                            </div>
+                            <div class="cardex-lado">
+                                <span class={c.diasClasse}>{c.diasTexto}</span>
+                                <template lwc:if={c.podeRenovar}>
+                                    <button type="button" class="btn-mini" data-id={c.id} onclick={handleRenovar} disabled={c.aProcessar} aria-label={c.aria}>
+                                        <template lwc:if={c.aProcessar}>
+                                            <span class="spinner-mini spinner-mini_verde" aria-hidden="true"></span>
+                                        </template>
+                                        <template lwc:else>Renovar</template>
+                                    </button>
+                                </template>
+                                <template lwc:else>
+                                    <span class="cardex-estado">{c.estado}</span>
+                                </template>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+                <footer class="cartao-rodape rodape-centro">
+                    <button type="button" class="btn-link" onclick={handleVerContratos}>Ver todos os contratos</button>
+                </footer>
+            </article>
+        </div>
+
+        <!-- Margem e atividade -->
+        <div class="linha">
+            <article class="cartao col-5 dados">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Margem por categoria</h2>
+                        <p class="cartao-sub">Markup sobre o custo nas propostas abertas · clique para ver os artigos</p>
+                    </div>
+                </header>
+                <ul class="categorias">
+                    <li class="categoria categoria_cab" aria-hidden="true">
+                        <span></span>
+                        <span class="categoria-trilho categoria-trilho_cab">
+                            <span class="limiar-rotulo limiar-rotulo_vermelho" style={marcadorVermelhoEstilo}>{vermelho}%</span>
+                            <span class="limiar-rotulo limiar-rotulo_verde" style={marcadorVerdeEstilo}>{verde}%</span>
+                        </span>
+                        <span></span>
+                    </li>
+                    <template for:each={categorias} for:item="c">
+                        <li key={c.nome}>
+                            <button type="button" class="categoria" data-nome={c.nome} onclick={handleCategoria} aria-label={c.aria}>
+                                <span class="categoria-nome">{c.nome}</span>
+                                <span class="categoria-trilho">
+                                    <span class={c.barraClasse} style={c.estilo}></span>
+                                    <span class="marcador marcador_vermelho" style={marcadorVermelhoEstilo}></span>
+                                    <span class="marcador marcador_verde" style={marcadorVerdeEstilo}></span>
+                                </span>
+                                <span class={c.valorClasse}>{c.margemTexto}</span>
+                                <span class="categoria-detalhe">{c.detalhe}</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+            </article>
+
+            <article class="cartao col-3 dados">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Semáforo de margem</h2>
+                        <p class="cartao-sub">Linhas das propostas abertas</p>
+                    </div>
+                </header>
+                <div class="donut-wrap">
+                    <svg class="donut" viewBox="0 0 140 140" role="img" aria-label={donutAria}>
+                        <circle class="donut-trilho" cx="70" cy="70" r="52"></circle>
+                        <g transform="rotate(-90 70 70)">
+                            <template for:each={donut.segmentos} for:item="s">
+                                <circle
+                                    key={s.id}
+                                    class={s.classe}
+                                    cx="70"
+                                    cy="70"
+                                    r="52"
+                                    stroke-dasharray={s.dash}
+                                    stroke-dashoffset={s.offset}
+                                    data-id={s.id}
+                                    onmouseenter={handleDonutHover}
+                                    onmouseleave={limparDonut}
+                                    onclick={handleDonutClick}
+                                ></circle>
+                            </template>
+                        </g>
+                    </svg>
+                    <div class="donut-centro" aria-hidden="true">
+                        <span class="donut-valor">{donutCentro.valor}</span>
+                        <span class="donut-label">{donutCentro.label}</span>
+                    </div>
+                </div>
+                <ul class="donut-legenda">
+                    <template for:each={donut.segmentos} for:item="s">
+                        <li key={s.id}>
+                            <button
+                                type="button"
+                                class={s.legendaClasse}
+                                data-id={s.id}
+                                onmouseenter={handleDonutHover}
+                                onmouseleave={limparDonut}
+                                onfocus={handleDonutHover}
+                                onblur={limparDonut}
+                                onclick={handleDonutClick}
+                                aria-label={s.aria}
+                            >
+                                <span class={s.pontoClasse}></span>
+                                <span class="legenda-nome">{s.label}</span>
+                                <span class="legenda-valor">{s.contagemTexto}</span>
+                                <span class="legenda-pct">{s.pctTexto}</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+            </article>
+
+            <article class="cartao col-4">
+                <header class="cartao-cab">
+                    <div>
+                        <h2 class="cartao-titulo">Atividade recente</h2>
+                        <p class="cartao-sub">Propostas, aprovações e sistemas</p>
+                    </div>
+                    <template lwc:if={simularAtividade}>
+                        <span class="ao-vivo"><span class="ao-vivo-ponto"></span>Ao vivo</span>
+                    </template>
+                </header>
+                <ol class="feed">
+                    <template for:each={feedItens} for:item="f">
+                        <li key={f.id} class={f.classe}>
+                            <span class="feed-icone">
+                                <lightning-icon icon-name={f.icone} size="xx-small"></lightning-icon>
+                            </span>
+                            <div class="feed-corpo">
+                                <p class="feed-texto">{f.texto}</p>
+                                <p class="feed-hora">{f.hora}</p>
+                            </div>
+                        </li>
+                    </template>
+                </ol>
+            </article>
+        </div>
+
+        <!-- Alertas de catálogo -->
+        <section class="alertas" aria-label="Alertas de catálogo e preços">
+            <template for:each={alertas} for:item="a">
+                <div key={a.id} class={a.classe}>
+                    <span class={a.iconeClasse}>
+                        <lightning-icon icon-name={a.icone} size="small"></lightning-icon>
+                    </span>
+                    <div class="alerta-corpo">
+                        <p class="alerta-valor">{a.valor}</p>
+                        <p class="alerta-titulo">{a.titulo}</p>
+                        <p class="alerta-desc">{a.descricao}</p>
+                    </div>
+                    <button type="button" class="btn-mini" data-id={a.id} onclick={handleAlerta} disabled={a.desativado} aria-label={a.aria}>
+                        <template lwc:if={a.aProcessar}>
+                            <span class="spinner-mini spinner-mini_verde" aria-hidden="true"></span>
+                        </template>
+                        <template lwc:else>{a.ctaTexto}</template>
+                    </button>
+                </div>
+            </template>
+        </section>
+
+        <p class="rodape">Revenue Cloud · Agentforce · Atualizado às {horaAtualizacao}</p>
+
+        <!-- Modal -->
+        <template lwc:if={modalAberto}>
+            <div class="modal-fundo" onclick={handleFundoModal} onkeydown={handleModalKeydown}>
+                <section class={modalClasse} role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+                    <header class="modal-cab">
+                        <div>
+                            <h2 class="modal-titulo" id="titulo-modal">{modalTitulo}</h2>
+                            <p class="modal-sub">{modalSubtitulo}</p>
+                        </div>
+                        <button type="button" class="modal-fechar" onclick={fecharModal} aria-label="Fechar">
+                            <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        </button>
+                    </header>
+
+                    <div class="modal-corpo">
+                        <template lwc:if={modalProposta}>
+                            <div class="pm-cab">
+                                <span class={propostaModal.canalClasse}>{propostaModal.canalLabel}</span>
+                                <span class={propostaModal.estadoClasse}>{propostaModal.estado}</span>
+                                <span class="pm-atualizada">Atualizada: {propostaModal.atualizada}</span>
+                            </div>
+                            <div class="pm-metricas">
+                                <div class="pm-metrica">
+                                    <span class="pm-metrica-label">Linhas</span>
+                                    <span class="pm-metrica-valor">{propostaModal.linhasTexto}</span>
+                                </div>
+                                <div class="pm-metrica">
+                                    <span class="pm-metrica-label">Valor anual</span>
+                                    <span class="pm-metrica-valor">{propostaModal.valorTexto}</span>
+                                </div>
+                                <div class="pm-metrica">
+                                    <span class="pm-metrica-label">Margem s/ custo</span>
+                                    <span class="pm-metrica-valor"><span class={propostaModal.margemClasse}>{propostaModal.margemTexto}</span></span>
+                                </div>
+                                <div class="pm-metrica">
+                                    <span class="pm-metrica-label">Desconto s/ PVP</span>
+                                    <span class="pm-metrica-valor">{propostaModal.descontoTexto}</span>
+                                </div>
+                            </div>
+                            <template lwc:if={propostaModal.bloqueado}>
+                                <div class="banner banner_bloqueio" role="status">
+                                    <lightning-icon icon-name="utility:lock" size="x-small"></lightning-icon>
+                                    <span><strong>Envio bloqueado.</strong> {propostaModal.bloqueioTexto}</span>
+                                </div>
+                            </template>
+                            <template lwc:if={propostaModal.temLinhas}>
+                                <div class="tabela-wrap">
+                                    <table class="tabela tabela_compacta">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Artigo</th>
+                                                <th scope="col" class="th_num">Custo</th>
+                                                <th scope="col" class="th_num">PVP</th>
+                                                <th scope="col" class="th_num">Preço</th>
+                                                <th scope="col" class="th_num">Desc.</th>
+                                                <th scope="col" class="th_num">Margem</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={propostaModal.linhas} for:item="l">
+                                                <tr key={l.key} class={l.linhaClasse}>
+                                                    <td class="cel-artigo">
+                                                        <span>{l.nome}</span>
+                                                        <span class="cel-sub">SAP {l.sap} · {l.categoria}</span>
+                                                    </td>
+                                                    <td class="num">{l.pc}</td>
+                                                    <td class="num">{l.pv}</td>
+                                                    <td class="num cel-forte">{l.preco}</td>
+                                                    <td class={l.descontoClasse}>{l.desconto}</td>
+                                                    <td class="num">
+                                                        <span class={l.margemClasse}>{l.margem}</span>
+                                                        <template lwc:if={l.abaixoCusto}>
+                                                            <lightning-icon icon-name="utility:lock" size="xx-small" class="ico-vermelho" alternative-text="Abaixo do custo" title="Abaixo do custo"></lightning-icon>
+                                                        </template>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <p class="nota">{propostaModal.nota}</p>
+                        </template>
+
+                        <template lwc:elseif={modalArtigo}>
+                            <div class="artigo-grid">
+                                <div class="artigo-pesquisa">
+                                    <lightning-input
+                                        type="search"
+                                        label="Código SAP ou descrição"
+                                        placeholder="Ex.: 461168 ou bacalhau"
+                                        value={artigoPesquisa}
+                                        onchange={handlePesquisaArtigo}
+                                    ></lightning-input>
+                                    <p class="lista-rotulo">{rotuloResultados}</p>
+                                    <ul class="resultados">
+                                        <template for:each={resultadosArtigo} for:item="r">
+                                            <li key={r.sap}>
+                                                <button type="button" class={r.classe} data-sap={r.sap} onclick={handleSelecionarArtigo} aria-pressed={r.selecionado}>
+                                                    <span class="resultado-nome">{r.nome}</span>
+                                                    <span class="resultado-meta">SAP {r.sap} · {r.categoria} · PVP {r.pvTexto}</span>
+                                                    <span class={r.margemClasse}>{r.margemTexto}</span>
+                                                </button>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                    <template lwc:if={semResultadosArtigo}>
+                                        <p class="nota">Nenhum artigo encontrado.</p>
+                                    </template>
+                                </div>
+                                <div class="artigo-sim">
+                                    <template lwc:if={artigoSim}>
+                                        <p class="sim-nome">{artigoSim.nome}</p>
+                                        <p class="sim-meta">SAP {artigoSim.sap} · {artigoSim.categoria} · UMV {artigoSim.umv} · IVA {artigoSim.ivaTexto}</p>
+                                        <div class="sim-numeros">
+                                            <div>
+                                                <span class="sim-label">Custo SAP</span>
+                                                <span class="sim-valor">{artigoSim.pcTexto}</span>
+                                            </div>
+                                            <div>
+                                                <span class="sim-label">PVP loja (s/ IVA)</span>
+                                                <span class="sim-valor">{artigoSim.pvTexto}</span>
+                                            </div>
+                                            <div>
+                                                <span class="sim-label">Margem s/ custo</span>
+                                                <span class={artigoSim.semaforoClasse}>{artigoSim.markupTexto}</span>
+                                            </div>
+                                            <div>
+                                                <span class="sim-label">Desconto s/ PVP</span>
+                                                <span class="sim-valor">{artigoSim.descontoTexto}</span>
+                                            </div>
+                                        </div>
+                                        <div class="sim-preco">
+                                            <lightning-input
+                                                type="number"
+                                                label="Preço proposto (€, sem IVA)"
+                                                step="0.01"
+                                                min="0"
+                                                value={precoCampo}
+                                                onchange={handlePrecoArtigo}
+                                            ></lightning-input>
+                                            <div class="precos-rapidos" role="group" aria-label="Preços rápidos">
+                                                <template for:each={precosRapidos} for:item="pr">
+                                                    <button key={pr.id} type="button" class="chip chip_claro" data-id={pr.id} onclick={handlePrecoRapido}>{pr.label}</button>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div class="regua" aria-hidden="true">
+                                            <span class="regua-zona regua-zona_vermelha" style={artigoSim.zonaVermelha}></span>
+                                            <span class="regua-zona regua-zona_amarela" style={artigoSim.zonaAmarela}></span>
+                                            <span class="regua-zona regua-zona_verde" style={artigoSim.zonaVerde}></span>
+                                            <span class="regua-marca" style={artigoSim.marcadorCusto}><span>Custo</span></span>
+                                            <span class="regua-marca regua-marca_pvp" style={artigoSim.marcadorPvp}><span>PVP</span></span>
+                                            <span class="regua-movel" style={artigoSim.marcadorPreco}>
+                                                <span class={artigoSim.marcadorClasse}></span>
+                                            </span>
+                                        </div>
+                                        <div class={artigoSim.estado.classe} role="status">
+                                            <lightning-icon icon-name={artigoSim.estado.icone} size="x-small"></lightning-icon>
+                                            <span>{artigoSim.estado.texto}</span>
+                                        </div>
+                                        <p class="sim-extra">Preço com IVA: <strong>{artigoSim.precoComIva}</strong></p>
+                                        <template lwc:if={artigoSim.temObs}>
+                                            <p class="sim-extra">Disponibilidade: {artigoSim.obs}</p>
+                                        </template>
+                                        <template lwc:if={artigoSim.temSubstituto}>
+                                            <p class="sim-extra">Substituto: {artigoSim.substituto}</p>
+                                        </template>
+                                    </template>
+                                    <template lwc:else>
+                                        <div class="vazio vazio_artigo">
+                                            <lightning-icon icon-name="utility:search" size="small" class="ico-verde"></lightning-icon>
+                                            <p>Escolha um artigo para simular o preço e ver o semáforo de margem.</p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template lwc:elseif={modalLista}>
+                            <div class="tabela-wrap">
+                                <table class="tabela tabela_compacta">
+                                    <thead>
+                                        <tr>
+                                            <template for:each={colunasLista} for:item="c">
+                                                <th key={c.id} scope="col" class={c.classe}>{c.label}</th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={modal.linhas} for:item="l">
+                                            <tr key={l.key}>
+                                                <template for:each={l.celulas} for:item="cel">
+                                                    <td key={cel.key} class={cel.classe}>
+                                                        <template lwc:if={cel.pill}>
+                                                            <span class={cel.pillClasse}>{cel.texto}</span>
+                                                        </template>
+                                                        <template lwc:else>
+                                                            <span>{cel.texto}</span>
+                                                        </template>
+                                                        <template lwc:if={cel.sub}>
+                                                            <span class="cel-sub">{cel.sub}</span>
+                                                        </template>
+                                                    </td>
+                                                </template>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <template lwc:if={listaVazia}>
+                                <p class="nota">Sem linhas para mostrar.</p>
+                            </template>
+                        </template>
+                    </div>
+
+                    <footer class="modal-rodape">
+                        <template lwc:if={modalProposta}>
+                            <button type="button" class="btn-secundario" data-acao="abrirSf" onclick={handleModalAcao}>
+                                <lightning-icon icon-name="utility:new_window" size="xx-small" class="ico-verde"></lightning-icon>
+                                <span>Abrir no Salesforce</span>
+                            </button>
+                            <button type="button" class="btn-secundario" data-acao="pdf" onclick={handleModalAcao}>
+                                <lightning-icon icon-name="utility:file" size="xx-small" class="ico-verde"></lightning-icon>
+                                <span>Gerar PDF</span>
+                            </button>
+                            <button type="button" class="btn-primario" data-acao={propostaModal.principal.id} onclick={handleModalAcao}>
+                                {propostaModal.principal.label}
+                            </button>
+                        </template>
+                        <template lwc:elseif={modalArtigo}>
+                            <button type="button" class="btn-secundario" onclick={fecharModal}>Fechar</button>
+                            <button type="button" class="btn-primario" onclick={handleAdicionarArtigo} disabled={semArtigo}>Adicionar à proposta</button>
+                        </template>
+                        <template lwc:elseif={modalLista}>
+                            <button type="button" class="btn-secundario" onclick={fecharModal}>Fechar</button>
+                            <template lwc:if={modal.acao}>
+                                <button type="button" class="btn-primario" data-acao={modal.acao.id} onclick={handleModalAcao}>{modal.acao.label}</button>
+                            </template>
+                        </template>
+                    </footer>
+                </section>
+            </div>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Recheio · Painel Comercial</masterLabel>
+    <description>Painel do comercial Recheio: agenda do dia, carteira, território, propostas, Cardex e margem.</description>
+    <targets>
+        <target>lightning__HomePage</target>
+        <target>lightning__AppPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__HomePage,lightning__AppPage">
+            <property name="nomeComercial" type="String" label="Nome do comercial" default="Rui" />
+            <property name="territorio" type="String" label="Território" default="Lisboa Oeste" />
+            <property name="loja" type="String" label="Loja" default="Alfragide" />
+            <property name="canalInicial" type="String" label="Canal inicial" datasource="Todos,Cash &amp; Carry,Masterchef" default="Todos" />
+            <property name="limiarVerde" type="Integer" label="Margem verde a partir de (%)" default="17" min="1" max="60" />
+            <property name="limiarVermelho" type="Integer" label="Margem vermelha abaixo de (%)" default="14" min="0" max="60" />
+            <property name="simularAtividade" type="Boolean" label="Simular atividade em tempo real" default="true" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
