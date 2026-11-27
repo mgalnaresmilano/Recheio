@@ -1,0 +1,37 @@
+{
+  "objects": [
+    {
+      "query": "SELECT Name, IsStandard, IsActive, Description FROM Pricebook2 WHERE Name = 'Standard Price Book'",
+      "operation": "Readonly",
+      "externalId": "Name;IsStandard"
+    },
+    {
+      "query": "SELECT Name, SellingModelType FROM ProductSellingModel ORDER BY Name ASC, SellingModelType ASC",
+      "operation": "Readonly",
+      "externalId": "Name;SellingModelType"
+    },
+    {
+      "query": "SELECT StockKeepingUnit FROM Product2 WHERE StockKeepingUnit LIKE 'RCH-%' ORDER BY StockKeepingUnit ASC",
+      "operation": "Readonly",
+      "externalId": "StockKeepingUnit"
+    },
+    {
+      "query": "SELECT Name FROM CostBook",
+      "operation": "Readonly",
+      "externalId": "Name"
+    },
+    {
+      "query": "SELECT CurrencyIsoCode, IsActive, IsDerived, Pricebook2Id, Product2Id, ProductSellingModelId, UnitPrice, Pricebook2.Name, Product2.StockKeepingUnit, ProductSellingModel.Name FROM PricebookEntry WHERE Product2.StockKeepingUnit LIKE 'RCH-%' AND Pricebook2.Name = 'Standard Price Book' ORDER BY Product2.StockKeepingUnit ASC",
+      "operation": "Upsert",
+      "externalId": "Pricebook2.Name;Product2.StockKeepingUnit;ProductSellingModel.Name;CurrencyIsoCode"
+    },
+    {
+      "query": "SELECT Cost, CostBookId, CurrencyIsoCode, EffectiveFrom, ProductId, CostBook.Name, Product.StockKeepingUnit FROM CostBookEntry WHERE Product.StockKeepingUnit LIKE 'RCH-%' ORDER BY Product.StockKeepingUnit ASC",
+      "operation": "Upsert",
+      "externalId": "CostBook.Name;Product.StockKeepingUnit;CurrencyIsoCode"
+    }
+  ],
+  "apiVersion": "68.0",
+  "excludeIdsFromCSVFiles": "true",
+  "orgs": []
+}

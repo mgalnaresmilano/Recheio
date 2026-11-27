@@ -1,0 +1,27 @@
+{
+  "objects": [
+    {
+      "query": "SELECT Name, IsStandard, IsActive, Description FROM Pricebook2 WHERE Name = 'PVP Loja Alfragide · Novembro 2026'",
+      "operation": "Upsert",
+      "externalId": "Name;IsStandard"
+    },
+    {
+      "query": "SELECT Name, SellingModelType FROM ProductSellingModel ORDER BY Name ASC, SellingModelType ASC",
+      "operation": "Readonly",
+      "externalId": "Name;SellingModelType"
+    },
+    {
+      "query": "SELECT StockKeepingUnit FROM Product2 WHERE StockKeepingUnit LIKE 'RCH-%' ORDER BY StockKeepingUnit ASC",
+      "operation": "Readonly",
+      "externalId": "StockKeepingUnit"
+    },
+    {
+      "query": "SELECT CurrencyIsoCode, IsActive, IsDerived, Pricebook2Id, Product2Id, ProductSellingModelId, UnitPrice, Pricebook2.Name, Product2.StockKeepingUnit, ProductSellingModel.Name FROM PricebookEntry WHERE Product2.StockKeepingUnit LIKE 'RCH-%' AND Pricebook2.Name = 'PVP Loja Alfragide · Novembro 2026' ORDER BY Product2.StockKeepingUnit ASC",
+      "operation": "Upsert",
+      "externalId": "Pricebook2.Name;Product2.StockKeepingUnit;ProductSellingModel.Name;CurrencyIsoCode"
+    }
+  ],
+  "apiVersion": "68.0",
+  "excludeIdsFromCSVFiles": "true",
+  "orgs": []
+}

@@ -1,0 +1,8 @@
+﻿"Id","Code","DataType","Description","Name","Status"
+"IOTPBQ1JAONOTROGV2","RCH-ATR-IVA Picklist","Text","Taxa de IVA aplicável ao artigo.","RCH-ATR-IVA Picklist","Active"
+"RJRIMAG1REPVZNYAMC","RCH-ATR-UN Picklist","Text","Unidade em que o artigo se vende (UMV SAP).","RCH-ATR-UN Picklist","Active"
+"9USWQVD00CRHEOJDBO","RCH-ATR-UX Picklist","Text","Unidades por caixa de fornecedor.","RCH-ATR-UX Picklist","Active"
+"BS9HSLX9HRFRWWXXR9","RCH-ATR-CONS Picklist","Text","Temperatura de conservação.","RCH-ATR-CONS Picklist","Active"
+"GZYQVWGEGBYKNFOOFJ","RCH-ATR-HALAL Picklist","Text","Certificação Halal.","RCH-ATR-HALAL Picklist","Active"
+"N7441VSKBGDHIY3U9Z","RCH-ATR-VEGAN Picklist","Text","Adequado a dieta vegan.","RCH-ATR-VEGAN Picklist","Active"
+"FLD4RMOD4VAHGIRRL1","RCH-ATR-SG Picklist","Text","Sem glúten.","RCH-ATR-SG Picklist","Active"

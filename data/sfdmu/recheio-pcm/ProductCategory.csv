@@ -1,0 +1,18 @@
+Catalog.Code,Code,Description,IsNavigational,Name,SortOrder
+RCH-CAT-CC,RCH-CC-MER,"Arroz, azeites, especiarias, molhos, farinhas e conservas.",true,Mercearia,1
+RCH-CAT-CC,RCH-CC-CON,"Legumes, refeições, salgados, gelados e padaria congelados.",true,Congelados,2
+RCH-CAT-CC,RCH-CC-FRU,"Fruta e legumes frescos RCH, com origem e calibre.",true,Frutas e legumes,3
+RCH-CAT-CC,RCH-CC-LAT,"Leite, natas, queijos profissionais e ovos.",true,Laticínios e ovos,4
+RCH-CAT-CC,RCH-CC-TAL,"Carne de bovino e frango, fiambres, presuntos e enchidos.",true,Talho e charcutaria,5
+RCH-CAT-CC,RCH-CC-PEI,"Bacalhau, polvo, marisco e peixe fumado.",true,Peixaria,6
+RCH-CAT-CC,RCH-CC-BEB,"Águas, refrigerantes, cerveja e café para o canal Horeca.",true,Bebidas,7
+RCH-CAT-CC,RCH-CC-GAR,Vinhos portugueses para restauração.,true,Garrafeira,8
+RCH-CAT-CC,RCH-CC-DET,"Limpeza profissional de cozinha, loiça e superfícies.",true,Detergentes e higiene,9
+RCH-CAT-CC,RCH-CC-DES,"Embalagens, copos, formas de alumínio e consumíveis.",true,Descartáveis,10
+RCH-CAT-MC,RCH-MC-MER,Mercearia da marca Masterchef.,true,Mercearia Masterchef,1
+RCH-CAT-MC,RCH-MC-CON,Congelados da marca Masterchef.,true,Congelados Masterchef,2
+RCH-CAT-MC,RCH-MC-LAT,Laticínios e ovos da marca Masterchef.,true,Laticínios e ovos Masterchef,3
+RCH-CAT-MC,RCH-MC-TAL,Talho e charcutaria da marca Masterchef.,true,Talho e charcutaria Masterchef,4
+RCH-CAT-MC,RCH-MC-PEI,Peixaria da marca Masterchef.,true,Peixaria Masterchef,5
+RCH-CAT-MC,RCH-MC-DET,Detergentes e higiene da marca Masterchef.,true,Detergentes e higiene Masterchef,6
+RCH-CAT-MC,RCH-MC-DES,Descartáveis da marca Masterchef.,true,Descartáveis Masterchef,7

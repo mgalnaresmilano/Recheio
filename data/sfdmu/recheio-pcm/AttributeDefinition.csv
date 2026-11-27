@@ -1,0 +1,8 @@
+Code,DataType,DefaultValue,Description,DeveloperName,IsActive,IsRequired,Label,Name,Picklist.Name
+RCH-ATR-IVA,Picklist,23 %,Taxa de IVA aplicável ao artigo.,RCH_Taxa_IVA,true,false,Taxa de IVA,Taxa de IVA,RCH-ATR-IVA Picklist
+RCH-ATR-UN,Picklist,Unidade,Unidade em que o artigo se vende (UMV SAP).,RCH_Unidade_Venda,true,false,Unidade de venda,Unidade de venda,RCH-ATR-UN Picklist
+RCH-ATR-UX,Picklist,1,Unidades por caixa de fornecedor.,RCH_Unidades_Caixa,true,false,Unidades por caixa,Unidades por caixa,RCH-ATR-UX Picklist
+RCH-ATR-CONS,Picklist,Ambiente,Temperatura de conservação.,RCH_Conservacao,true,false,Conservação,Conservação,RCH-ATR-CONS Picklist
+RCH-ATR-HALAL,Picklist,Não,Certificação Halal.,RCH_Halal,true,false,Halal,Halal,RCH-ATR-HALAL Picklist
+RCH-ATR-VEGAN,Picklist,Não,Adequado a dieta vegan.,RCH_Vegan,true,false,Vegan,Vegan,RCH-ATR-VEGAN Picklist
+RCH-ATR-SG,Picklist,Não,Sem glúten.,RCH_Sem_Gluten,true,false,Sem glúten,Sem glúten,RCH-ATR-SG Picklist

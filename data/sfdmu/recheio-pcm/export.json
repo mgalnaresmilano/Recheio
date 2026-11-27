@@ -1,0 +1,82 @@
+{
+  "objects": [
+    {
+      "query": "SELECT Code, DataType, Description, Name, Status FROM AttributePicklist WHERE Name LIKE 'RCH-%' ORDER BY Name ASC",
+      "operation": "Upsert",
+      "externalId": "Name"
+    },
+    {
+      "query": "SELECT Code, DisplayValue, IsDefault, Name, PicklistId, Sequence, Status, Value FROM AttributePicklistValue WHERE Code LIKE 'RCH-%' ORDER BY Code ASC",
+      "operation": "Upsert",
+      "externalId": "Code"
+    },
+    {
+      "query": "SELECT Code, DataType, DefaultValue, Description, DeveloperName, IsActive, IsRequired, Label, Name, PicklistId FROM AttributeDefinition WHERE Code LIKE 'RCH-%' ORDER BY Code ASC",
+      "operation": "Upsert",
+      "externalId": "Code"
+    },
+    {
+      "query": "SELECT Code, Description, Name FROM AttributeCategory WHERE Code LIKE 'RCH-%' ORDER BY Code ASC",
+      "operation": "Upsert",
+      "externalId": "Code"
+    },
+    {
+      "query": "SELECT AttributeCategoryId, AttributeDefinitionId, AttributeCategory.Code, AttributeDefinition.Code FROM AttributeCategoryAttribute WHERE AttributeCategory.Code LIKE 'RCH-%' ORDER BY AttributeCategory.Code ASC, AttributeDefinition.Code ASC",
+      "operation": "Upsert",
+      "externalId": "AttributeCategory.Code;AttributeDefinition.Code"
+    },
+    {
+      "query": "SELECT Code, Name, Status FROM ProductClassification WHERE Code LIKE 'RCH-%' ORDER BY Code ASC",
+      "operation": "Upsert",
+      "externalId": "Code"
+    },
+    {
+      "query": "SELECT AttributeCategoryId, AttributeDefinitionId, AttributeNameOverride, DefaultValue, Description, DisplayType, IsHidden, IsPriceImpacting, IsReadOnly, IsRequired, Name, ProductClassificationId, Sequence, Status FROM ProductClassificationAttr WHERE Name LIKE 'RCH-%' ORDER BY Name ASC",
+      "operation": "Upsert",
+      "externalId": "Name"
+    },
+    {
+      "query": "SELECT BasedOnId, CanRamp, ConfigureDuringSale, CurrencyIsoCode, Description, DisplayUrl, IsActive, IsAssetizable, IsSoldOnlyWithOtherProds, Name, ProductCode, StockKeepingUnit, QuantityUnitOfMeasure, Recheio_Marca__c, Recheio_Marca_Propria__c, Recheio_Familia__c, Recheio_Subfamilia__c, Recheio_Estado_Artigo__c, Recheio_Disponivel_Lisboa__c, Recheio_Disponivel_Porto__c, Recheio_Disponivel_Tavira__c, Recheio_Bloqueio_Negocial__c, Recheio_Promocao__c, Recheio_Unidade_Venda__c, Recheio_Formato__c, Recheio_Chave__c FROM Product2 WHERE StockKeepingUnit LIKE 'RCH-%' ORDER BY StockKeepingUnit ASC",
+      "operation": "Upsert",
+      "externalId": "StockKeepingUnit"
+    },
+    {
+      "query": "SELECT AttributeCategoryId, AttributeDefinitionId, AttributeNameOverride, DefaultValue, DisplayType, IsHidden, IsPriceImpacting, IsReadOnly, IsRequired, Name, Product2Id, ProductClassificationAttributeId, Sequence, Status, AttributeDefinition.Code, Product2.StockKeepingUnit FROM ProductAttributeDefinition WHERE Product2.StockKeepingUnit LIKE 'RCH-%' ORDER BY Product2.StockKeepingUnit ASC, AttributeDefinition.Code ASC",
+      "operation": "Upsert",
+      "externalId": "AttributeDefinition.Code;Product2.StockKeepingUnit"
+    },
+    {
+      "query": "SELECT Name, SellingModelType FROM ProductSellingModel ORDER BY Name ASC, SellingModelType ASC",
+      "operation": "Readonly",
+      "externalId": "Name;SellingModelType"
+    },
+    {
+      "query": "SELECT Name FROM ProrationPolicy",
+      "operation": "Readonly",
+      "externalId": "Name"
+    },
+    {
+      "query": "SELECT IsDefault, Product2Id, ProductSellingModelId, ProrationPolicyId, Product2.StockKeepingUnit, ProductSellingModel.Name, ProductSellingModel.SellingModelType FROM ProductSellingModelOption WHERE Product2.StockKeepingUnit LIKE 'RCH-%' ORDER BY Product2.StockKeepingUnit ASC, ProductSellingModel.Name ASC",
+      "operation": "Upsert",
+      "externalId": "Product2.StockKeepingUnit;ProductSellingModel.Name;ProductSellingModel.SellingModelType"
+    },
+    {
+      "query": "SELECT CatalogType, Code, Description, Name FROM ProductCatalog WHERE Code LIKE 'RCH-%' ORDER BY Code ASC",
+      "operation": "Upsert",
+      "externalId": "Code"
+    },
+    {
+      "query": "SELECT CatalogId, Code, Description, IsNavigational, Name, SortOrder FROM ProductCategory WHERE Code LIKE 'RCH-%' ORDER BY Code ASC",
+      "operation": "Upsert",
+      "externalId": "Code"
+    },
+    {
+      "query": "SELECT CatalogId, IsPrimaryCategory, ProductCategoryId, ProductId, ProductCategory.Code, Product.StockKeepingUnit FROM ProductCategoryProduct WHERE ProductCategory.Code LIKE 'RCH-%' ORDER BY ProductCategory.Code ASC, Product.StockKeepingUnit ASC",
+      "operation": "Upsert",
+      "externalId": "ProductCategory.Code;Product.StockKeepingUnit"
+    }
+  ],
+  "apiVersion": "68.0",
+  "excludeIdsFromCSVFiles": "true",
+  "orgs": []
+}

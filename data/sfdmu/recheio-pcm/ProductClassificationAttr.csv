@@ -1,0 +1,11 @@
+AttributeCategory.Code,AttributeDefinition.Code,AttributeNameOverride,DefaultValue,Description,DisplayType,IsHidden,IsPriceImpacting,IsReadOnly,IsRequired,Name,ProductClassification.Code,Sequence,Status
+RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,23 %,Taxa de IVA aplicável ao artigo.,ComboBox,false,false,true,false,RCH-PC-ALIM · RCH-ATR-IVA,RCH-PC-ALIM,1,Active
+RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Unidade,Unidade em que o artigo se vende (UMV SAP).,ComboBox,false,false,true,false,RCH-PC-ALIM · RCH-ATR-UN,RCH-PC-ALIM,2,Active
+RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,1,Unidades por caixa de fornecedor.,ComboBox,false,false,true,false,RCH-PC-ALIM · RCH-ATR-UX,RCH-PC-ALIM,3,Active
+RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Ambiente,Temperatura de conservação.,ComboBox,false,false,true,false,RCH-PC-ALIM · RCH-ATR-CONS,RCH-PC-ALIM,4,Active
+RCH-AC-ALIM,RCH-ATR-HALAL,Halal,Não,Certificação Halal.,ComboBox,false,false,true,false,RCH-PC-ALIM · RCH-ATR-HALAL,RCH-PC-ALIM,5,Active
+RCH-AC-ALIM,RCH-ATR-VEGAN,Vegan,Não,Adequado a dieta vegan.,ComboBox,false,false,true,false,RCH-PC-ALIM · RCH-ATR-VEGAN,RCH-PC-ALIM,6,Active
+RCH-AC-ALIM,RCH-ATR-SG,Sem glúten,Não,Sem glúten.,ComboBox,false,false,true,false,RCH-PC-ALIM · RCH-ATR-SG,RCH-PC-ALIM,7,Active
+RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,23 %,Taxa de IVA aplicável ao artigo.,ComboBox,false,false,true,false,RCH-PC-NALIM · RCH-ATR-IVA,RCH-PC-NALIM,1,Active
+RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Unidade,Unidade em que o artigo se vende (UMV SAP).,ComboBox,false,false,true,false,RCH-PC-NALIM · RCH-ATR-UN,RCH-PC-NALIM,2,Active
+RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,1,Unidades por caixa de fornecedor.,ComboBox,false,false,true,false,RCH-PC-NALIM · RCH-ATR-UX,RCH-PC-NALIM,3,Active

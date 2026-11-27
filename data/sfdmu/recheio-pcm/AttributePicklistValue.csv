@@ -1,0 +1,35 @@
+Code,DisplayValue,IsDefault,Name,Picklist.Name,Sequence,Status,Value
+RCH-ATR-IVA-V01,6 %,false,6 %,RCH-ATR-IVA Picklist,1,Active,6 %
+RCH-ATR-IVA-V02,13 %,false,13 %,RCH-ATR-IVA Picklist,2,Active,13 %
+RCH-ATR-IVA-V03,23 %,true,23 %,RCH-ATR-IVA Picklist,3,Active,23 %
+RCH-ATR-UN-V01,Unidade,true,Unidade,RCH-ATR-UN Picklist,1,Active,Unidade
+RCH-ATR-UN-V02,Caixa,false,Caixa,RCH-ATR-UN Picklist,2,Active,Caixa
+RCH-ATR-UN-V03,Quilo,false,Quilo,RCH-ATR-UN Picklist,3,Active,Quilo
+RCH-ATR-UN-V04,Caixa de peso variável,false,Caixa de peso variável,RCH-ATR-UN Picklist,4,Active,Caixa de peso variável
+RCH-ATR-UN-V05,Pack,false,Pack,RCH-ATR-UN Picklist,5,Active,Pack
+RCH-ATR-UN-V06,Embalagem,false,Embalagem,RCH-ATR-UN Picklist,6,Active,Embalagem
+RCH-ATR-UX-V01,1,true,1,RCH-ATR-UX Picklist,1,Active,1
+RCH-ATR-UX-V02,2,false,2,RCH-ATR-UX Picklist,2,Active,2
+RCH-ATR-UX-V03,3,false,3,RCH-ATR-UX Picklist,3,Active,3
+RCH-ATR-UX-V04,4,false,4,RCH-ATR-UX Picklist,4,Active,4
+RCH-ATR-UX-V05,5,false,5,RCH-ATR-UX Picklist,5,Active,5
+RCH-ATR-UX-V06,6,false,6,RCH-ATR-UX Picklist,6,Active,6
+RCH-ATR-UX-V07,8,false,8,RCH-ATR-UX Picklist,7,Active,8
+RCH-ATR-UX-V08,10,false,10,RCH-ATR-UX Picklist,8,Active,10
+RCH-ATR-UX-V09,12,false,12,RCH-ATR-UX Picklist,9,Active,12
+RCH-ATR-UX-V10,13,false,13,RCH-ATR-UX Picklist,10,Active,13
+RCH-ATR-UX-V11,15,false,15,RCH-ATR-UX Picklist,11,Active,15
+RCH-ATR-UX-V12,18,false,18,RCH-ATR-UX Picklist,12,Active,18
+RCH-ATR-UX-V13,20,false,20,RCH-ATR-UX Picklist,13,Active,20
+RCH-ATR-UX-V14,32,false,32,RCH-ATR-UX Picklist,14,Active,32
+RCH-ATR-UX-V15,36,false,36,RCH-ATR-UX Picklist,15,Active,36
+RCH-ATR-UX-V16,40,false,40,RCH-ATR-UX Picklist,16,Active,40
+RCH-ATR-CONS-V01,Ambiente,true,Ambiente,RCH-ATR-CONS Picklist,1,Active,Ambiente
+RCH-ATR-CONS-V02,Refrigerado,false,Refrigerado,RCH-ATR-CONS Picklist,2,Active,Refrigerado
+RCH-ATR-CONS-V03,Congelado,false,Congelado,RCH-ATR-CONS Picklist,3,Active,Congelado
+RCH-ATR-HALAL-V01,Sim,false,Sim,RCH-ATR-HALAL Picklist,1,Active,Sim
+RCH-ATR-HALAL-V02,Não,true,Não,RCH-ATR-HALAL Picklist,2,Active,Não
+RCH-ATR-VEGAN-V01,Sim,false,Sim,RCH-ATR-VEGAN Picklist,1,Active,Sim
+RCH-ATR-VEGAN-V02,Não,true,Não,RCH-ATR-VEGAN Picklist,2,Active,Não
+RCH-ATR-SG-V01,Sim,false,Sim,RCH-ATR-SG Picklist,1,Active,Sim
+RCH-ATR-SG-V02,Não,true,Não,RCH-ATR-SG Picklist,2,Active,Não

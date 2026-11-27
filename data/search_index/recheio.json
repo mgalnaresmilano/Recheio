@@ -1,0 +1,7 @@
+{
+  "indexConfigurations": [
+    {"name": "Recheio_Marca__c", "isSearchable": true, "isFacetable": false},
+    {"name": "Recheio_Familia__c", "isSearchable": true, "isFacetable": true, "facetDisplayRank": 1},
+    {"name": "Recheio_Subfamilia__c", "isSearchable": true, "isFacetable": false}
+  ]
+}

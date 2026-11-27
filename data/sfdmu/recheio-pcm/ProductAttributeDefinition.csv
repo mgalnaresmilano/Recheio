@@ -1,0 +1,143 @@
+$$AttributeDefinition.Code$Product2.StockKeepingUnit,AttributeCategory.Code,AttributeDefinition.Code,AttributeNameOverride,DefaultValue,DisplayType,IsHidden,IsPriceImpacting,IsReadOnly,IsRequired,Name,Product2.StockKeepingUnit,ProductClassificationAttribute.Name,Sequence,Status
+RCH-ATR-IVA;RCH-46551,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-46551,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-46551,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa de peso variável,ComboBox,false,false,true,false,Unidade de venda,RCH-46551,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-CONS;RCH-46551,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-46551,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-277726,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-277726,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-277726,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa de peso variável,ComboBox,false,false,true,false,Unidade de venda,RCH-277726,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-277726,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,10,ComboBox,false,false,true,false,Unidades por caixa,RCH-277726,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-277726,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-277726,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-626563,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-626563,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-626563,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Quilo,ComboBox,false,false,true,false,Unidade de venda,RCH-626563,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-CONS;RCH-626563,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-626563,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-278727,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-278727,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-278727,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Quilo,ComboBox,false,false,true,false,Unidade de venda,RCH-278727,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-278727,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,15,ComboBox,false,false,true,false,Unidades por caixa,RCH-278727,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-276809,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-276809,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-276809,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Quilo,ComboBox,false,false,true,false,Unidade de venda,RCH-276809,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-276809,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,15,ComboBox,false,false,true,false,Unidades por caixa,RCH-276809,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-746926,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-746926,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-746926,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,12,ComboBox,false,false,true,false,Unidades por caixa,RCH-746926,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-746926,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-746926,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UN;RCH-879894,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-879894,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-879894,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,10,ComboBox,false,false,true,false,Unidades por caixa,RCH-879894,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-847619,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-847619,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-HALAL;RCH-847619,RCH-AC-ALIM,RCH-ATR-HALAL,Halal,Sim,ComboBox,false,false,true,false,Halal,RCH-847619,RCH-PC-ALIM · RCH-ATR-HALAL,5,Active
+RCH-ATR-VEGAN;RCH-847619,RCH-AC-ALIM,RCH-ATR-VEGAN,Vegan,Sim,ComboBox,false,false,true,false,Vegan,RCH-847619,RCH-PC-ALIM · RCH-ATR-VEGAN,6,Active
+RCH-ATR-SG;RCH-847619,RCH-AC-ALIM,RCH-ATR-SG,Sem glúten,Sim,ComboBox,false,false,true,false,Sem glúten,RCH-847619,RCH-PC-ALIM · RCH-ATR-SG,7,Active
+RCH-ATR-IVA;RCH-842630,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-842630,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-842630,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,3,ComboBox,false,false,true,false,Unidades por caixa,RCH-842630,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-HALAL;RCH-842630,RCH-AC-ALIM,RCH-ATR-HALAL,Halal,Sim,ComboBox,false,false,true,false,Halal,RCH-842630,RCH-PC-ALIM · RCH-ATR-HALAL,5,Active
+RCH-ATR-VEGAN;RCH-842630,RCH-AC-ALIM,RCH-ATR-VEGAN,Vegan,Sim,ComboBox,false,false,true,false,Vegan,RCH-842630,RCH-PC-ALIM · RCH-ATR-VEGAN,6,Active
+RCH-ATR-SG;RCH-842630,RCH-AC-ALIM,RCH-ATR-SG,Sem glúten,Sim,ComboBox,false,false,true,false,Sem glúten,RCH-842630,RCH-PC-ALIM · RCH-ATR-SG,7,Active
+RCH-ATR-UX;RCH-664614,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-664614,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-868537,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-868537,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-868540,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-868540,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-872488,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-872488,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-101528,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,2,ComboBox,false,false,true,false,Unidades por caixa,RCH-101528,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-467788,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-467788,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-574270,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,3,ComboBox,false,false,true,false,Unidades por caixa,RCH-574270,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-542068,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-542068,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-542068,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-542068,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-542068,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,12,ComboBox,false,false,true,false,Unidades por caixa,RCH-542068,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-470048,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-470048,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-470048,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-470048,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-470048,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,12,ComboBox,false,false,true,false,Unidades por caixa,RCH-470048,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-757615,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-757615,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-53376,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,12,ComboBox,false,false,true,false,Unidades por caixa,RCH-53376,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-1002649,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,12,ComboBox,false,false,true,false,Unidades por caixa,RCH-1002649,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-818502,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-818502,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-953572,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-953572,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-953572,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,4,ComboBox,false,false,true,false,Unidades por caixa,RCH-953572,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-953572,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-953572,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-HALAL;RCH-953572,RCH-AC-ALIM,RCH-ATR-HALAL,Halal,Sim,ComboBox,false,false,true,false,Halal,RCH-953572,RCH-PC-ALIM · RCH-ATR-HALAL,5,Active
+RCH-ATR-VEGAN;RCH-953572,RCH-AC-ALIM,RCH-ATR-VEGAN,Vegan,Sim,ComboBox,false,false,true,false,Vegan,RCH-953572,RCH-PC-ALIM · RCH-ATR-VEGAN,6,Active
+RCH-ATR-SG;RCH-953572,RCH-AC-ALIM,RCH-ATR-SG,Sem glúten,Sim,ComboBox,false,false,true,false,Sem glúten,RCH-953572,RCH-PC-ALIM · RCH-ATR-SG,7,Active
+RCH-ATR-IVA;RCH-904879,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-904879,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-904879,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,4,ComboBox,false,false,true,false,Unidades por caixa,RCH-904879,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-904879,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-904879,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-HALAL;RCH-904879,RCH-AC-ALIM,RCH-ATR-HALAL,Halal,Sim,ComboBox,false,false,true,false,Halal,RCH-904879,RCH-PC-ALIM · RCH-ATR-HALAL,5,Active
+RCH-ATR-VEGAN;RCH-904879,RCH-AC-ALIM,RCH-ATR-VEGAN,Vegan,Sim,ComboBox,false,false,true,false,Vegan,RCH-904879,RCH-PC-ALIM · RCH-ATR-VEGAN,6,Active
+RCH-ATR-SG;RCH-904879,RCH-AC-ALIM,RCH-ATR-SG,Sem glúten,Sim,ComboBox,false,false,true,false,Sem glúten,RCH-904879,RCH-PC-ALIM · RCH-ATR-SG,7,Active
+RCH-ATR-UX;RCH-757619,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,2,ComboBox,false,false,true,false,Unidades por caixa,RCH-757619,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-757619,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-757619,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UN;RCH-614891,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-614891,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-614891,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,5,ComboBox,false,false,true,false,Unidades por caixa,RCH-614891,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-614891,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-614891,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UN;RCH-990786,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-990786,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-990786,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,18,ComboBox,false,false,true,false,Unidades por caixa,RCH-990786,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-990786,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-990786,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UX;RCH-513801,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,4,ComboBox,false,false,true,false,Unidades por caixa,RCH-513801,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-513801,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-513801,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UN;RCH-608160,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-608160,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-608160,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,3,ComboBox,false,false,true,false,Unidades por caixa,RCH-608160,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-608160,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-608160,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-875215,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-875215,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-875215,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-875215,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-875215,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,32,ComboBox,false,false,true,false,Unidades por caixa,RCH-875215,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-IVA;RCH-708978,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-708978,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-708978,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-708978,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-708978,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-708978,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-865246,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-865246,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-865246,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-865246,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-865246,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-865246,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-865306,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-865306,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-865306,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,4,ComboBox,false,false,true,false,Unidades por caixa,RCH-865306,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-865306,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-865306,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-842060,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-842060,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-842060,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,8,ComboBox,false,false,true,false,Unidades por caixa,RCH-842060,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-842060,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-842060,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-732851,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-732851,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-732851,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,8,ComboBox,false,false,true,false,Unidades por caixa,RCH-732851,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-732851,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-732851,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-948225,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-948225,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-948225,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa de peso variável,ComboBox,false,false,true,false,Unidade de venda,RCH-948225,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-948225,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,40,ComboBox,false,false,true,false,Unidades por caixa,RCH-948225,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-948225,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-948225,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-851557,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-851557,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-CONS;RCH-851557,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-851557,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-461168,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-461168,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-461168,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Quilo,ComboBox,false,false,true,false,Unidade de venda,RCH-461168,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-461168,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,13,ComboBox,false,false,true,false,Unidades por caixa,RCH-461168,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-461168,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-461168,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-920093,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-920093,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-920093,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,4,ComboBox,false,false,true,false,Unidades por caixa,RCH-920093,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-920093,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-920093,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UX;RCH-983280,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,12,ComboBox,false,false,true,false,Unidades por caixa,RCH-983280,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-983280,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-983280,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UN;RCH-977761,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Quilo,ComboBox,false,false,true,false,Unidade de venda,RCH-977761,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-CONS;RCH-977761,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-977761,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UX;RCH-953487,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,5,ComboBox,false,false,true,false,Unidades por caixa,RCH-953487,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-953487,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-953487,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UN;RCH-517213,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Quilo,ComboBox,false,false,true,false,Unidade de venda,RCH-517213,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-517213,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,8,ComboBox,false,false,true,false,Unidades por caixa,RCH-517213,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-517213,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Refrigerado,ComboBox,false,false,true,false,Conservação,RCH-517213,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-874060,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-874060,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-CONS;RCH-874060,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-874060,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-UN;RCH-842489,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-842489,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-842489,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,8,ComboBox,false,false,true,false,Unidades por caixa,RCH-842489,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-842489,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-842489,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-SG;RCH-842489,RCH-AC-ALIM,RCH-ATR-SG,Sem glúten,Sim,ComboBox,false,false,true,false,Sem glúten,RCH-842489,RCH-PC-ALIM · RCH-ATR-SG,7,Active
+RCH-ATR-IVA;RCH-494399,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-494399,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UN;RCH-494399,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-494399,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-494399,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,10,ComboBox,false,false,true,false,Unidades por caixa,RCH-494399,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-494399,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-494399,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-HALAL;RCH-494399,RCH-AC-ALIM,RCH-ATR-HALAL,Halal,Sim,ComboBox,false,false,true,false,Halal,RCH-494399,RCH-PC-ALIM · RCH-ATR-HALAL,5,Active
+RCH-ATR-UX;RCH-489966,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,4,ComboBox,false,false,true,false,Unidades por caixa,RCH-489966,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-CONS;RCH-489966,RCH-AC-ALIM,RCH-ATR-CONS,Conservação,Congelado,ComboBox,false,false,true,false,Conservação,RCH-489966,RCH-PC-ALIM · RCH-ATR-CONS,4,Active
+RCH-ATR-IVA;RCH-749435,RCH-AC-FISCAL,RCH-ATR-IVA,Taxa de IVA,6 %,ComboBox,false,false,true,false,Taxa de IVA,RCH-749435,RCH-PC-ALIM · RCH-ATR-IVA,1,Active
+RCH-ATR-UX;RCH-749435,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-749435,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-104361,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,10,ComboBox,false,false,true,false,Unidades por caixa,RCH-104361,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-605418,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,10,ComboBox,false,false,true,false,Unidades por caixa,RCH-605418,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UN;RCH-900101,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Pack,ComboBox,false,false,true,false,Unidade de venda,RCH-900101,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UN;RCH-900102,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Pack,ComboBox,false,false,true,false,Unidade de venda,RCH-900102,RCH-PC-ALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-900201,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-900201,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-900202,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-900202,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-900203,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,6,ComboBox,false,false,true,false,Unidades por caixa,RCH-900203,RCH-PC-ALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-933524,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,3,ComboBox,false,false,true,false,Unidades por caixa,RCH-933524,RCH-PC-NALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-921359,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,3,ComboBox,false,false,true,false,Unidades por caixa,RCH-921359,RCH-PC-NALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-715447,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,10,ComboBox,false,false,true,false,Unidades por caixa,RCH-715447,RCH-PC-NALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UN;RCH-102893,RCH-AC-FISCAL,RCH-ATR-UN,Unidade de venda,Caixa,ComboBox,false,false,true,false,Unidade de venda,RCH-102893,RCH-PC-NALIM · RCH-ATR-UN,2,Active
+RCH-ATR-UX;RCH-102893,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,20,ComboBox,false,false,true,false,Unidades por caixa,RCH-102893,RCH-PC-NALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-753871,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,36,ComboBox,false,false,true,false,Unidades por caixa,RCH-753871,RCH-PC-NALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-937323,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,20,ComboBox,false,false,true,false,Unidades por caixa,RCH-937323,RCH-PC-NALIM · RCH-ATR-UX,3,Active
+RCH-ATR-UX;RCH-937322,RCH-AC-FISCAL,RCH-ATR-UX,Unidades por caixa,20,ComboBox,false,false,true,false,Unidades por caixa,RCH-937322,RCH-PC-NALIM · RCH-ATR-UX,3,Active

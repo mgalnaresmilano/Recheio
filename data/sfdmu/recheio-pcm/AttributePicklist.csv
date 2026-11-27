@@ -1,0 +1,8 @@
+Code,DataType,Description,Name,Status
+RCH-ATR-IVA Picklist,Text,Taxa de IVA aplicável ao artigo.,RCH-ATR-IVA Picklist,Active
+RCH-ATR-UN Picklist,Text,Unidade em que o artigo se vende (UMV SAP).,RCH-ATR-UN Picklist,Active
+RCH-ATR-UX Picklist,Text,Unidades por caixa de fornecedor.,RCH-ATR-UX Picklist,Active
+RCH-ATR-CONS Picklist,Text,Temperatura de conservação.,RCH-ATR-CONS Picklist,Active
+RCH-ATR-HALAL Picklist,Text,Certificação Halal.,RCH-ATR-HALAL Picklist,Active
+RCH-ATR-VEGAN Picklist,Text,Adequado a dieta vegan.,RCH-ATR-VEGAN Picklist,Active
+RCH-ATR-SG Picklist,Text,Sem glúten.,RCH-ATR-SG Picklist,Active
