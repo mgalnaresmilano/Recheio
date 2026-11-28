@@ -1,0 +1,5 @@
+﻿"Id","EffectiveFromDate","EffectiveToDate","Reason","ProductId","Errors"
+"13Mg8000000WVLdEAO","2026-01-01","2030-12-31","Bloqueio negocial com o fornecedor: venda suspensa.","01tg80000092zRGAAY","#N/A"
+"13Mg8000000WVLeEAO","2026-01-01","2030-12-31","Não disponível na plataforma de Lisboa (só Porto).","01tg80000092zRMAAY","#N/A"
+"13Mg8000000WVLfEAO","2026-01-01","2030-12-31","Não disponível na plataforma de Lisboa (só Porto e Tavira).","01tg80000092zRNAAY","#N/A"
+"13Mg8000000WVLgEAO","2026-01-01","2030-12-31","Não disponível na plataforma de Lisboa (só Porto).","01tg80000092zRTAAY","#N/A"

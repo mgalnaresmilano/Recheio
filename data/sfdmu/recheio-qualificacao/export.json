@@ -1,0 +1,17 @@
+{
+  "objects": [
+    {
+      "query": "SELECT StockKeepingUnit FROM Product2 WHERE StockKeepingUnit LIKE 'RCH-%' ORDER BY StockKeepingUnit ASC",
+      "operation": "Readonly",
+      "externalId": "StockKeepingUnit"
+    },
+    {
+      "query": "SELECT ProductId, EffectiveFromDate, EffectiveToDate, Reason FROM ProductDisqualification WHERE Product.StockKeepingUnit LIKE 'RCH-%' ORDER BY Product.StockKeepingUnit ASC",
+      "operation": "Upsert",
+      "externalId": "Product.StockKeepingUnit"
+    }
+  ],
+  "apiVersion": "68.0",
+  "excludeIdsFromCSVFiles": "true",
+  "orgs": []
+}

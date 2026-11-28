@@ -1,0 +1,5 @@
+Product.StockKeepingUnit,EffectiveFromDate,EffectiveToDate,Reason
+RCH-900102,2026-01-01,2030-12-31,Bloqueio negocial com o fornecedor: venda suspensa.
+RCH-913391,2026-01-01,2030-12-31,Não disponível na plataforma de Lisboa (só Porto).
+RCH-933524,2026-01-01,2030-12-31,Não disponível na plataforma de Lisboa (só Porto e Tavira).
+RCH-937322,2026-01-01,2030-12-31,Não disponível na plataforma de Lisboa (só Porto).
