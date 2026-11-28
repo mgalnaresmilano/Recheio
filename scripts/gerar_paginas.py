@@ -161,13 +161,13 @@ COLUNAS_LINHA = [
     "QuoteLineItem.Quantity",
     "QuoteLineItem.Recheio_PVP__c",
     "QuoteLineItem.Recheio_Preco_Cardex__c",
-    "QuoteLineItem.UnitCost",
+    "QuoteLineItem.Recheio_Custo__c",
     "QuoteLineItem.Recheio_Desconto_PVP__c",
     "QuoteLineItem.DiscountAmount",
-    "QuoteLineItem.NetUnitPrice",
+    "QuoteLineItem.Recheio_Preco_Liquido__c",
     "QuoteLineItem.Recheio_Markup__c",
     "QuoteLineItem.Recheio_Semaforo__c",
-    "QuoteLineItem.NetTotalPrice",
+    "QuoteLineItem.Recheio_Total_Liquido__c",
 ]
 
 DETALHE_LINHA = [

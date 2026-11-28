@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities>
+        <application>Recheio_Comercial</application>
+        <visible>true</visible>
+    </applicationVisibilities>
     <classAccesses>
         <apexClass>RecheioAgenteController</apexClass>
         <enabled>true</enabled>
@@ -378,6 +382,21 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>QuoteLineItem.Recheio_Unidade__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>QuoteLineItem.Recheio_Custo__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>QuoteLineItem.Recheio_Preco_Liquido__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>QuoteLineItem.Recheio_Total_Liquido__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

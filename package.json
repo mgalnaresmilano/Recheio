@@ -1,0 +1,12 @@
+{
+    "name": "recheio-demo",
+    "private": true,
+    "version": "1.0.0",
+    "description": "Demo Revenue Cloud Recheio",
+    "scripts": {
+        "test:unit": "sfdx-lwc-jest"
+    },
+    "devDependencies": {
+        "@salesforce/sfdx-lwc-jest": "^7.9.0"
+    }
+}

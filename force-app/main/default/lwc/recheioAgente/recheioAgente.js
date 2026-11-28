@@ -149,7 +149,7 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         const clavePasos = `${turno.id}-pasos`;
         let inicio = espera;
         const pasos = r.pasos.map((paso) => {
-            const fin = inicio + paso.duracion;
+            const fin = inicio + paso.duracao;
             let estado = 'pendiente';
             if (!trabalhando || turno.transcurridoMs >= fin) {
                 estado = 'hecho';
@@ -453,13 +453,13 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         }
         let fin = turno.pensandoMs;
         for (const paso of r.pasos) {
-            fin += paso.duracion;
+            fin += paso.duracao;
             if (paso.esperaApex && turno.esperando && transcurrido >= fin) {
                 transcurrido = fin - TICK_MS;
                 break;
             }
         }
-        const total = turno.pensandoMs + r.pasos.reduce((s, p) => s + p.duracion, 0);
+        const total = turno.pensandoMs + r.pasos.reduce((s, p) => s + p.duracao, 0);
         if (transcurrido >= total && !turno.esperando) {
             this.actualizarTurno(turno.id, { transcurridoMs: total, fase: 'escrevendo', mostrados: 0 });
             this._desplazar = true;

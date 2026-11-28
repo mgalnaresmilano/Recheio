@@ -1,0 +1,256 @@
+{
+ "oportunidades": [],
+ "meses": [
+  {
+   "mes": "2025-12-01",
+   "markup": 18.1,
+   "faturacao": 16556.76,
+   "custo": 14024.85
+  },
+  {
+   "mes": "2026-01-01",
+   "markup": 18.7,
+   "faturacao": 14199.64,
+   "custo": 11959.84
+  },
+  {
+   "mes": "2026-02-01",
+   "markup": 18.3,
+   "faturacao": 13428.75,
+   "custo": 11350.45
+  },
+  {
+   "mes": "2026-03-01",
+   "markup": 18,
+   "faturacao": 14795.09,
+   "custo": 12540.89
+  },
+  {
+   "mes": "2026-04-01",
+   "markup": 18,
+   "faturacao": 15695.18,
+   "custo": 13303.05
+  },
+  {
+   "mes": "2026-05-01",
+   "markup": 18.2,
+   "faturacao": 16147.99,
+   "custo": 13665.57
+  },
+  {
+   "mes": "2026-06-01",
+   "markup": 18.4,
+   "faturacao": 17286.79,
+   "custo": 14598.45
+  },
+  {
+   "mes": "2026-07-01",
+   "markup": 18.2,
+   "faturacao": 17866.79,
+   "custo": 15110.33
+  },
+  {
+   "mes": "2026-08-01",
+   "markup": 18.1,
+   "faturacao": 16929.72,
+   "custo": 14341.09
+  },
+  {
+   "mes": "2026-09-01",
+   "markup": 18.2,
+   "faturacao": 14714.53,
+   "custo": 12445.04
+  },
+  {
+   "mes": "2026-10-01",
+   "markup": 18.1,
+   "faturacao": 14633.92,
+   "custo": 12393.6
+  },
+  {
+   "mes": "2026-11-01",
+   "markup": 18.2,
+   "faturacao": 13900.08,
+   "custo": 11761.28
+  }
+ ],
+ "ficha": {
+  "variacao": -4,
+  "ultimaVisita": "2026-11-14",
+  "ultimaCompra": "2026-11-26",
+  "territorio": "Lisboa",
+  "segmento": "Restaurante",
+  "risco": "Médio",
+  "restaurantes": [
+   "Sabores do Tejo · Belém",
+   "Sabores do Tejo · Cascais",
+   "Sabores do Tejo · Oeiras"
+  ],
+  "proximaVisita": "2026-11-28",
+  "preferencias": "Grupo Económico com 3 restaurantes de cozinha portuguesa (Belém, Oeiras e Cascais). Compras centralizadas pela Marta Sousa, à terça e à sexta. Muito sensível ao preço do bacalhau e do azeite; pede sempre amostras antes de mudar de marca. Ainda não compra Detergentes Masterchef (usa um fornecedor de limpeza externo).",
+  "objetivo": 214100,
+  "nome": "Grupo Sabores do Tejo, Lda.",
+  "nif": "526179198",
+  "markup": 18.2,
+  "loja": "Alfragide",
+  "limiteCredito": 40000,
+  "id": "001g800001IuFeDAAV",
+  "faturacao12m": 186155.23,
+  "estado": "Ativo",
+  "diasSemComprar": 2,
+  "cumprimento": 86.9,
+  "creditoUtilizado": 27350,
+  "creditoPct": 68,
+  "creditoDisponivel": 12650,
+  "condicaoPagamento": "30 dias",
+  "concorrente": "Makro",
+  "clienteDesde": "2019-03-11",
+  "cidade": "Lisboa",
+  "cartao": "2350000000001",
+  "canal": "Cash & Carry",
+  "abc": "A"
+ },
+ "familiasAusentes": [
+  "Detergentes e higiene",
+  "Descartáveis"
+ ],
+ "familias": [
+  {
+   "peso": 29.1,
+   "nome": "Peixaria",
+   "markup": 14.2,
+   "faturacao": 54235.4,
+   "custo": 47508.06
+  },
+  {
+   "peso": 24.1,
+   "nome": "Mercearia",
+   "markup": 21.1,
+   "faturacao": 44846.51,
+   "custo": 37037.23
+  },
+  {
+   "peso": 14.9,
+   "nome": "Congelados",
+   "markup": 18,
+   "faturacao": 27715.86,
+   "custo": 23495.5
+  },
+  {
+   "peso": 9.8,
+   "nome": "Laticínios e ovos",
+   "markup": 19.1,
+   "faturacao": 18266.57,
+   "custo": 15342.77
+  },
+  {
+   "peso": 9.3,
+   "nome": "Frutas e legumes",
+   "markup": 28.2,
+   "faturacao": 17337.47,
+   "custo": 13527.85
+  },
+  {
+   "peso": 7.4,
+   "nome": "Talho e charcutaria",
+   "markup": 17.2,
+   "faturacao": 13782.9,
+   "custo": 11763.35
+  },
+  {
+   "peso": 3.8,
+   "nome": "Bebidas",
+   "markup": 11.8,
+   "faturacao": 7003.52,
+   "custo": 6265.62
+  },
+  {
+   "peso": 1.6,
+   "nome": "Garrafeira",
+   "markup": 16.2,
+   "faturacao": 2967.01,
+   "custo": 2554.06
+  }
+ ],
+ "contactos": [
+  {
+   "telefone": "213 470 200",
+   "nome": "Marta Sousa",
+   "id": "003g800000z48VJAAY",
+   "email": "marta.sousa@saboresdotejo.pt",
+   "cargo": "Diretora de Compras"
+  },
+  {
+   "telefone": "213 470 200",
+   "nome": "Pedro Sousa",
+   "id": "003g800000z48VKAAY",
+   "email": "pedro.sousa@saboresdotejo.pt",
+   "cargo": "Sócio-gerente"
+  },
+  {
+   "telefone": "213 470 220",
+   "nome": "Filipa Matos",
+   "id": "003g800000z48VLAAY",
+   "email": "filipa.matos@saboresdotejo.pt",
+   "cargo": "Responsável financeira"
+  },
+  {
+   "telefone": "213 620 410",
+   "nome": "António Lopes",
+   "id": "003g800000z48VMAAY",
+   "email": "antonio.lopes@saboresdotejo.pt",
+   "cargo": "Chefe de cozinha"
+  }
+ ],
+ "cardex": {
+  "valorAnual": 181724.4,
+  "referenciaSap": "4600000132",
+  "nome": "Cardex 2027 · Grupo Sabores do Tejo",
+  "nArtigos": 44,
+  "insignia": "Recheio Cash & Carry",
+  "inicio": "2027-01-01",
+  "id": "800g800002g0VVdAAM",
+  "fim": "2027-12-31",
+  "estadoSap": "Confirmado",
+  "diasTotais": 364,
+  "diasParaFim": 398
+ },
+ "acoes": [
+  {
+   "tipo": "Reunião",
+   "relacionado": "Grupo Sabores do Tejo, Lda.",
+   "inicio": "2026-11-28T11:00:00.000Z",
+   "id": "00Ug80000036e7aEAA",
+   "data": "2026-11-28",
+   "atrasada": false,
+   "assunto": "Reunião de renovação do Cardex 2027 · Marta Sousa"
+  },
+  {
+   "tipo": "Tarefa",
+   "relacionado": "Grupo Sabores do Tejo, Lda.",
+   "prioridade": "High",
+   "id": "00Tg8000008O51xEAC",
+   "data": "2026-11-28",
+   "atrasada": false,
+   "assunto": "Apresentar detergentes e higiene e descartáveis Masterchef"
+  },
+  {
+   "tipo": "Tarefa",
+   "relacionado": "Renovação Cardex 2027 · Grupo Sabores do Tejo",
+   "prioridade": "High",
+   "id": "00Tg8000008Ny26EAC",
+   "data": "2026-11-29",
+   "atrasada": false,
+   "assunto": "Responder à Marta: bacalhau, azeite e café"
+  },
+  {
+   "tipo": "Tarefa",
+   "relacionado": "Renovação Cardex 2027 · Grupo Sabores do Tejo",
+   "prioridade": "High",
+   "id": "00Tg8000008Ny27EAC",
+   "data": "2026-12-03",
+   "atrasada": false,
+   "assunto": "Preparar a proposta de renovação do Cardex 2027"
+  }
+ ]
+}

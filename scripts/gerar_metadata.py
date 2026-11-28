@@ -122,6 +122,10 @@ CAMPOS = {
         F("Familia", "Família", "Text", length=60),
         F("Codigo_SAP", "Código SAP", "Formula", ret="Text", formula="Product2.ProductCode"),
         F("Unidade", "Unidade", "Formula", ret="Text", formula="Product2.Recheio_Formato__c"),
+        # Colunas do line editor em português: a org fica em inglês e os campos standard não se podem rotular por coluna.
+        F("Custo", "Custo", "Formula", ret="Currency", formula="UnitCost"),
+        F("Preco_Liquido", "Preço líquido", "Formula", ret="Currency", formula="NetUnitPrice"),
+        F("Total_Liquido", "Total líquido", "Formula", ret="Currency", formula="NetTotalPrice"),
     ],
     "Product2": [
         F("Marca", "Marca", "Text", length=60),

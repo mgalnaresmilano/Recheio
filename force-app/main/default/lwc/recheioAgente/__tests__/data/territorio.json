@@ -1,0 +1,222 @@
+{
+ "utilizador": "Manuel",
+ "territorio": {
+  "visitas": [
+   {
+    "variacao": -31,
+    "risco": "Alto",
+    "proximaVisita": "2026-12-04",
+    "pontos": 140,
+    "motivo": "Cardex vence em 18 dias e ainda não tem proposta",
+    "faturacao": 58488.57,
+    "estado": "Em risco",
+    "diasSemComprar": 19,
+    "detalhe": "Sem compras há 19 dias · Faturação -31,0 % face ao ano anterior · concorrente Garcias",
+    "contaId": "001g800001IuFeLAAV",
+    "conta": "Restaurante Flor de Sal",
+    "agendada": true
+   },
+   {
+    "variacao": -22,
+    "risco": "Alto",
+    "proximaVisita": "2026-12-02",
+    "pontos": 122,
+    "motivo": "Cardex vence em 26 dias e ainda não tem proposta",
+    "faturacao": 209204.65,
+    "estado": "Em risco",
+    "diasSemComprar": 6,
+    "detalhe": "Faturação -22,0 % face ao ano anterior · concorrente Sogenave",
+    "contaId": "001g800001IuFeMAAV",
+    "conta": "Lar Residencial Bem-Estar",
+    "agendada": true
+   },
+   {
+    "variacao": -46,
+    "risco": "Alto",
+    "proximaVisita": "2026-12-01",
+    "pontos": 90,
+    "motivo": "Sem compras há 41 dias",
+    "faturacao": 16438.59,
+    "estado": "Em risco",
+    "diasSemComprar": 41,
+    "detalhe": "Faturação -46,0 % face ao ano anterior · concorrente Makro",
+    "contaId": "001g800001IuFeQAAV",
+    "conta": "Churrasqueira Brasa Viva",
+    "agendada": true
+   },
+   {
+    "variacao": -29,
+    "risco": "Alto",
+    "pontos": 90,
+    "motivo": "Sem compras há 15 dias",
+    "faturacao": 24332.49,
+    "estado": "Em risco",
+    "diasSemComprar": 15,
+    "detalhe": "Faturação -29,0 % face ao ano anterior · concorrente Makro",
+    "contaId": "001g800001IuFeTAAV",
+    "conta": "Mercearia Bairro Novo",
+    "agendada": false
+   },
+   {
+    "variacao": -27,
+    "risco": "Alto",
+    "proximaVisita": "2026-11-30",
+    "pontos": 80,
+    "motivo": "Faturação -27,0 % face ao ano anterior",
+    "faturacao": 41075.14,
+    "estado": "Em risco",
+    "diasSemComprar": 12,
+    "detalhe": "concorrente Makro",
+    "contaId": "001g800001IuFeKAAV",
+    "conta": "Marisqueira Maré Alta",
+    "agendada": true
+   }
+  ],
+  "margemEmRisco": 20596,
+  "fugas": [
+   {
+    "titulo": "Renovação Cardex 2027 · Grupo Hotéis Atlântida",
+    "tipo": "Proposta",
+    "registoId": "006g800000C2siMAAR",
+    "objetivo": 19,
+    "markup": 15.2,
+    "linhas": 46,
+    "impacto": 19140,
+    "detalhe": "46 linhas abaixo do limiar · markup previsto 15,2 % (objetivo 19,0 %)",
+    "contaId": "001g800001IuFeIAAV",
+    "conta": "Grupo Hotéis Atlântida"
+   },
+   {
+    "titulo": "Pedido pontual · Tasca do Zé Manel",
+    "tipo": "Proposta",
+    "registoId": "006g800000C2siQAAR",
+    "objetivo": 17,
+    "markup": 13.7,
+    "linhas": 5,
+    "impacto": 965,
+    "detalhe": "5 linhas abaixo do limiar · markup previsto 13,7 % (objetivo 17,0 %)",
+    "contaId": "001g800001IuFeOAAV",
+    "conta": "Tasca do Zé Manel"
+   },
+   {
+    "titulo": "Marisqueira Maré Alta",
+    "tipo": "Cliente",
+    "registoId": "001g800001IuFeKAAV",
+    "objetivo": 17,
+    "markup": 15.7,
+    "impacto": 394,
+    "detalhe": "Markup médio de 15,7 % nos últimos 12 meses (objetivo 17,0 %)",
+    "contaId": "001g800001IuFeKAAV",
+    "conta": "Marisqueira Maré Alta"
+   },
+   {
+    "titulo": "Pedido pontual · Pizzaria Forno de Lenha",
+    "tipo": "Proposta",
+    "registoId": "006g800000C2siSAAR",
+    "objetivo": 17,
+    "markup": 16.6,
+    "linhas": 1,
+    "impacto": 97,
+    "detalhe": "1 linha abaixo do limiar · markup previsto 16,6 % (objetivo 17,0 %)",
+    "contaId": "001g800001IuFeRAAV",
+    "conta": "Pizzaria Forno de Lenha"
+   }
+  ],
+  "faturacao": 2432570.74,
+  "emRisco": 5,
+  "clientes": 18,
+  "cardex": [
+   {
+    "valorAnual": 41075.14,
+    "semProposta": false,
+    "renovacaoId": "006g800000C2siNAAR",
+    "renovacao": "Renovação Cardex 2027 · Marisqueira Maré Alta",
+    "fim": "2026-12-07",
+    "etapa": "Em negociação",
+    "dias": 9,
+    "contaId": "001g800001IuFeKAAV",
+    "conta": "Marisqueira Maré Alta"
+   },
+   {
+    "valorAnual": 58488.57,
+    "semProposta": true,
+    "renovacaoId": "006g800000C3D1pAAF",
+    "renovacao": "Renovação Cardex 2027 · Restaurante Flor de Sal",
+    "fim": "2026-12-16",
+    "etapa": "Identificação",
+    "dias": 18,
+    "contaId": "001g800001IuFeLAAV",
+    "conta": "Restaurante Flor de Sal"
+   },
+   {
+    "valorAnual": 682554.77,
+    "semProposta": false,
+    "renovacaoId": "006g800000C2siMAAR",
+    "renovacao": "Renovação Cardex 2027 · Grupo Hotéis Atlântida",
+    "fim": "2026-12-19",
+    "etapa": "Em aprovação",
+    "dias": 21,
+    "contaId": "001g800001IuFeIAAV",
+    "conta": "Grupo Hotéis Atlântida"
+   },
+   {
+    "valorAnual": 209204.65,
+    "semProposta": true,
+    "renovacaoId": "006g800000C3D1qAAF",
+    "renovacao": "Renovação Cardex 2027 · Lar Residencial Bem-Estar",
+    "fim": "2026-12-24",
+    "etapa": "Identificação",
+    "dias": 26,
+    "contaId": "001g800001IuFeMAAV",
+    "conta": "Lar Residencial Bem-Estar"
+   },
+   {
+    "valorAnual": 14292.01,
+    "semProposta": false,
+    "renovacaoId": "006g800000C2siTAAR",
+    "renovacao": "Renovação Cardex 2027 · Café Estrela de Alfragide",
+    "fim": "2026-12-25",
+    "etapa": "Proposta enviada",
+    "dias": 27,
+    "contaId": "001g800001IuFeNAAV",
+    "conta": "Café Estrela de Alfragide"
+   },
+   {
+    "valorAnual": 246417.23,
+    "semProposta": false,
+    "renovacaoId": "006g800000C2siOAAR",
+    "renovacao": "Renovação Cardex 2027 · Catering Atlântico",
+    "fim": "2027-01-19",
+    "etapa": "Proposta enviada",
+    "dias": 52,
+    "contaId": "001g800001IuFeJAAV",
+    "conta": "Catering Atlântico"
+   }
+  ],
+  "agenda": [
+   {
+    "inicio": "2026-11-28T09:00:00.000Z",
+    "id": "00Ug80000036e7bEAA",
+    "contaId": "001g800001IuFeNAAV",
+    "conta": "Café Estrela de Alfragide",
+    "assunto": "Visita comercial · Café Estrela de Alfragide"
+   },
+   {
+    "inicio": "2026-11-28T11:00:00.000Z",
+    "id": "00Ug80000036e7aEAA",
+    "contaId": "001g800001IuFeDAAV",
+    "conta": "Grupo Sabores do Tejo, Lda.",
+    "assunto": "Reunião de renovação do Cardex 2027 · Marta Sousa"
+   },
+   {
+    "inicio": "2026-11-28T16:00:00.000Z",
+    "id": "00Ug80000036e7cEAA",
+    "contaId": "001g800001IuFeWAAV",
+    "conta": "Bistrô Jardim Novo",
+    "assunto": "Primeira visita · Bistrô Jardim Novo"
+   }
+  ]
+ },
+ "modo": "territorio",
+ "hoje": "2026-11-28"
+}

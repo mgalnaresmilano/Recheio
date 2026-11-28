@@ -1,0 +1,46 @@
+{
+ "renovacoes": {
+  "Pastelaria Doce Lisboa": "006g800000C2siRAAR",
+  "Catering Atlântico": "006g800000C2siOAAR",
+  "Café Estrela de Alfragide": "006g800000C2siTAAR",
+  "Lar Residencial Bem-Estar": "006g800000C3D1qAAF",
+  "Grupo Hotéis Atlântida": "006g800000C2siMAAR",
+  "Restaurante Flor de Sal": "006g800000C3D1pAAF",
+  "Marisqueira Maré Alta": "006g800000C2siNAAR"
+ },
+ "contas": {
+  "Tasca do Zé Manel": "001g800001IuFeOAAV",
+  "Snack-Bar Rossio Express": "001g800001IuFeUAAV",
+  "Sabores do Tejo · Oeiras": "001g800001IuFeFAAV",
+  "Sabores do Tejo · Cascais": "001g800001IuFeGAAV",
+  "Sabores do Tejo · Belém": "001g800001IuFeEAAV",
+  "Restaurante Flor de Sal": "001g800001IuFeLAAV",
+  "Pizzaria Forno de Lenha": "001g800001IuFeRAAV",
+  "Pastelaria Doce Lisboa": "001g800001IuFePAAV",
+  "Mercearia Bairro Novo": "001g800001IuFeTAAV",
+  "Marisqueira Maré Alta": "001g800001IuFeKAAV",
+  "Lar Residencial Bem-Estar": "001g800001IuFeMAAV",
+  "Hotel Miradouro do Algarve": "001g800001IuFeXAAV",
+  "Hotel Baía Azul Cascais": "001g800001IuFeHAAV",
+  "Hamburgueria Bairro Alto": "001g800001IuFeSAAV",
+  "Grupo Sabores do Tejo, Lda.": "001g800001IuFeDAAV",
+  "Grupo Hotéis Atlântida": "001g800001IuFeIAAV",
+  "Churrasqueira Brasa Viva": "001g800001IuFeQAAV",
+  "Catering Atlântico": "001g800001IuFeJAAV",
+  "Cantinas Escolares Vale Verde": "001g800001IuFeVAAV",
+  "Café Estrela de Alfragide": "001g800001IuFeNAAV",
+  "Bistrô Jardim Novo": "001g800001IuFeWAAV"
+ },
+ "cardex": [
+  {
+   "valorAnual": 179800,
+   "renovacaoId": "006g800000C2siKAAR",
+   "propostasRenovacao": 0,
+   "dias": 33,
+   "contratoId": "800g800002fzVMPAA2",
+   "contaId": "001g800001IuFeDAAV",
+   "conta": "Grupo Sabores do Tejo, Lda.",
+   "artigos": 41
+  }
+ ]
+}

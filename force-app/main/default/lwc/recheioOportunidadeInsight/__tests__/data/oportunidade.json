@@ -1,0 +1,270 @@
+{
+ "versoes": [
+  {
+   "total": 181893.48,
+   "requerAprovacao": true,
+   "numero": 1,
+   "nome": "PRO-2026-0151 · Renovação Cardex 2027 · v1",
+   "motivo": "Renovação do Cardex 2026 · Grupo Sabores do Tejo: os mesmos 41 artigos, com o preço do Cardex e o custo de hoje.",
+   "markup": 26.8,
+   "linhasVermelho": 4,
+   "linhasDesconto": 6,
+   "id": "0Q0g8000002d493CAA",
+   "estado": "Presented",
+   "criada": "2026-11-28T17:03:41.000Z",
+   "aprovacao": "Approved"
+  },
+  {
+   "total": 181724.4,
+   "requerAprovacao": true,
+   "numero": 2,
+   "nome": "PRO-2026-0151 · Renovação Cardex 2027 · v2",
+   "motivo": "Contraproposta ao pedido de Marta Sousa de 22/11/2026: Bacalhau postas 46,96 € → 46,96 €; Azeite Fio 20,99 € → 20,50 €; Café em grão 12,10 € → 11,93 €.",
+   "markup": 26.6,
+   "linhasVermelho": 4,
+   "linhasDesconto": 6,
+   "id": "0Q0g8000002d4KLCAY",
+   "estado": "Accepted",
+   "criada": "2026-11-28T17:11:32.000Z",
+   "aprovacao": "Approved"
+  }
+ ],
+ "totalArtigosCardex": 41,
+ "saude": {
+  "tom": "amarelo",
+  "pontuacao": 67,
+  "fatores": [
+   {
+    "tom": "verde",
+    "nome": "Prazo",
+    "impacto": 0,
+    "detalhe": "O Cardex anterior termina dentro de 33 dias"
+   },
+   {
+    "tom": "vermelho",
+    "nome": "Margem",
+    "impacto": -23,
+    "detalhe": "7 de 41 artigos abaixo do limiar vermelho com o custo atual e 2 abaixo do objetivo"
+   },
+   {
+    "tom": "amarelo",
+    "nome": "Tendência do cliente",
+    "impacto": -5,
+    "detalhe": "Faturação -4 % face ao ano anterior"
+   },
+   {
+    "tom": "amarelo",
+    "nome": "Concorrência",
+    "impacto": -5,
+    "detalhe": "Makro a disputar o cliente · risco médio"
+   },
+   {
+    "tom": "verde",
+    "nome": "Próximo passo",
+    "impacto": 0,
+    "detalhe": "Próximo passo marcado"
+   },
+   {
+    "tom": "verde",
+    "nome": "Proposta",
+    "impacto": 0,
+    "detalhe": "Versão 2 · aprovada"
+   }
+  ],
+  "estado": "Atenção"
+ },
+ "proximosPassos": [
+  {
+   "tipo": "Tarefa",
+   "id": "00Tg8000008Ny26EAC",
+   "data": "2026-11-29",
+   "atrasada": false,
+   "assunto": "Responder à Marta: bacalhau, azeite e café"
+  },
+  {
+   "tipo": "Tarefa",
+   "id": "00Tg8000008Ny27EAC",
+   "data": "2026-12-03",
+   "atrasada": false,
+   "assunto": "Preparar a proposta de renovação do Cardex 2027"
+  }
+ ],
+ "oportunidade": {
+  "vigenciaInicio": "2027-01-01",
+  "vigenciaFim": "2027-12-31",
+  "valor": 186400,
+  "tipo": "Renovação de Cardex",
+  "origem": "Alerta de renovação",
+  "nome": "Renovação Cardex 2027 · Grupo Sabores do Tejo",
+  "id": "006g800000C2siKAAR",
+  "fecho": "2026-11-28",
+  "etapa": "Adjudicada",
+  "estadoAprovacao": "Aprovada",
+  "diasParaFecho": 0,
+  "contaId": "001g800001IuFeDAAV",
+  "conta": "Grupo Sabores do Tejo, Lda.",
+  "cardexFim": "2026-12-31",
+  "cardexDiasParaFim": 33,
+  "cardexAnteriorId": "800g800002fzVMPAA2",
+  "cardexAnterior": "Cardex 2026 · Grupo Sabores do Tejo",
+  "canal": "Cash & Carry"
+ },
+ "linhasVermelho": 7,
+ "linhasRisco": [
+  {
+   "semaforo": "Vermelho",
+   "quantidade": 2118,
+   "pvp": 2.17,
+   "produtoId": "01tg80000092zQhAAI",
+   "precoObjetivo": 2.99,
+   "precoMinimo": 2.91,
+   "precoCardex": 2.17,
+   "markup": -14.9,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 1567.32,
+   "familia": "Mercearia",
+   "custoAtual": 2.55,
+   "codigoSap": "542068",
+   "artigo": "Leite condensado cozido Nestlé 397 g"
+  },
+  {
+   "semaforo": "Vermelho",
+   "quantidade": 84,
+   "pvp": 55.61,
+   "produtoId": "01tg80000092zR8AAI",
+   "precoObjetivo": 55.11,
+   "precoMinimo": 53.7,
+   "precoCardex": 46.96,
+   "markup": -0.3,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 566.16,
+   "familia": "Peixaria",
+   "custoAtual": 47.1,
+   "codigoSap": "874060",
+   "artigo": "Bacalhau postas Masterchef congelado 3 kg"
+  },
+  {
+   "semaforo": "Vermelho",
+   "quantidade": 660,
+   "pvp": 6.99,
+   "produtoId": "01tg80000092zQbAAI",
+   "precoObjetivo": 6.35,
+   "precoMinimo": 6.18,
+   "precoCardex": 5.49,
+   "markup": 1.3,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 455.4,
+   "familia": "Mercearia",
+   "custoAtual": 5.42,
+   "codigoSap": "872488",
+   "artigo": "Pimentão doce fumado Carmencita 470 g"
+  },
+  {
+   "semaforo": "Vermelho",
+   "quantidade": 576,
+   "pvp": 7.99,
+   "produtoId": "01tg80000092zQdAAI",
+   "precoObjetivo": 6.59,
+   "precoMinimo": 6.42,
+   "precoCardex": 6.08,
+   "markup": 8,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 195.84,
+   "familia": "Mercearia",
+   "custoAtual": 5.63,
+   "codigoSap": "908791",
+   "artigo": "Mostarda Dona Sarah 4,75 kg"
+  },
+  {
+   "semaforo": "Vermelho",
+   "quantidade": 264,
+   "pvp": 17.4,
+   "produtoId": "01tg80000092zQeAAI",
+   "precoObjetivo": 18.38,
+   "precoMinimo": 17.91,
+   "precoCardex": 17,
+   "markup": 8.2,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 240.24,
+   "familia": "Mercearia",
+   "custoAtual": 15.707,
+   "codigoSap": "101528",
+   "artigo": "Maionese Hellmann's 5 L"
+  },
+  {
+   "semaforo": "Vermelho",
+   "quantidade": 5742,
+   "pvp": 0.8,
+   "produtoId": "01tg80000092zQVAAY",
+   "precoObjetivo": 0.86,
+   "precoMinimo": 0.84,
+   "precoCardex": 0.8,
+   "markup": 9.6,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 229.68,
+   "familia": "Mercearia",
+   "custoAtual": 0.73,
+   "codigoSap": "879894",
+   "artigo": "Açúcar branco Amanhecer 1 kg"
+  },
+  {
+   "semaforo": "Vermelho",
+   "quantidade": 6210,
+   "pvp": 0.74,
+   "produtoId": "01tg80000092zQrAAI",
+   "precoObjetivo": 0.75,
+   "precoMinimo": 0.73,
+   "precoCardex": 0.72,
+   "markup": 12.5,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 62.1,
+   "familia": "Congelados",
+   "custoAtual": 0.64,
+   "codigoSap": "990786",
+   "artigo": "Pão de hambúrguer brioche com sésamo 80 g"
+  },
+  {
+   "semaforo": "Amarelo",
+   "quantidade": 372,
+   "pvp": 12.35,
+   "produtoId": "01tg80000092zRDAAY",
+   "precoObjetivo": 12.38,
+   "precoMinimo": 11.93,
+   "precoCardex": 12.1,
+   "markup": 7.6,
+   "limiarVermelho": 6,
+   "limiarVerde": 10,
+   "impactoAnual": 0,
+   "familia": "Bebidas",
+   "custoAtual": 11.25,
+   "codigoSap": "104361",
+   "artigo": "Café em grão Delta Expresso Bar 1 kg"
+  },
+  {
+   "semaforo": "Amarelo",
+   "quantidade": 126,
+   "pvp": 36.04,
+   "produtoId": "01tg80000092zR1AAI",
+   "precoObjetivo": 34.68,
+   "precoMinimo": 33.79,
+   "precoCardex": 34.6,
+   "markup": 16.7,
+   "limiarVermelho": 14,
+   "limiarVerde": 17,
+   "impactoAnual": 0,
+   "familia": "Laticínios e ovos",
+   "custoAtual": 29.64,
+   "codigoSap": "851557",
+   "artigo": "Ovos classe L 15 dúzias"
+  }
+ ],
+ "linhasAmarelo": 2,
+ "impactoAnual": 3316.74
+}
