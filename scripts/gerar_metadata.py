@@ -144,6 +144,13 @@ CAMPOS = {
         F("N_Artigos", "N.º de artigos", "Number", precision=6, scale=0),
         F("Valor_Anual", "Valor anual previsto", "Currency"),
         pick("Estado_SAP", "Estado SAP/POS", ["Pendente", "Enviado", "Confirmado"]),
+        F("Referencia_SAP", "Referência SAP", "Text", length=20,
+          help="Número do acordo de condições no SAP (simulado), atribuído quando o envio é confirmado."),
+        F("Envio_SAP", "Enviado para SAP/POS em", "DateTime"),
+        F("Dias_Fim", "Dias para o fim", "Formula", ret="Number",
+          formula="IF(ISBLANK(EndDate), NULL, EndDate - TODAY())"),
+        F("Renovacao", "Oportunidade de renovação", "Lookup", ref="Opportunity", rel="Recheio_Cardex_Renovados",
+          help="Criada pela alerta de renovação 30 dias antes do fim do contrato."),
     ],
 }
 
@@ -217,8 +224,8 @@ def campo_xml(c):
             linhas.append(f"    <defaultValue>{c['default']}</defaultValue>")
         linhas += [f"    <precision>{prec}</precision>", "    <required>" + ("true" if c.get("required") else "false") + "</required>",
                    f"    <scale>{scale}</scale>", f"    <type>{t}</type>"]
-    elif t == "Date":
-        linhas += ["    <required>" + ("true" if c.get("required") else "false") + "</required>", "    <type>Date</type>"]
+    elif t in ("Date", "DateTime"):
+        linhas += ["    <required>" + ("true" if c.get("required") else "false") + "</required>", f"    <type>{t}</type>"]
     elif t == "Checkbox":
         linhas += [f"    <defaultValue>{c.get('default', 'false')}</defaultValue>", "    <type>Checkbox</type>"]
     elif t == "Picklist":

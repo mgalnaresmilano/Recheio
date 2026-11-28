@@ -35,6 +35,20 @@ public with sharing class RecheioPropostaService {
      * @return Id da proposta criada
      */
     public static Id criar(Id opportunityId, String nome, List<Linha> linhas) {
+        return criar(opportunityId, nome, linhas, null);
+    }
+
+    /**
+     * @description Cria uma proposta com os preços de um contrato (Cardex). O procedimento lê o
+     *              contrato em PricingContractId e casa cada linha pela sua StartDate, por isso as
+     *              linhas começam no início do contrato quando este ainda não começou.
+     * @param opportunityId oportunidade
+     * @param nome nome da proposta
+     * @param linhas linhas a criar; sem preço pretendido ficam com o preço do contrato
+     * @param contratoId contrato cujos preços se aplicam; nulo para PVP
+     * @return Id da proposta criada
+     */
+    public static Id criar(Id opportunityId, String nome, List<Linha> linhas, Id contratoId) {
         Opportunity opp = [
             SELECT Id, AccountId, CurrencyIsoCode, Pricebook2Id FROM Opportunity WHERE Id = :opportunityId LIMIT 1
         ];
@@ -47,12 +61,21 @@ public with sharing class RecheioPropostaService {
             'OpportunityId' => opp.Id,
             'QuoteAccountId' => opp.AccountId,
             'Pricebook2Id' => pricebookId,
-            'ExpirationDate' => Date.today().addDays(VALIDADE_DIAS)
+            'ExpirationDate' => String.valueOf(Date.today().addDays(VALIDADE_DIAS))
         };
+        Date dataInicio = Date.today();
+        if (contratoId != null) {
+            cabecera.fieldValues.put('ContractId', contratoId);
+            cabecera.fieldValues.put('PricingContractId', contratoId);
+            Contract c = [SELECT StartDate FROM Contract WHERE Id = :contratoId LIMIT 1];
+            if (c.StartDate != null && c.StartDate > dataInicio) {
+                dataInicio = c.StartDate;
+            }
+        }
         List<RevSalesTrxn.RecordWithReferenceRequest> grafo = new List<RevSalesTrxn.RecordWithReferenceRequest>{
             new RevSalesTrxn.RecordWithReferenceRequest('refQuote', cabecera)
         };
-        String inicio = String.valueOf(Date.today());
+        String inicio = String.valueOf(dataInicio);
         Integer n = 0;
         for (Linha l : linhas) {
             PricebookEntry pbe = pbes.get(l.sku);
@@ -64,6 +87,9 @@ public with sharing class RecheioPropostaService {
                 'StartDate' => inicio,
                 'QuoteId' => '@{refQuote.id}'
             };
+            if (contratoId != null) {
+                r.fieldValues.put('PricingContractId', contratoId);
+            }
             Decimal desconto = descontoUnitario(pbe.UnitPrice, l.precoAlvo);
             if (desconto > 0) {
                 r.fieldValues.put('DiscountAmount', String.valueOf(desconto));

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Renovacao__c</fullName>
+    <inlineHelpText>Criada pela alerta de renovação 30 dias antes do fim do contrato.</inlineHelpText>
+    <label>Oportunidade de renovação</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Opportunity</referenceTo>
+    <relationshipLabel>Oportunidade de renovação</relationshipLabel>
+    <relationshipName>Recheio_Cardex_Renovados</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

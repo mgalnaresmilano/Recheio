@@ -24,8 +24,13 @@ if (existentes.isEmpty()) {
 }
 Integer linhas = [SELECT COUNT() FROM ContractItemPrice WHERE ContractId = :contratoId];
 Contract c = new Contract(Id = contratoId, Name = 'Cardex 2026 · Grupo Sabores do Tejo', StartDate = inicio,
-    ContractTerm = 12, Recheio_Insignia__c = 'Recheio Cash & Carry', Recheio_N_Artigos__c = linhas,
-    Recheio_Valor_Anual__c = 179800, Recheio_Estado_SAP__c = 'Confirmado');
+    ContractTerm = 12, SourceQuoteId = q.Id, SourceOpportunityId = o.Id,
+    Recheio_Insignia__c = 'Recheio Cash & Carry', Recheio_N_Artigos__c = linhas,
+    Recheio_Valor_Anual__c = 179800, Recheio_Estado_SAP__c = 'Confirmado',
+    Recheio_Envio_SAP__c = Datetime.newInstance(2025, 12, 16, 10, 12, 0));
+update c;
+c = [SELECT Id, ContractNumber FROM Contract WHERE Id = :contratoId];
+c.Recheio_Referencia_SAP__c = '46' + c.ContractNumber.leftPad(8, '0').right(8);
 update c;
 List<ContractItemPrice> cips = [SELECT Id FROM ContractItemPrice WHERE ContractId = :contratoId];
 for (ContractItemPrice cip : cips) {
@@ -41,6 +46,8 @@ update new Account(Id = o.AccountId, Recheio_Cardex_Vigente__c = contratoId, Rec
 for (Account filho : [SELECT Id FROM Account WHERE ParentId = :o.AccountId]) {
     update new Account(Id = filho.Id, Recheio_Cardex_Vigente__c = contratoId, Recheio_Fim_Cardex__c = fim);
 }
-update new Opportunity(Id = [SELECT Id FROM Opportunity WHERE Name = 'Renovação Cardex 2027 · Grupo Sabores do Tejo' LIMIT 1].Id,
-    Recheio_Cardex_Anterior__c = contratoId);
+Id renovacaoId = [SELECT Id FROM Opportunity WHERE Name = 'Renovação Cardex 2027 · Grupo Sabores do Tejo' LIMIT 1].Id;
+update new Opportunity(Id = renovacaoId, Recheio_Cardex_Anterior__c = contratoId);
+// a alerta de renovação já correu (D6): o contrato fica ligado à renovação e a alerta não a repete
+update new Contract(Id = contratoId, Recheio_Renovacao__c = renovacaoId);
 System.debug('CONTRATO ' + contratoId + ' linhas=' + linhas);
