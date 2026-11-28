@@ -1,6 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
+import { registerRefreshHandler, unregisterRefreshHandler } from 'lightning/refresh';
 import obter from '@salesforce/apex/RecheioOportunidadeController.obter';
 import LOGO from '@salesforce/resourceUrl/RecheioLogo';
 import { euro, euroCurto, pct, data, dataCurta, numero, classeSemaforo, mensagemErro } from 'c/recheioFormato';
@@ -213,6 +214,15 @@ export default class RecheioOportunidadeInsight extends NavigationMixin(Lightnin
                 attributes: { recordId: id, actionName: 'view' }
             });
         }
+    }
+
+    // O agente lateral dispara um RefreshEvent depois de cada ação.
+    connectedCallback() {
+        this._refresco = registerRefreshHandler(this, () => this.atualizar().then(() => true));
+    }
+
+    disconnectedCallback() {
+        unregisterRefreshHandler(this._refresco);
     }
 
     atualizar() {

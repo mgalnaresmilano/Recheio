@@ -38,7 +38,7 @@ public with sharing class RecheioMargemService {
         }
         Map<Id, Quote> quotes = new Map<Id, Quote>([
             SELECT Id, CurrencyIsoCode, Recheio_Canal__c, ContractId, PricingContractId,
-                   Account.Recheio_Canal__c, Pricebook2Id
+                   Account.Recheio_Canal__c, Pricebook2Id, Opportunity.Recheio_Cardex_Anterior__c
             FROM Quote WHERE Id IN :quoteIds
         ]);
         Map<Id, Product2> produtos = new Map<Id, Product2>([
@@ -64,7 +64,7 @@ public with sharing class RecheioMargemService {
             Decimal pvp = pvpPorPbe.containsKey(l.PricebookEntryId) ? pvpPorPbe.get(l.PricebookEntryId) : l.ListPrice;
             Decimal custo = l.UnitCost != null && l.UnitCost > 0 ? l.UnitCost : custos.get(l.Product2Id + '|' + q.CurrencyIsoCode);
             Decimal liquido = precoLiquido(l);
-            Id contrato = q.PricingContractId != null ? q.PricingContractId : q.ContractId;
+            Id contrato = contratoDe(q);
 
             l.Recheio_Familia__c = p.Recheio_Familia__c;
             l.Recheio_PVP__c = pvp;
@@ -226,14 +226,23 @@ public with sharing class RecheioMargemService {
         return out;
     }
 
+    /**
+     * @description Contrato cujo preço é o "Preço Cardex" da linha: o que precifica a proposta,
+     *              o que dela nasceu ou, numa renovação, o Cardex que a oportunidade renova.
+     */
+    private static Id contratoDe(Quote q) {
+        if (q.PricingContractId != null) {
+            return q.PricingContractId;
+        }
+        return q.ContractId != null ? q.ContractId : q.Opportunity?.Recheio_Cardex_Anterior__c;
+    }
+
     private static Map<String, Decimal> precosCardex(Set<Id> produtoIds, List<Quote> quotes) {
         Set<Id> contratos = new Set<Id>();
         for (Quote q : quotes) {
-            if (q.PricingContractId != null) {
-                contratos.add(q.PricingContractId);
-            }
-            if (q.ContractId != null) {
-                contratos.add(q.ContractId);
+            Id c = contratoDe(q);
+            if (c != null) {
+                contratos.add(c);
             }
         }
         Map<String, Decimal> out = new Map<String, Decimal>();

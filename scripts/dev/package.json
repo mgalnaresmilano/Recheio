@@ -1,0 +1,9 @@
+{
+  "name": "recheio-captura",
+  "private": true,
+  "type": "module",
+  "description": "Capturas de ecrã das páginas da demo com o Chrome instalado (puppeteer-core).",
+  "dependencies": {
+    "puppeteer-core": "^25.18.1"
+  }
+}

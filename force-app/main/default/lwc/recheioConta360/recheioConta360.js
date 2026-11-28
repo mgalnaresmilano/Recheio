@@ -1,6 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
+import { registerRefreshHandler, unregisterRefreshHandler } from 'lightning/refresh';
 import obter from '@salesforce/apex/RecheioConta360Controller.obter';
 import LOGO from '@salesforce/resourceUrl/RecheioLogo';
 import {
@@ -293,6 +294,15 @@ export default class RecheioConta360 extends NavigationMixin(LightningElement) {
                 attributes: { recordId: this.cardex.renovacaoId, actionName: 'view' }
             });
         }
+    }
+
+    // O agente lateral dispara um RefreshEvent depois de cada ação.
+    connectedCallback() {
+        this._refresco = registerRefreshHandler(this, () => this.atualizar().then(() => true));
+    }
+
+    disconnectedCallback() {
+        unregisterRefreshHandler(this._refresco);
     }
 
     atualizar() {

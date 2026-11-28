@@ -100,6 +100,57 @@ public with sharing class RecheioPropostaService {
     }
 
     /**
+     * @description Acrescenta linhas a uma proposta existente e repreça-a.
+     * @param quoteId proposta
+     * @param linhas linhas novas
+     */
+    public static void adicionar(Id quoteId, List<Linha> linhas) {
+        substituir(quoteId, new Set<Id>(), linhas);
+    }
+
+    /**
+     * @description Apaga linhas e acrescenta outras na mesma transação de preços (por exemplo,
+     *              um artigo descontinuado trocado pelo seu substituto).
+     * @param quoteId proposta
+     * @param apagar linhas a apagar
+     * @param novas linhas a criar
+     */
+    public static void substituir(Id quoteId, Set<Id> apagar, List<Linha> novas) {
+        Quote q = [SELECT Id, Pricebook2Id, CurrencyIsoCode FROM Quote WHERE Id = :quoteId LIMIT 1];
+        Map<String, PricebookEntry> pbes = novas.isEmpty()
+            ? new Map<String, PricebookEntry>() : entradas(q.Pricebook2Id, q.CurrencyIsoCode, novas);
+        RevSalesTrxn.RecordResource cabecera = new RevSalesTrxn.RecordResource(Quote.getSobjectType(), 'PATCH', quoteId);
+        cabecera.fieldValues = new Map<String, Object>();
+        List<RevSalesTrxn.RecordWithReferenceRequest> grafo = new List<RevSalesTrxn.RecordWithReferenceRequest>{
+            new RevSalesTrxn.RecordWithReferenceRequest('refQuote', cabecera)
+        };
+        Integer n = 0;
+        for (Id linhaId : apagar) {
+            RevSalesTrxn.RecordResource r = new RevSalesTrxn.RecordResource(QuoteLineItem.getSobjectType(), 'DELETE', linhaId);
+            r.fieldValues = new Map<String, Object>();
+            grafo.add(new RevSalesTrxn.RecordWithReferenceRequest('refApagar' + (++n), r));
+        }
+        String inicio = String.valueOf(Date.today());
+        for (Linha l : novas) {
+            PricebookEntry pbe = pbes.get(l.sku);
+            RevSalesTrxn.RecordResource r = new RevSalesTrxn.RecordResource(QuoteLineItem.getSobjectType(), 'POST');
+            r.fieldValues = new Map<String, Object>{
+                'Product2Id' => pbe.Product2Id,
+                'PricebookEntryId' => pbe.Id,
+                'Quantity' => String.valueOf(l.quantidade),
+                'StartDate' => inicio,
+                'QuoteId' => '@{refQuote.id}'
+            };
+            Decimal desconto = descontoUnitario(pbe.UnitPrice, l.precoAlvo);
+            if (desconto > 0) {
+                r.fieldValues.put('DiscountAmount', String.valueOf(desconto));
+            }
+            grafo.add(new RevSalesTrxn.RecordWithReferenceRequest('refLinha' + (++n), r));
+        }
+        executar('recheioLinhas', grafo, !novas.isEmpty());
+    }
+
+    /**
      * @description Muda o preço líquido de linhas existentes e repreça a proposta.
      * @param quoteId proposta
      * @param precoPorLinha preço líquido unitário pretendido por linha

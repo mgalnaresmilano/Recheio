@@ -13,6 +13,8 @@ public with sharing class RecheioOportunidadeController {
         @AuraEnabled public Integer totalArtigosCardex = 0;
         @AuraEnabled public Integer linhasVermelho = 0;
         @AuraEnabled public Integer linhasAmarelo = 0;
+        /** Margem anual que falta para levar as linhas em vermelho ao preço mínimo, com o volume do Cardex. */
+        @AuraEnabled public Decimal impactoAnual = 0;
         @AuraEnabled public List<Versao> versoes = new List<Versao>();
         @AuraEnabled public List<Passo> proximosPassos = new List<Passo>();
     }
@@ -69,6 +71,9 @@ public with sharing class RecheioOportunidadeController {
         @AuraEnabled public Decimal precoMinimo;
         @AuraEnabled public Decimal precoObjetivo;
         @AuraEnabled public String semaforo;
+        @AuraEnabled public Decimal pvp;
+        @AuraEnabled public Decimal quantidade;
+        @AuraEnabled public Decimal impactoAnual;
     }
 
     /** @description Uma versão da proposta. */
@@ -108,7 +113,8 @@ public with sharing class RecheioOportunidadeController {
                    Account.Recheio_Risco_Perda__c, Account.Recheio_Concorrente_Principal__c, StageName, Recheio_Tipo__c,
                    Recheio_Origem__c, Recheio_Canal__c, Amount, CloseDate, Recheio_Vigencia_Inicio__c,
                    Recheio_Vigencia_Fim__c, Recheio_Estado_Aprovacao__c, Recheio_Concorrente__c,
-                   Recheio_Cardex_Anterior__c, Recheio_Cardex_Anterior__r.Name, Recheio_Cardex_Anterior__r.EndDate
+                   Recheio_Cardex_Anterior__c, Recheio_Cardex_Anterior__r.Name, Recheio_Cardex_Anterior__r.EndDate,
+                   Pricebook2Id
             FROM Opportunity WHERE Id = :opportunityId LIMIT 1
         ];
         Insight r = new Insight();
@@ -167,6 +173,23 @@ public with sharing class RecheioOportunidadeController {
             SELECT Id, Name, StockKeepingUnit, Recheio_Familia__c, Recheio_Subfamilia__c FROM Product2 WHERE Id IN :produtos
         ]);
         Map<Id, Decimal> custos = custosAtuais(produtos);
+        Map<Id, Decimal> pvps = new Map<Id, Decimal>();
+        if (o.Pricebook2Id != null) {
+            for (PricebookEntry e : [
+                SELECT Product2Id, UnitPrice FROM PricebookEntry
+                WHERE Pricebook2Id = :o.Pricebook2Id AND Product2Id IN :produtos AND CurrencyIsoCode = 'EUR'
+            ]) {
+                pvps.put(e.Product2Id, e.UnitPrice);
+            }
+        }
+        // volume anual: as quantidades da proposta adjudicada que deu origem ao Cardex
+        Map<Id, Decimal> volumes = new Map<Id, Decimal>();
+        for (QuoteLineItem l : [
+            SELECT Product2Id, Quantity FROM QuoteLineItem
+            WHERE Quote.ContractId = :o.Recheio_Cardex_Anterior__c AND Quote.Status = 'Accepted'
+        ]) {
+            volumes.put(l.Product2Id, l.Quantity);
+        }
         List<Recheio_Limiar_Margem__c> limiares = [
             SELECT Canal__c, Familia__c, Subfamilia__c, Verde__c, Vermelho__c, Desconto_Maximo__c
             FROM Recheio_Limiar_Margem__c WHERE Ativo__c = true
@@ -201,7 +224,12 @@ public with sharing class RecheioOportunidadeController {
             l.precoMinimo = (custo * (1 + lim.vermelho / 100)).setScale(2, System.RoundingMode.CEILING);
             l.precoObjetivo = (custo * (1 + lim.verde / 100)).setScale(2, System.RoundingMode.CEILING);
             l.semaforo = semaforo;
+            l.pvp = pvps.get(c.ItemId);
+            l.quantidade = volumes.get(c.ItemId);
+            l.impactoAnual = l.quantidade != null && l.precoMinimo > c.Price
+                ? ((l.precoMinimo - c.Price) * l.quantidade).setScale(2) : 0;
             if (semaforo == RecheioMargemService.VERMELHO) {
+                r.impactoAnual += l.impactoAnual;
                 vermelhas.add(l);
             } else {
                 amarelas.add(l);

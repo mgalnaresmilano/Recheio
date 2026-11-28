@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Recheio · Agente</masterLabel>
+    <description>Agente Agentforce simulado da demo Recheio (território, cliente, oportunidade e proposta)</description>
+    <targets>
+        <target>lightning__HomePage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__HomePage,lightning__AppPage">
+            <property name="modo" type="String" label="Modo" datasource="territorio,cliente,oportunidade,proposta" default="territorio" />
+            <property name="disposicao" type="String" label="Disposição" datasource="lateral,painel" default="lateral" />
+            <property name="nomeComercial" type="String" label="Nome do comercial" />
+        </targetConfig>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="modo" type="String" label="Modo" datasource="territorio,cliente,oportunidade,proposta" default="proposta" />
+            <property name="disposicao" type="String" label="Disposição" datasource="lateral,painel" default="lateral" />
+            <objects>
+                <object>Account</object>
+                <object>Opportunity</object>
+                <object>Quote</object>
+            </objects>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

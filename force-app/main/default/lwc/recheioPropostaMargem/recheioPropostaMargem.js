@@ -1,6 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
+import { registerRefreshHandler, unregisterRefreshHandler } from 'lightning/refresh';
 import { getRecord } from 'lightning/uiRecordApi';
 import obter from '@salesforce/apex/RecheioPropostaController.obter';
 import comparar from '@salesforce/apex/RecheioPropostaController.comparar';
@@ -307,6 +308,15 @@ export default class RecheioPropostaMargem extends NavigationMixin(LightningElem
                 attributes: { recordId: id, actionName: 'view' }
             });
         }
+    }
+
+    // O agente lateral dispara um RefreshEvent depois de cada ação.
+    connectedCallback() {
+        this._refresco = registerRefreshHandler(this, () => this.atualizar().then(() => true));
+    }
+
+    disconnectedCallback() {
+        unregisterRefreshHandler(this._refresco);
     }
 
     atualizar() {

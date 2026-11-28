@@ -3,6 +3,8 @@ import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import RECHEIO_LOGO from '@salesforce/resourceUrl/RecheioLogo';
 import registosReais from '@salesforce/apex/RecheioPainelController.registos';
+import { refreshApex } from '@salesforce/apex';
+import { registerRefreshHandler, unregisterRefreshHandler } from 'lightning/refresh';
 import {
     MESES,
     MESES_LONGOS,
@@ -269,7 +271,9 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
     // ---------- registos reais ----------
 
     @wire(registosReais)
-    carregarReais({ data }) {
+    carregarReais(res) {
+        this._reaisWire = res;
+        const { data } = res;
         if (data) {
             this.reais = data;
             this.aplicarReais(data);
@@ -345,9 +349,14 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
             // eslint-disable-next-line @lwc/lwc/no-async-operation
             this._intervaloAtividade = setInterval(() => this.proximoEvento(), INTERVALO_ATIVIDADE);
         }
+        // O agente do território dispara um RefreshEvent depois de agendar ou abrir renovações.
+        this._refresco = registerRefreshHandler(this, () =>
+            this._reaisWire ? refreshApex(this._reaisWire).then(() => true) : Promise.resolve(true)
+        );
     }
 
     disconnectedCallback() {
+        unregisterRefreshHandler(this._refresco);
         clearInterval(this._intervaloAtividade);
         if (this._raf) cancelAnimationFrame(this._raf);
         this._timeouts.forEach((t) => clearTimeout(t));

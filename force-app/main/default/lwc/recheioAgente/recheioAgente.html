@@ -1,0 +1,286 @@
+<template>
+    <div class={claseRaiz}>
+        <header class="chat__cabecera">
+            <div class={claseAvatar}>
+                <span class="avatar__halo"></span>
+                <img class="avatar__logo" src={logo} alt="Agentforce" />
+            </div>
+            <div class="chat__identidade">
+                <p class="chat__eyebrow">
+                    Agentforce
+                    <span class={claseEstado}>{etiquetaEstado}</span>
+                </p>
+                <h2 class="chat__titulo">{titulo}</h2>
+                <p class="chat__subtitulo" title={subtituloTexto}>{subtituloTexto}</p>
+            </div>
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                variant="bare-inverse"
+                alternative-text="Nova conversa"
+                title="Nova conversa"
+                onclick={manejarNueva}
+                disabled={agenteOcupado}
+            ></lightning-button-icon>
+        </header>
+
+        <template lwc:if={temIndicadores}>
+            <ul class="faixa" aria-label="Indicadores">
+                <template for:each={indicadores} for:item="k">
+                    <li key={k.id} class={k.clase}>
+                        <span class="faixa__rotulo">{k.rotulo}</span>
+                        <span class="faixa__valor">{k.valor}</span>
+                    </li>
+                </template>
+            </ul>
+        </template>
+
+        <div class="chat__hilo">
+            <div class="mensaje mensaje--agente">
+                <p class="burbuja">{boasVindas}</p>
+                <template lwc:if={erro}>
+                    <p class="aviso" role="alert">
+                        <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
+                        {erro}
+                    </p>
+                </template>
+                <ul class="sugerencias" aria-label="Sugestões">
+                    <template for:each={sugestoes} for:item="s">
+                        <li key={s.id}>
+                            <button class="sugerencia" type="button" data-id={s.id} onclick={manejarSugerencia} disabled={agenteOcupado}>
+                                <span class="sugerencia__icono">
+                                    <lightning-icon icon-name={s.icone} size="xx-small"></lightning-icon>
+                                </span>
+                                <span class="sugerencia__etiqueta">{s.texto}</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+
+            <template for:each={turnosVista} for:item="turno">
+                <template lwc:if={turno.esUsuario}>
+                    <div key={turno.id} class="mensaje mensaje--usuario">
+                        <p class="burbuja burbuja--usuario">{turno.texto}</p>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <div key={turno.id} class={turno.clase}>
+                        <div class={turno.claseLog}>
+                            <div class="log__cabecera">
+                                <template lwc:if={turno.trabalhando}>
+                                    <span class="log__giro" aria-hidden="true"></span>
+                                    <span class="log__titulo">{turno.titulo}</span>
+                                </template>
+                                <template lwc:else>
+                                    <lightning-icon class="log__ok" icon-name="utility:success" size="x-small"></lightning-icon>
+                                    <span class="log__titulo">{turno.titulo}</span>
+                                    <template lwc:if={turno.hayPasos}>
+                                        <button
+                                            class="log__alternar"
+                                            type="button"
+                                            data-clave={turno.clavePasos}
+                                            onclick={manejarAlternar}
+                                            aria-expanded={turno.ariaPasos}
+                                        >
+                                            {turno.resumenPasos} · {turno.etiquetaVerPasos}
+                                        </button>
+                                    </template>
+                                </template>
+                            </div>
+                            <template lwc:if={turno.pensando}>
+                                <div class="pensando" role="status">
+                                    <span class="pensando__circulo" aria-hidden="true"></span>
+                                    <span class="pensando__texto">A pensar…</span>
+                                </div>
+                            </template>
+                            <template lwc:if={turno.verPasos}>
+                                <ol class="pasos" aria-label="Passos do agente">
+                                    <template for:each={turno.pasos} for:item="paso">
+                                        <li key={paso.id} class={paso.clase}>
+                                            <span class="paso__icono" aria-hidden="true">
+                                                <template lwc:if={paso.hecho}>
+                                                    <lightning-icon icon-name="utility:check" size="xx-small" variant="inverse"></lightning-icon>
+                                                </template>
+                                                <template lwc:elseif={paso.enCurso}>
+                                                    <span class="paso__giro"></span>
+                                                </template>
+                                            </span>
+                                            <span class="paso__titulo">{paso.titulo}</span>
+                                            <template lwc:if={paso.fonte}>
+                                                <span class="paso__fonte">{paso.fonte}</span>
+                                            </template>
+                                        </li>
+                                    </template>
+                                </ol>
+                            </template>
+                            <template lwc:if={turno.hayFontes}>
+                                <ul class="fontes" aria-label="Fontes consultadas">
+                                    <template for:each={turno.fontes} for:item="f">
+                                        <li key={f.id} class="fonte">
+                                            <lightning-icon icon-name={f.icone} size="xx-small"></lightning-icon>
+                                            {f.rotulo}
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </div>
+
+                        <template lwc:if={turno.hayTexto}>
+                            <div class="burbuja resposta">
+                                <template for:each={turno.paragrafos} for:item="p">
+                                    <p key={p.id} class="resposta__paragrafo">{p.texto}</p>
+                                </template>
+                                <template lwc:if={turno.escrevendo}>
+                                    <span class="cursor" aria-hidden="true"></span>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template for:each={turno.blocos} for:item="b">
+                            <div key={b.id} class="bloco">
+                                <template lwc:if={b.eKpis}>
+                                    <ul class="kpis">
+                                        <template for:each={b.itens} for:item="k">
+                                            <li key={k.id} class={k.clase}>
+                                                <span class="kpi__rotulo">{k.rotulo}</span>
+                                                <span class="kpi__valor">{k.valor}</span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:if={b.eTabela}>
+                                    <div class="tabela">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <template for:each={b.colunas} for:item="c">
+                                                        <th key={c.id} class={c.clase} scope="col">{c.rotulo}</th>
+                                                    </template>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={b.linhas} for:item="l">
+                                                    <tr key={l.id} class={l.clase} data-registo={l.registoId} onclick={manejarAbrir}>
+                                                        <template for:each={l.celulas} for:item="c">
+                                                            <td key={c.id} class={c.clase}><span>{c.texto}</span></td>
+                                                        </template>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </template>
+                                <template lwc:if={b.eLista}>
+                                    <ul class="itens">
+                                        <template for:each={b.itens} for:item="x">
+                                            <li key={x.chave} class={x.clase} data-registo={x.registoId} onclick={manejarAbrir}>
+                                                <div class="item__texto">
+                                                    <span class="item__titulo">
+                                                        {x.titulo}
+                                                        <template lwc:if={x.temEtiqueta}>
+                                                            <span class="item__etiqueta">{x.etiqueta}</span>
+                                                        </template>
+                                                    </span>
+                                                    <template lwc:if={x.detalhe}>
+                                                        <span class="item__detalhe">{x.detalhe}</span>
+                                                    </template>
+                                                </div>
+                                                <template lwc:if={x.valor}>
+                                                    <span class="item__valor">{x.valor}</span>
+                                                </template>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template lwc:if={turno.hayOpciones}>
+                            <ul class="opciones" aria-label="Opções">
+                                <template for:each={turno.opcoes} for:item="o">
+                                    <li key={o.clave} class={o.clase}>
+                                        <div class="opcion__cabecera">
+                                            <span class="opcion__titulo">{o.titulo}</span>
+                                            <template lwc:if={o.recomendada}>
+                                                <span class="opcion__sello">Recomendada</span>
+                                            </template>
+                                        </div>
+                                        <p class="opcion__descricao">{o.descricao}</p>
+                                        <ul class="opcion__linhas">
+                                            <template for:each={o.linhas} for:item="l">
+                                                <li key={l.id} class={l.clase}>
+                                                    <span class="opcion__artigo">{l.artigo}</span>
+                                                    <span class="opcion__precos">{l.antes} → <strong>{l.depois}</strong></span>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                        <div class="opcion__cifras">
+                                            <span class="opcion__custo">{o.custoTexto}</span>
+                                            <span class="opcion__abaixo">{o.abaixoTexto}</span>
+                                        </div>
+                                        <template lwc:if={o.mostrarBoton}>
+                                            <lightning-button
+                                                class="opcion__boton"
+                                                label={o.etiquetaBoton}
+                                                variant={o.varianteBoton}
+                                                data-clave={o.clave}
+                                                onclick={manejarOpcion}
+                                            ></lightning-button>
+                                        </template>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+
+                        <template lwc:if={turno.hayLigacoes}>
+                            <div class="ligacoes">
+                                <template for:each={turno.ligacoes} for:item="l">
+                                    <lightning-button
+                                        key={l.chave}
+                                        class="ligacao"
+                                        label={l.rotulo}
+                                        icon-name="utility:new_window"
+                                        icon-position="right"
+                                        data-registo={l.registoId}
+                                        onclick={manejarAbrir}
+                                    ></lightning-button>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template lwc:if={turno.hayConfirmacion}>
+                            <div class="confirmar">
+                                <lightning-button class="confirmar__si" label={turno.etiquetaConfirmar} variant="brand" onclick={manejarConfirmar}></lightning-button>
+                                <lightning-button class="confirmar__no" label="Não" onclick={manejarDescartar}></lightning-button>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <div class="chat__pe">
+            <div class="chat__caixa">
+                <textarea
+                    class="chat__entrada"
+                    rows="2"
+                    placeholder={placeholderEntrada}
+                    aria-label="Escreve o teu pedido ao agente"
+                    oninput={manejarBorrador}
+                    onkeydown={manejarTecla}
+                    disabled={agenteOcupado}
+                ></textarea>
+                <lightning-button-icon
+                    class="chat__enviar"
+                    icon-name="utility:send"
+                    variant="brand"
+                    alternative-text="Enviar"
+                    title="Enviar"
+                    onclick={manejarEnviar}
+                    disabled={envioDeshabilitado}
+                ></lightning-button-icon>
+            </div>
+            <p class="chat__legal">Simulação de Agentforce para a demo · as alterações no Revenue Cloud são reais.</p>
+        </div>
+    </div>
+</template>
