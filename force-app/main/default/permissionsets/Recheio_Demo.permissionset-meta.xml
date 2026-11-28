@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <classAccesses>
+        <apexClass>RecheioAgenteController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RecheioConta360Controller</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -639,6 +643,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Recheio_Limiar_Margem__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Recheio_Politica_Margem</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

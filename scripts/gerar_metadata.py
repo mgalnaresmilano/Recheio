@@ -592,13 +592,17 @@ def gerar_permset():
         <object>{o}</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>""" for o in ["Account", "Contact", "Contract", "Opportunity", "Product2", "Quote"]) + "\n" + op
-    tabs = "\n".join(f"    <tabSettings>\n        <tab>{o}</tab>\n        <visibility>Visible</visibility>\n    </tabSettings>" for o in OBJETOS)
+    separadores = list(OBJETOS) + [t for t in ["Recheio_Politica_Margem"] if (RAIZ / "tabs" / f"{t}.tab-meta.xml").exists()]
+    tabs = "\n".join(f"    <tabSettings>\n        <tab>{o}</tab>\n        <visibility>Visible</visibility>\n    </tabSettings>" for o in separadores)
+    apps = "\n".join(f"    <applicationVisibilities>\n        <application>{a}</application>\n        <visible>true</visible>\n    </applicationVisibilities>"
+                     for a in ["Recheio_Comercial"] if (RAIZ / "applications" / f"{a}.app-meta.xml").exists())
     rts = "\n".join(f"    <recordTypeVisibilities>\n        <recordType>{r}</recordType>\n        <visible>true</visible>\n    </recordTypeVisibilities>"
                     for r in ["Account.Recheio_Cliente", "Opportunity.Recheio_Proposta_Comercial"])
     classes = "\n".join(f"    <classAccesses>\n        <apexClass>{c}</apexClass>\n        <enabled>true</enabled>\n    </classAccesses>"
                         for c in CLASSES_LWC if (RAIZ / "classes" / f"{c}.cls").exists())
     escrever("permissionsets/Recheio_Demo.permissionset-meta.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+{apps}
 {classes}
     <description>Acesso ao modelo de dados, páginas e componentes da demo Recheio.</description>
 {chr(10).join(fp)}
