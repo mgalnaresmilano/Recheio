@@ -7,7 +7,7 @@ etiquetas, los datos, los agentes y los documentos están en portugués.
 
 Las cifras de este guion salen de los dos ensayos completos del 28/11/2026. Cambian con la fecha:
 "vence em N dias" cuenta hasta el 31/12/2026, fin del Cardex 2026. La historia funciona mientras el
-Cardex 2026 esté dentro de los 60 días de la alerta, es decir, **del 1 al 31 de diciembre de 2026**. A
+Cardex 2026 esté dentro de los 60 días de la alerta, es decir, **hasta el 31 de diciembre de 2026**. A
 partir del 1 de enero de 2027 el Cardex ya ha vencido y hay que volver a sembrar las fechas (ver
 `demo-build-recheio.md`).
 
