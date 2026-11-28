@@ -1,0 +1,68 @@
+<template>
+    <article class="rch">
+        <header class="rch-barra">
+            <img class="rch-barra__logo" src={logoUrl} alt="Recheio" />
+            <div>
+                <p class="rch-barra__app">Recheio Comercial</p>
+                <h2 class="rch-barra__titulo">Preparar demo</h2>
+                <p class="rch-barra__sub">Volta à renovação do Grupo Sabores do Tejo antes da proposta, com a reunião da Marta hoje.</p>
+            </div>
+        </header>
+
+        <template lwc:if={carregando}>
+            <div class="rch-estado">A verificar a demo…</div>
+        </template>
+        <template lwc:elseif={erro}>
+            <div class="rch-estado rch-estado--erro">{erro}</div>
+        </template>
+        <template lwc:else>
+            <div class="rch__corpo reinicio">
+                <section class="rch-cartao">
+                    <div class="rch-cartao__cab">
+                        <h3 class="rch-cartao__titulo">Ponto de partida</h3>
+                        <span class={chipEstado}>{textoEstado}</span>
+                    </div>
+                    <ul class="rch-lista verificacoes">
+                        <template for:each={verificacoes} for:item="v">
+                            <li key={v.id} data-id={v.id}>
+                                <span class={v.ponto}></span>
+                                <div class="rch-lista__corpo">
+                                    <p class="rch-lista__titulo">{v.rotulo}</p>
+                                    <p class="rch-lista__meta">{v.detalhe}</p>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                    <div class="acoes">
+                        <template lwc:if={confirmar}>
+                            <p class="rch-nota">Apaga as propostas, os PDF e o que os agentes criaram, e arquiva o Cardex do ensaio.</p>
+                            <button type="button" class="rch-botao confirmar" onclick={reiniciar}>Sim, reiniciar</button>
+                            <button type="button" class="rch-botao rch-botao--sec" onclick={cancelar}>Cancelar</button>
+                        </template>
+                        <template lwc:else>
+                            <button type="button" class="rch-botao reiniciar" disabled={bloqueado} onclick={pedirConfirmacao}>{textoBotao}</button>
+                            <button type="button" class="rch-botao rch-botao--sec" disabled={bloqueado} onclick={carregar}>Verificar de novo</button>
+                            <button type="button" class="rch-botao rch-botao--sec" onclick={abrirRenovacao}>Abrir a renovação</button>
+                        </template>
+                    </div>
+                </section>
+
+                <template lwc:if={temPassos}>
+                    <section class="rch-cartao">
+                        <div class="rch-cartao__cab">
+                            <h3 class="rch-cartao__titulo">O que foi reposto</h3>
+                        </div>
+                        <ul class="rch-lista passos">
+                            <template for:each={passos} for:item="p">
+                                <li key={p.chave}>
+                                    <span class="rch-ponto rch-ponto--verde"></span>
+                                    <span class="rch-lista__corpo">{p.texto}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </section>
+                </template>
+            </div>
+        </template>
+    </article>
+</template>

@@ -247,6 +247,16 @@ def politica():
     )
 
 
+def preparar():
+    return pagina(
+        "Preparar demo",
+        "AppPage",
+        "flexipage:defaultAppHomeTemplate",
+        [regiao("main", [comp("recheioReiniciarDemo", "c_recheioReiniciarDemo")])],
+        descricao="Verifica e repõe o ponto de partida da demo",
+    )
+
+
 PAGINAS = {
     "Recheio_Home": home,
     "Recheio_Conta": lambda: registo(
@@ -262,6 +272,7 @@ PAGINAS = {
     "Recheio_Proposta": proposta,
     "Recheio_Contrato": lambda: registo("Recheio · Cardex", "Contract", [], None, com_caminho=True),
     "Recheio_Politica_Margem": politica,
+    "Recheio_Preparar_Demo": preparar,
 }
 
 
@@ -276,6 +287,15 @@ TAB_POLITICA = """<?xml version="1.0" encoding="UTF-8"?>
 </CustomTab>
 """
 
+TAB_PREPARAR = """<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Verifica e repõe o ponto de partida da demo</description>
+    <flexiPage>Recheio_Preparar_Demo</flexiPage>
+    <label>Preparar demo</label>
+    <motif>Custom67: Gears</motif>
+</CustomTab>
+"""
+
 SEPARADORES_APP = [
     "standard-home",
     "standard-Account",
@@ -287,6 +307,7 @@ SEPARADORES_APP = [
     "Recheio_Limiar_Margem__c",
     "standard-report",
     "standard-Dashboard",
+    "Recheio_Preparar_Demo",
 ]
 
 ATRIBUICOES = [
@@ -330,8 +351,9 @@ def gerar():
     for nome, fabrica in PAGINAS.items():
         (RAIZ / "flexipages" / f"{nome}.flexipage-meta.xml").write_text(fabrica(), encoding="utf-8")
     (RAIZ / "tabs" / "Recheio_Politica_Margem.tab-meta.xml").write_text(TAB_POLITICA, encoding="utf-8")
+    (RAIZ / "tabs" / "Recheio_Preparar_Demo.tab-meta.xml").write_text(TAB_PREPARAR, encoding="utf-8")
     (RAIZ / "applications" / "Recheio_Comercial.app-meta.xml").write_text(app(), encoding="utf-8")
-    print(f"{len(PAGINAS)} páginas, 1 separador e a app Recheio_Comercial em {RAIZ}")
+    print(f"{len(PAGINAS)} páginas, 2 separadores e a app Recheio_Comercial em {RAIZ}")
 
 
 if __name__ == "__main__":

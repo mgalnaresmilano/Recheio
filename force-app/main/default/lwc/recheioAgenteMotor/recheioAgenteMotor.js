@@ -1155,7 +1155,7 @@ function propostaSubmeter(ctx) {
         `${q.linhas.length} linhas · ${euro(q.total)} · markup total ${pct(q.markup)}.`
     ];
     if (q.versao > 1 && q.pedido) {
-        const pedidas = q.linhas.filter((l) => negociacao.has(l.id));
+        const pedidas = q.linhas.filter((l) => negociacao.has(l.id)).sort((x, y) => x.artigo.localeCompare(y.artigo, 'pt'));
         const descidas = pedidas.filter((l) => l.precoCardex && r2(l.liquido) < r2(l.precoCardex));
         const mantidas = pedidas.filter((l) => !descidas.includes(l));
         let frase = `A v${q.versao} responde ao pedido de ${primeiroNome(q.pedido.de)} de ${dataCurta(q.pedido.data)}:`;

@@ -1,6 +1,8 @@
 /**
  * Formatação partilhada pelos componentes Recheio (pt-PT, euros).
  */
+import TIME_ZONE from '@salesforce/i18n/timeZone';
+
 const LOCALE = 'pt-PT';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -94,7 +96,7 @@ export function mesCurto(v) {
 /** 09:00 */
 export function hora(v) {
     const d = paraData(v);
-    return d ? d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) : '';
+    return d ? d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE }) : '';
 }
 
 /** Classe do chip para um semáforo Verde/Amarelo/Vermelho. */

@@ -22,7 +22,13 @@ if (!modo || !idArg) {
 const recordId = idArg === '-' ? null : idArg;
 
 mkdirSync(TMP, { recursive: true });
-writeFileSync(join(TMP, 'formato.mjs'), readFileSync(join(LWC, 'recheioFormato', 'recheioFormato.js'), 'utf8'));
+writeFileSync(
+    join(TMP, 'formato.mjs'),
+    readFileSync(join(LWC, 'recheioFormato', 'recheioFormato.js'), 'utf8').replace(
+        "import TIME_ZONE from '@salesforce/i18n/timeZone';",
+        `const TIME_ZONE = '${process.env.RCH_TZ || 'Europe/Lisbon'}';`
+    )
+);
 writeFileSync(
     join(TMP, 'motor.mjs'),
     readFileSync(join(LWC, 'recheioAgenteMotor', 'recheioAgenteMotor.js'), 'utf8').replace("'c/recheioFormato'", "'./formato.mjs'")

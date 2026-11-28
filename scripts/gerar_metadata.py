@@ -562,6 +562,7 @@ CLASSES_LWC = [
     "RecheioOportunidadeController",
     "RecheioPainelController",
     "RecheioPoliticaController",
+    "RecheioReiniciarDemo",
     "RecheioPropostaController",
 ]
 
@@ -596,7 +597,7 @@ def gerar_permset():
         <object>{o}</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>""" for o in ["Account", "Contact", "Contract", "Opportunity", "Product2", "Quote"]) + "\n" + op
-    separadores = list(OBJETOS) + [t for t in ["Recheio_Politica_Margem"] if (RAIZ / "tabs" / f"{t}.tab-meta.xml").exists()]
+    separadores = list(OBJETOS) + [t for t in ["Recheio_Politica_Margem", "Recheio_Preparar_Demo"] if (RAIZ / "tabs" / f"{t}.tab-meta.xml").exists()]
     tabs = "\n".join(f"    <tabSettings>\n        <tab>{o}</tab>\n        <visibility>Visible</visibility>\n    </tabSettings>" for o in separadores)
     apps = "\n".join(f"    <applicationVisibilities>\n        <application>{a}</application>\n        <visible>true</visible>\n    </applicationVisibilities>"
                      for a in ["Recheio_Comercial"] if (RAIZ / "applications" / f"{a}.app-meta.xml").exists())

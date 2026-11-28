@@ -1,0 +1,19 @@
+@import 'c/recheioEstilos';
+
+.reinicio {
+    display: grid;
+    gap: 1rem;
+    max-width: 48rem;
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.acoes .rch-nota {
+    flex-basis: 100%;
+}
