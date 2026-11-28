@@ -2131,6 +2131,18 @@ button.legenda-item:hover {
     font-weight: 600;
 }
 
+.link-registo {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dashed currentColor;
+}
+
+.link-registo:hover,
+.link-registo:focus-visible {
+    color: var(--rch-verde-marca, #00773d);
+    border-bottom-style: solid;
+}
+
 .td-sub {
     font-size: 0.6875rem;
     color: var(--rch-cinza);

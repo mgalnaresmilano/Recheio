@@ -552,6 +552,16 @@ def gerar_listviews():
 
 
 # ---------------------------------------------------------------- permissões
+CLASSES_LWC = [
+    "RecheioAgenteController",
+    "RecheioConta360Controller",
+    "RecheioOportunidadeController",
+    "RecheioPainelController",
+    "RecheioPoliticaController",
+    "RecheioPropostaController",
+]
+
+
 def gerar_permset():
     fp = []
     todos = [(o, c) for o, cs in CAMPOS.items() for c in cs] + [(o, c) for o, d in OBJETOS.items() for c in d["campos"]]
@@ -585,8 +595,11 @@ def gerar_permset():
     tabs = "\n".join(f"    <tabSettings>\n        <tab>{o}</tab>\n        <visibility>Visible</visibility>\n    </tabSettings>" for o in OBJETOS)
     rts = "\n".join(f"    <recordTypeVisibilities>\n        <recordType>{r}</recordType>\n        <visible>true</visible>\n    </recordTypeVisibilities>"
                     for r in ["Account.Recheio_Cliente", "Opportunity.Recheio_Proposta_Comercial"])
+    classes = "\n".join(f"    <classAccesses>\n        <apexClass>{c}</apexClass>\n        <enabled>true</enabled>\n    </classAccesses>"
+                        for c in CLASSES_LWC if (RAIZ / "classes" / f"{c}.cls").exists())
     escrever("permissionsets/Recheio_Demo.permissionset-meta.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+{classes}
     <description>Acesso ao modelo de dados, páginas e componentes da demo Recheio.</description>
 {chr(10).join(fp)}
     <hasActivationRequired>false</hasActivationRequired>

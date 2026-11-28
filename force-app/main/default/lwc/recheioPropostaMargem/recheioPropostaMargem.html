@@ -1,0 +1,225 @@
+<template>
+    <article class="rch">
+        <header class="rch-barra">
+            <img class="rch-barra__logo" src={logoUrl} alt="Recheio" />
+            <div>
+                <p class="rch-barra__app">Margem da proposta</p>
+                <h2 class="rch-barra__titulo">{p.nome}</h2>
+                <p class="rch-barra__sub">{subtitulo}</p>
+            </div>
+            <div class="rch-barra__fim">
+                <template for:each={chips} for:item="c">
+                    <span key={c.id} class="rch-chip">{c.texto}</span>
+                </template>
+                <button type="button" class="botao-icone" title="Atualizar" aria-label="Atualizar" onclick={atualizar}>
+                    <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                </button>
+            </div>
+        </header>
+
+        <template lwc:if={carregando}>
+            <div class="rch-estado">A calcular a margem…</div>
+        </template>
+        <template lwc:elseif={erro}>
+            <div class="rch-estado rch-estado--erro">{erro}</div>
+        </template>
+        <template lwc:else>
+            <div class="rch__corpo">
+                <div class="rch-grelha rch-grelha--kpi">
+                    <template for:each={kpis} for:item="k">
+                        <div key={k.id} class={k.classe}>
+                            <p class="rch-kpi__rotulo">{k.rotulo}</p>
+                            <p class="rch-kpi__valor">{k.valor}</p>
+                            <p class="rch-kpi__det">{k.det}</p>
+                        </div>
+                    </template>
+                    <div class="rch-kpi">
+                        <p class="rch-kpi__rotulo">Semáforo das linhas</p>
+                        <div class="semaforo-numeros">
+                            <span><span class="rch-ponto rch-ponto--verde"></span>{distribuicao.verdes}</span>
+                            <span><span class="rch-ponto rch-ponto--amarelo"></span>{distribuicao.amarelas}</span>
+                            <span><span class="rch-ponto rch-ponto--vermelho"></span>{distribuicao.vermelhas}</span>
+                        </div>
+                        <div class="empilhada">
+                            <span class="empilhada__verde" style={distribuicao.estiloVerde}></span>
+                            <span class="empilhada__amarelo" style={distribuicao.estiloAmarelo}></span>
+                            <span class="empilhada__vermelho" style={distribuicao.estiloVermelho}></span>
+                        </div>
+                    </div>
+                    <div class={aprovacao.classe}>
+                        <p class="rch-kpi__rotulo">Aprovação da Comercial</p>
+                        <p class="aprovacao"><span class={aprovacao.chip}>{aprovacao.texto}</span></p>
+                        <p class="rch-kpi__det">{aprovacao.det}</p>
+                    </div>
+                </div>
+
+                <section class="rch-cartao">
+                    <div class="rch-cartao__cab">
+                        <h3 class="rch-cartao__titulo">Semáforo por família</h3>
+                        <span class="rch-cartao__meta">Markup sobre custo e limiares da política de margem</span>
+                    </div>
+                    <div class="familias">
+                        <template for:each={familias} for:item="f">
+                            <div key={f.nome} class={f.classe}>
+                                <div class="familia__cab">
+                                    <span class="familia__nome">{f.nome}</span>
+                                    <span class={f.chip}>{f.markupTexto}</span>
+                                </div>
+                                <div class="empilhada">
+                                    <span class="empilhada__verde" style={f.estiloVerde}></span>
+                                    <span class="empilhada__amarelo" style={f.estiloAmarelo}></span>
+                                    <span class="empilhada__vermelho" style={f.estiloVermelho}></span>
+                                </div>
+                                <p class="rch-lista__meta">{f.linhasTexto} · {f.totalTexto}</p>
+                                <p class="rch-lista__meta">{f.limiarTexto}</p>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <section class="rch-cartao">
+                    <div class="rch-cartao__cab">
+                        <h3 class="rch-cartao__titulo">Linhas com alerta</h3>
+                        <span class="rch-cartao__meta">{resumoAlertas}</span>
+                    </div>
+                    <template lwc:if={temAlertas}>
+                        <div class="tabela-rolo">
+                            <table class="rch-tabela">
+                                <thead>
+                                    <tr>
+                                        <th>Artigo</th>
+                                        <th class="rch-num">PVP</th>
+                                        <th class="rch-num">Preço Cardex</th>
+                                        <th class="rch-num">Preço líquido</th>
+                                        <th class="rch-num">Custo</th>
+                                        <th class="rch-num">Desconto</th>
+                                        <th class="rch-num">Markup</th>
+                                        <th>Motivo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={alertas} for:item="l">
+                                        <tr key={l.id}>
+                                            <td>
+                                                <span class="artigo">{l.artigo}</span>
+                                                <span class="rch-lista__meta">SAP {l.codigoSap} · {l.familia}</span>
+                                            </td>
+                                            <td class="rch-num">{l.pvpTexto}</td>
+                                            <td class="rch-num">{l.cardexTexto}</td>
+                                            <td class="rch-num forte">{l.liquidoTexto}</td>
+                                            <td class="rch-num">{l.custoTexto}</td>
+                                            <td class={l.descontoClasse}>{l.descontoTexto}</td>
+                                            <td class="rch-num"><span class={l.markupClasse}>{l.markupTexto}</span></td>
+                                            <td class="motivo">{l.motivo}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="rch-nota">Todas as linhas cumprem a política de margem e de desconto.</p>
+                    </template>
+                </section>
+
+                <div class="rch-grelha rch-grelha--2-1">
+                    <section class="rch-cartao">
+                        <div class="rch-cartao__cab">
+                            <h3 class="rch-cartao__titulo">Comparar versões</h3>
+                            <template lwc:if={temOutras}>
+                                <div class="segmentos" role="group" aria-label="Versão a comparar">
+                                    <template for:each={opcoesVersao} for:item="o">
+                                        <button key={o.id} type="button" class={o.classe} data-id={o.id} onclick={escolherVersao}>{o.texto}</button>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                        <template lwc:if={temComparacao}>
+                            <div class="cmp-cartoes">
+                                <template for:each={cmp.cartoes} for:item="x">
+                                    <div key={x.id} class="cmp-cartao">
+                                        <p class="rch-kpi__rotulo">{x.rotulo}</p>
+                                        <p class="cmp-valores">
+                                            <span class="cmp-antes">{x.antes}</span>
+                                            <lightning-icon icon-name="utility:forward" size="xx-small"></lightning-icon>
+                                            <span class="cmp-depois">{x.depois}</span>
+                                        </p>
+                                        <p class={x.classe}>{x.delta}</p>
+                                    </div>
+                                </template>
+                            </div>
+                            <p class="rch-nota cmp-resumo">{cmp.rotuloAntes} → {cmp.rotuloDepois}: {cmp.resumo}</p>
+                            <template lwc:if={temDiferencas}>
+                                <div class="tabela-rolo">
+                                    <table class="rch-tabela">
+                                        <thead>
+                                            <tr>
+                                                <th>Artigo</th>
+                                                <th>Mudança</th>
+                                                <th class="rch-num">Qtd.</th>
+                                                <th class="rch-num">Preço {cmp.rotuloAntes}</th>
+                                                <th class="rch-num">Preço {cmp.rotuloDepois}</th>
+                                                <th class="rch-num">Markup {cmp.rotuloAntes}</th>
+                                                <th class="rch-num">Markup {cmp.rotuloDepois}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={diferencas} for:item="l">
+                                                <tr key={l.chave}>
+                                                    <td>
+                                                        <span class="artigo">{l.artigo}</span>
+                                                        <span class="rch-lista__meta">{l.familia}</span>
+                                                    </td>
+                                                    <td><span class={l.tipoClasse}>{l.tipo}</span></td>
+                                                    <td class="rch-num">{l.qtd}</td>
+                                                    <td class="rch-num">{l.precoAntesTexto}</td>
+                                                    <td class="rch-num forte">{l.precoDepoisTexto}</td>
+                                                    <td class="rch-num"><span class={l.mkAntesClasse}>{l.mkAntesTexto}</span></td>
+                                                    <td class="rch-num"><span class={l.mkDepoisClasse}>{l.mkDepoisTexto}</span></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <button type="button" class="rch-botao rch-botao--sec ver-iguais" onclick={alternarIguais}>{textoIguais}</button>
+                        </template>
+                        <template lwc:else>
+                            <p class="rch-nota">Esta é a primeira versão. Quando criar a v2, a comparação aparece aqui.</p>
+                        </template>
+                    </section>
+
+                    <section class="rch-cartao">
+                        <div class="rch-cartao__cab">
+                            <h3 class="rch-cartao__titulo">Decisões da Comercial</h3>
+                        </div>
+                        <template lwc:if={temDecisoes}>
+                            <ul class="rch-lista">
+                                <template for:each={decisoes} for:item="d">
+                                    <li key={d.id}>
+                                        <lightning-icon icon-name={d.icone} size="x-small"></lightning-icon>
+                                        <div class="rch-lista__corpo">
+                                            <p class="rch-lista__titulo">{d.revisor} <span class={d.classe}>{d.estadoTexto}</span></p>
+                                            <template lwc:if={d.comentario}>
+                                                <p class="comentario">“{d.comentario}”</p>
+                                            </template>
+                                            <p class="rch-lista__meta">{d.quando}</p>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else>
+                            <p class="rch-nota">Ainda não foi submetida. Se houver linhas em vermelho ou descontos acima do máximo,
+                                use “Submeter à Comercial”.</p>
+                        </template>
+                        <template lwc:if={p.oportunidadeId}>
+                            <p class="rch-nota op">Oportunidade:
+                                <a href="#" class="rch-ligacao" data-id={p.oportunidadeId} onclick={abrir}>{p.oportunidade}</a></p>
+                        </template>
+                    </section>
+                </div>
+            </div>
+        </template>
+    </article>
+</template>

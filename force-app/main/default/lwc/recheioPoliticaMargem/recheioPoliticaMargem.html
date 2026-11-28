@@ -1,0 +1,132 @@
+<template>
+    <article class="rch">
+        <header class="rch-barra">
+            <img class="rch-barra__logo" src={logoUrl} alt="Recheio" />
+            <div>
+                <p class="rch-barra__app">Direção Comercial</p>
+                <h2 class="rch-barra__titulo">{titulo}</h2>
+                <p class="rch-barra__sub">Markup mínimo por família. Aplica-se de imediato às propostas abertas.</p>
+            </div>
+            <div class="rch-barra__fim">
+                <div class="segmentos" role="group" aria-label="Canal">
+                    <template for:each={canais} for:item="c">
+                        <button key={c.nome} type="button" class={c.classe} data-canal={c.nome} onclick={escolherCanal}>{c.nome}</button>
+                    </template>
+                </div>
+            </div>
+        </header>
+
+        <template lwc:if={carregando}>
+            <div class="rch-estado">A carregar a política…</div>
+        </template>
+        <template lwc:elseif={erro}>
+            <div class="rch-estado rch-estado--erro">{erro}</div>
+        </template>
+        <template lwc:else>
+            <div class="rch__corpo">
+                <section class="rch-cartao">
+                    <div class="legenda">
+                        <span><span class="rch-ponto rch-ponto--vermelho"></span>Vermelho: abaixo do limiar, requer aprovação</span>
+                        <span><span class="rch-ponto rch-ponto--amarelo"></span>Amarelo: abaixo do objetivo</span>
+                        <span><span class="rch-ponto rch-ponto--verde"></span>Verde: cumpre o objetivo</span>
+                        <span class="legenda__marcas"><span class="marca marca--legenda"></span>Linha de proposta aberta</span>
+                    </div>
+                    <div class="tabela-rolo">
+                        <table class="rch-tabela politica">
+                            <thead>
+                                <tr>
+                                    <th>Família</th>
+                                    <th class="col-num">Objetivo (verde)</th>
+                                    <th class="col-num">Limiar vermelho</th>
+                                    <th class="col-num">Desconto máx.</th>
+                                    <th class="col-banda">
+                                        <div class="escala">
+                                            <template for:each={escala} for:item="e">
+                                                <span key={e.id} class="escala__marca" style={e.estilo}>{e.texto}</span>
+                                            </template>
+                                        </div>
+                                    </th>
+                                    <th>Linhas abertas</th>
+                                    <th>Ativo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={linhas} for:item="l">
+                                    <tr key={l.id} class={l.classeLinha}>
+                                        <td>
+                                            <span class={l.classeNome}>{l.nome}</span>
+                                            <span class="rch-lista__meta">{l.alteradoTexto}</span>
+                                        </td>
+                                        <td class="col-num">
+                                            <lightning-input type="number" variant="label-hidden" label="Objetivo" step="0.5"
+                                                formatter="decimal" value={l.verde} data-id={l.id} data-campo="verde"
+                                                onchange={alterar}></lightning-input>
+                                        </td>
+                                        <td class="col-num">
+                                            <lightning-input type="number" variant="label-hidden" label="Limiar vermelho" step="0.5"
+                                                formatter="decimal" value={l.vermelho} data-id={l.id} data-campo="vermelho"
+                                                onchange={alterar}></lightning-input>
+                                        </td>
+                                        <td class="col-num">
+                                            <lightning-input type="number" variant="label-hidden" label="Desconto máximo" step="0.5"
+                                                formatter="decimal" value={l.desconto} data-id={l.id} data-campo="descontoMaximo"
+                                                onchange={alterar}></lightning-input>
+                                        </td>
+                                        <td class="col-banda">
+                                            <div class="banda">
+                                                <span class="banda__zona banda__zona--vermelho" style={l.estiloVermelho}></span>
+                                                <span class="banda__zona banda__zona--amarelo" style={l.estiloAmarelo}></span>
+                                                <span class="banda__zona banda__zona--verde" style={l.estiloVerde}></span>
+                                                <template for:each={l.marcas} for:item="m">
+                                                    <span key={m.id} class={m.classe} style={m.estilo} title={m.dica}></span>
+                                                </template>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <template lwc:if={l.temLinhas}>
+                                                <div class="contagem">
+                                                    <span class="contagem__item"><span class="rch-ponto rch-ponto--verde"></span>{l.antes.verdes}</span>
+                                                    <span class="contagem__item"><span class="rch-ponto rch-ponto--amarelo"></span>{l.antes.amarelas}</span>
+                                                    <span class="contagem__item"><span class="rch-ponto rch-ponto--vermelho"></span>{l.antes.vermelhas}</span>
+                                                </div>
+                                                <template lwc:if={l.mudou}>
+                                                    <div class="contagem contagem--depois">
+                                                        <lightning-icon icon-name="utility:forward" size="xx-small"></lightning-icon>
+                                                        <span class="contagem__item"><span class="rch-ponto rch-ponto--verde"></span>{l.depois.verdes}</span>
+                                                        <span class="contagem__item"><span class="rch-ponto rch-ponto--amarelo"></span>{l.depois.amarelas}</span>
+                                                        <span class="contagem__item"><span class="rch-ponto rch-ponto--vermelho"></span>{l.depois.vermelhas}</span>
+                                                    </div>
+                                                </template>
+                                            </template>
+                                            <template lwc:else>
+                                                <span class="rch-lista__meta">—</span>
+                                            </template>
+                                        </td>
+                                        <td>
+                                            <lightning-input type="toggle" variant="label-hidden" label="Ativo" checked={l.ativo}
+                                                message-toggle-active="" message-toggle-inactive="" data-id={l.id} data-campo="ativo"
+                                                onchange={alterar}></lightning-input>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <template lwc:if={temAlteracoes}>
+                    <div class="rodape">
+                        <span class="rodape__texto">
+                            <lightning-icon icon-name="utility:edit" size="x-small"></lightning-icon>
+                            {resumoAlteracoes}
+                        </span>
+                        <div class="rodape__botoes">
+                            <button type="button" class="rch-botao rch-botao--sec" onclick={descartar}>Descartar</button>
+                            <button type="button" class="rch-botao" onclick={gravar} disabled={semAlteracoes}>{textoGravar}</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </article>
+</template>

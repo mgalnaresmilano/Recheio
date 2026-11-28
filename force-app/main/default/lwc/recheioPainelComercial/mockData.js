@@ -8,7 +8,11 @@ export const MESES_LONGOS = [
     'agosto de 2026', 'setembro de 2026', 'outubro de 2026', 'novembro de 2026'
 ];
 export const DIAS_MES = [31, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30];
-export const DIA_ATUAL = 25;
+// Novembro acumulado até hoje; noutro mês (ensaio antecipado ou tardio) assume o mês completo.
+export const DIA_ATUAL = (() => {
+    const hoje = new Date();
+    return hoje.getMonth() === 10 ? Math.min(hoje.getDate(), DIAS_MES[11]) : DIAS_MES[11];
+})();
 export const LIMITE_DESCONTO = 10;
 
 // Faturação e objetivo em k€. Novembro é acumulado até ao dia 25.
@@ -60,7 +64,7 @@ export const LOJA = { nome: 'Loja Alfragide', x: 262, y: 128 };
 export const AGENDA = [
     { id: 'ag1', hora: '08:30', fim: '09:15', tipo: 'visita', titulo: 'Padaria Pão Quente Amadora', local: 'Amadora', objetivo: 'Encomenda de Natal · proposta v2 em negociação', estado: 'concluida', clienteId: 'c13' },
     { id: 'ag2', hora: '10:00', fim: '10:45', tipo: 'visita', titulo: 'Café Estrela de Alfragide', local: 'Alfragide', objetivo: 'Amostras Masterchef · seguimento da proposta enviada', estado: 'concluida', clienteId: 'c8' },
-    { id: 'ag3', hora: '11:30', fim: '12:30', tipo: 'visita', titulo: 'Grupo Sabores do Tejo, Lda.', local: 'Cais do Sodré, Lisboa', objetivo: 'Renovar o Cardex (expira em 30 dias) · 3 restaurantes', estado: 'proxima', clienteId: 'c1' },
+    { id: 'ag3', hora: '11:00', fim: '12:00', tipo: 'visita', titulo: 'Grupo Sabores do Tejo, Lda.', local: 'Cais do Sodré, Lisboa', objetivo: 'Renovar o Cardex (expira em 30 dias) · 3 restaurantes', estado: 'proxima', clienteId: 'c1' },
     { id: 'ag4', hora: '14:30', fim: '14:45', tipo: 'chamada', titulo: 'Tasca do Zé Manel', local: 'Telefone', objetivo: 'Explicar o desconto em aprovação (PRO-2026-0139)', estado: 'planeada', clienteId: 'c9' },
     { id: 'ag5', hora: '16:00', fim: '17:00', tipo: 'visita', titulo: 'Bistrô Jardim Novo', local: 'Paço de Arcos, Oeiras', objetivo: 'Primeira visita · lead do portal "Torne-se cliente"', estado: 'planeada', clienteId: 'c21' },
     { id: 'ag6', hora: '17:30', fim: '18:00', tipo: 'reuniao', titulo: 'Revisão semanal com a Comercial', local: 'Microsoft Teams', objetivo: 'Ana Ribeiro · aprovações e concursos', estado: 'planeada' }

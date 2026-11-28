@@ -1,0 +1,199 @@
+@import 'c/recheioEstilos';
+
+.botao-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+}
+
+.botao-icone:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.semaforo-numeros {
+    display: flex;
+    gap: 0.875rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0.25rem 0 0.375rem;
+}
+
+.semaforo-numeros > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.empilhada {
+    display: flex;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--rch-verde-bruma);
+}
+
+.empilhada__verde {
+    background: var(--rch-verde-marca);
+}
+
+.empilhada__amarelo {
+    background: var(--rch-ambar);
+}
+
+.empilhada__vermelho {
+    background: var(--rch-vermelho);
+}
+
+.aprovacao {
+    margin: 0.375rem 0;
+}
+
+.familias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.625rem;
+}
+
+.familia {
+    border: 1px solid var(--rch-borda);
+    border-left: 4px solid var(--rch-verde-marca);
+    border-radius: 12px;
+    padding: 0.625rem 0.75rem;
+    display: grid;
+    gap: 0.375rem;
+}
+
+.familia--amarelo {
+    border-left-color: var(--rch-ambar);
+}
+
+.familia--vermelho {
+    border-left-color: var(--rch-vermelho);
+    background: linear-gradient(90deg, var(--rch-vermelho-claro) 0%, transparent 60%);
+}
+
+.familia__cab {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.familia__nome {
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.tabela-rolo {
+    overflow-x: auto;
+}
+
+.artigo {
+    display: block;
+    font-weight: 500;
+}
+
+.rch-tabela td .rch-lista__meta {
+    display: block;
+}
+
+.forte {
+    font-weight: 600;
+    color: var(--rch-verde-escuro);
+}
+
+.motivo {
+    font-size: 0.75rem;
+    color: var(--rch-vermelho);
+    max-width: 260px;
+}
+
+.segmentos {
+    display: inline-flex;
+    border: 1px solid var(--rch-borda);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.segmento {
+    border: 0;
+    background: transparent;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--rch-cinza);
+    cursor: pointer;
+}
+
+.segmento--ativo {
+    background: var(--rch-verde-marca);
+    color: #ffffff;
+}
+
+.cmp-cartoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.625rem;
+}
+
+.cmp-cartao {
+    border: 1px solid var(--rch-borda);
+    border-radius: 12px;
+    padding: 0.625rem 0.75rem;
+}
+
+.cmp-valores {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0.25rem 0;
+}
+
+.cmp-antes {
+    color: var(--rch-cinza);
+    text-decoration: line-through;
+    font-size: 0.875rem;
+}
+
+.cmp-depois {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.delta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--rch-cinza);
+}
+
+.delta--pos {
+    color: var(--rch-verde-marca);
+}
+
+.delta--neg {
+    color: var(--rch-vermelho);
+}
+
+.cmp-resumo {
+    margin: 0.625rem 0 0.375rem;
+}
+
+.ver-iguais {
+    margin-top: 0.625rem;
+}
+
+.comentario {
+    font-size: 0.8125rem;
+    font-style: italic;
+    margin: 0.125rem 0;
+}
+
+.op {
+    margin-top: 0.75rem;
+}

@@ -1,0 +1,255 @@
+<template>
+    <article class="rch">
+        <header class="rch-barra">
+            <img class="rch-barra__logo" src={logoUrl} alt="Recheio" />
+            <div>
+                <p class="rch-barra__app">Conta 360</p>
+                <h2 class="rch-barra__titulo">{ficha.nome}</h2>
+                <p class="rch-barra__sub">{subtitulo}</p>
+            </div>
+            <div class="rch-barra__fim">
+                <template for:each={chips} for:item="c">
+                    <span key={c.id} class="rch-chip">{c.texto}</span>
+                </template>
+                <button type="button" class="botao-icone" title="Atualizar" aria-label="Atualizar" onclick={atualizar}>
+                    <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                </button>
+            </div>
+        </header>
+
+        <template lwc:if={carregando}>
+            <div class="rch-estado">A carregar a conta…</div>
+        </template>
+        <template lwc:elseif={erro}>
+            <div class="rch-estado rch-estado--erro">{erro}</div>
+        </template>
+        <template lwc:else>
+            <div class="rch__corpo">
+                <template lwc:if={eGrupo}>
+                    <p class="rch-nota faixa">
+                        <lightning-icon icon-name="utility:hierarchy" size="xx-small"></lightning-icon>
+                        <span>{textoGrupo}. Os números somam o grupo e os seus restaurantes.</span>
+                    </p>
+                </template>
+                <template lwc:elseif={temPai}>
+                    <p class="rch-nota faixa">
+                        <lightning-icon icon-name="utility:hierarchy" size="xx-small"></lightning-icon>
+                        <span>Faz parte de
+                            <a href="#" class="rch-ligacao" data-id={ficha.grupoId} onclick={abrir}>{ficha.grupo}</a>,
+                            que negoceia o Cardex.</span>
+                    </p>
+                </template>
+
+                <div class="rch-grelha rch-grelha--kpi">
+                    <template for:each={kpis} for:item="k">
+                        <div key={k.id} class={k.classe}>
+                            <p class="rch-kpi__rotulo">{k.rotulo}</p>
+                            <p class="rch-kpi__valor">{k.valor}</p>
+                            <template lwc:if={k.barra}>
+                                <div class="rch-barra-prog"><span class={k.barraClasse} style={k.barraEstilo}></span></div>
+                            </template>
+                            <p class={k.detClasse}>{k.det}</p>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="rch-grelha rch-grelha--2-1">
+                    <div class="rch-grelha">
+                        <section class="rch-cartao">
+                            <div class="rch-cartao__cab">
+                                <h3 class="rch-cartao__titulo">Faturação mensal</h3>
+                                <template lwc:if={temMeses}>
+                                    <span class="rch-cartao__meta">{periodoMeses}</span>
+                                </template>
+                            </div>
+                            <template lwc:if={temMeses}>
+                                <c-recheio-grafico-barras dados={serieMeses} referencia={mediaMensal}
+                                    titulo="Faturação dos últimos 12 meses"></c-recheio-grafico-barras>
+                            </template>
+                            <template lwc:else>
+                                <p class="rch-nota">Ainda sem compras registadas.</p>
+                            </template>
+                        </section>
+
+                        <section class="rch-cartao">
+                            <div class="rch-cartao__cab">
+                                <h3 class="rch-cartao__titulo">Compras por família</h3>
+                                <span class="rch-cartao__meta">12 meses · peso e markup</span>
+                            </div>
+                            <table class="rch-tabela">
+                                <thead>
+                                    <tr>
+                                        <th>Família</th>
+                                        <th class="col-peso">Peso</th>
+                                        <th class="rch-num">Faturação</th>
+                                        <th class="rch-num">Markup</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={familias} for:item="f">
+                                        <tr key={f.nome}>
+                                            <td>{f.nome}</td>
+                                            <td class="col-peso">
+                                                <div class="peso">
+                                                    <div class="rch-barra-prog"><span class="rch-barra-prog__valor" style={f.barraEstilo}></span></div>
+                                                    <span class="peso__texto">{f.pesoTexto}</span>
+                                                </div>
+                                            </td>
+                                            <td class="rch-num">{f.faturacaoTexto}</td>
+                                            <td class={f.markupClasse}>{f.markupTexto}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                            <template lwc:if={temAusentes}>
+                                <div class="ausentes">
+                                    <p class="ausentes__titulo">
+                                        <lightning-icon icon-name="utility:light_bulb" size="xx-small"></lightning-icon>
+                                        Oportunidade de venda cruzada: famílias que não compra no Recheio
+                                    </p>
+                                    <div class="ausentes__lista">
+                                        <template for:each={ausentes} for:item="a">
+                                            <span key={a.nome} class="rch-chip rch-chip--cinza">{a.nome}</span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </section>
+                    </div>
+
+                    <div class="rch-grelha coluna">
+                        <section class="rch-cartao">
+                            <div class="rch-cartao__cab">
+                                <h3 class="rch-cartao__titulo">Cardex vigente</h3>
+                                <template lwc:if={cardex}>
+                                    <span class="rch-cartao__meta">{cardexVista.insignia}</span>
+                                </template>
+                            </div>
+                            <template lwc:if={cardex}>
+                                <div class="cardex">
+                                    <div class="anel">
+                                        <svg viewBox="0 0 84 84" class="anel__svg" aria-hidden="true">
+                                            <circle class="anel__trilho" cx="42" cy="42" r="34"></circle>
+                                            <circle class={cardexVista.anelClasse} cx="42" cy="42" r="34"
+                                                stroke-dasharray={cardexVista.dash} stroke-dashoffset={cardexVista.offset}
+                                                transform="rotate(-90 42 42)"></circle>
+                                        </svg>
+                                        <div class="anel__texto">
+                                            <span class="anel__dias">{cardexVista.dias}</span>
+                                            <span class="anel__rotulo">{cardexVista.rotuloDias}</span>
+                                        </div>
+                                    </div>
+                                    <div class="cardex__info">
+                                        <a href="#" class="rch-ligacao cardex__nome" onclick={abrirCardex}>{cardexVista.nome}</a>
+                                        <p class="rch-nota">{cardexVista.periodo}</p>
+                                        <p class="rch-nota">{cardexVista.artigos} · {cardexVista.valor}</p>
+                                        <template lwc:if={cardexVista.sap}>
+                                            <span class={cardexVista.sapClasse}>{cardexVista.sap}</span>
+                                        </template>
+                                    </div>
+                                </div>
+                                <template lwc:if={cardexVista.temRenovacao}>
+                                    <div class="renovacao">
+                                        <lightning-icon icon-name="utility:refresh" size="xx-small"></lightning-icon>
+                                        <span>Renovação em curso:
+                                            <a href="#" class="rch-ligacao" onclick={abrirRenovacao}>{cardexVista.renovacaoNome}</a>
+                                            · {cardexVista.renovacaoEtapa}</span>
+                                    </div>
+                                </template>
+                                <template lwc:elseif={cardexVista.alerta}>
+                                    <div class="renovacao renovacao--alerta">
+                                        <lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>
+                                        <span>Termina em menos de 30 dias e ainda não há renovação.</span>
+                                    </div>
+                                </template>
+                            </template>
+                            <template lwc:else>
+                                <p class="rch-nota">Sem Cardex. Compra a preço de loja (PVP).</p>
+                            </template>
+                        </section>
+
+                        <section class="rch-cartao">
+                            <div class="rch-cartao__cab">
+                                <h3 class="rch-cartao__titulo">Próximas ações</h3>
+                            </div>
+                            <template lwc:if={temAcoes}>
+                                <ul class="rch-lista">
+                                    <template for:each={acoes} for:item="a">
+                                        <li key={a.id}>
+                                            <lightning-icon icon-name={a.icone} size="small"></lightning-icon>
+                                            <div class="rch-lista__corpo">
+                                                <a href="#" class="rch-lista__titulo rch-ligacao" data-id={a.id} onclick={abrir}>{a.assunto}</a>
+                                                <p class="rch-lista__meta">{a.meta}</p>
+                                            </div>
+                                            <span class={a.quandoClasse}>{a.quandoTexto}</span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="rch-nota">Sem tarefas nem reuniões em aberto.</p>
+                            </template>
+                        </section>
+
+                        <section class="rch-cartao">
+                            <div class="rch-cartao__cab">
+                                <h3 class="rch-cartao__titulo">Oportunidades abertas</h3>
+                            </div>
+                            <template lwc:if={temOportunidades}>
+                                <ul class="rch-lista">
+                                    <template for:each={oportunidades} for:item="o">
+                                        <li key={o.id}>
+                                            <lightning-icon icon-name="standard:opportunity" size="small"></lightning-icon>
+                                            <div class="rch-lista__corpo">
+                                                <a href="#" class="rch-lista__titulo rch-ligacao" data-id={o.id} onclick={abrir}>{o.nome}</a>
+                                                <p class="rch-lista__meta">{o.meta}</p>
+                                            </div>
+                                            <div class="op-dir">
+                                                <span class="rch-num">{o.valorTexto}</span>
+                                                <template lwc:if={o.aprovacao}>
+                                                    <span class="rch-chip rch-chip--amarelo">{o.aprovacao}</span>
+                                                </template>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="rch-nota">Sem oportunidades em aberto.</p>
+                            </template>
+                        </section>
+
+                        <template lwc:if={temContactos}>
+                            <section class="rch-cartao">
+                                <div class="rch-cartao__cab">
+                                    <h3 class="rch-cartao__titulo">Contactos</h3>
+                                </div>
+                                <ul class="rch-lista">
+                                    <template for:each={contactos} for:item="c">
+                                        <li key={c.id}>
+                                            <span class="avatar">{c.iniciais}</span>
+                                            <div class="rch-lista__corpo">
+                                                <a href="#" class="rch-lista__titulo rch-ligacao" data-id={c.id} onclick={abrir}>{c.nome}</a>
+                                                <p class="rch-lista__meta">{c.meta}</p>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </section>
+                        </template>
+                    </div>
+                </div>
+
+                <template lwc:if={ficha.preferencias}>
+                    <section class="rch-cartao notas">
+                        <h3 class="rch-cartao__titulo">Notas do comercial</h3>
+                        <p class="rch-nota">{ficha.preferencias}</p>
+                        <template lwc:if={ficha.concorrente}>
+                            <p class="rch-nota">Concorrente principal: {ficha.concorrente} · Risco de perda: {ficha.risco}</p>
+                        </template>
+                    </section>
+                </template>
+            </div>
+        </template>
+    </article>
+</template>

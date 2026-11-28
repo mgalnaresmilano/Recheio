@@ -1,0 +1,193 @@
+<template>
+    <article class="rch">
+        <header class="rch-barra">
+            <img class="rch-barra__logo" src={logoUrl} alt="Recheio" />
+            <div>
+                <p class="rch-barra__app">Oportunidade</p>
+                <h2 class="rch-barra__titulo">{op.nome}</h2>
+                <p class="rch-barra__sub">{subtitulo}</p>
+            </div>
+            <div class="rch-barra__fim">
+                <template for:each={chips} for:item="c">
+                    <span key={c.id} class="rch-chip">{c.texto}</span>
+                </template>
+                <button type="button" class="botao-icone" title="Atualizar" aria-label="Atualizar" onclick={atualizar}>
+                    <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                </button>
+            </div>
+        </header>
+
+        <template lwc:if={carregando}>
+            <div class="rch-estado">A carregar a oportunidade…</div>
+        </template>
+        <template lwc:elseif={erro}>
+            <div class="rch-estado rch-estado--erro">{erro}</div>
+        </template>
+        <template lwc:else>
+            <div class="rch__corpo">
+                <div class="rch-grelha rch-grelha--2">
+                    <section class="rch-cartao">
+                        <div class="rch-cartao__cab">
+                            <h3 class="rch-cartao__titulo">Saúde da renovação</h3>
+                            <span class={saude.estadoClasse}>{saude.estado}</span>
+                        </div>
+                        <div class="saude">
+                            <div class="anel">
+                                <svg viewBox="0 0 84 84" class="anel__svg" aria-hidden="true">
+                                    <circle class="anel__trilho" cx="42" cy="42" r="34"></circle>
+                                    <circle class={saude.anelClasse} cx="42" cy="42" r="34" stroke-dasharray={saude.dash}
+                                        stroke-dashoffset={saude.offset} transform="rotate(-90 42 42)"></circle>
+                                </svg>
+                                <div class="anel__texto">
+                                    <span class="anel__valor-num">{saude.pontuacao}</span>
+                                    <span class="anel__rotulo">de 100</span>
+                                </div>
+                            </div>
+                            <ul class="fatores">
+                                <template for:each={saude.fatores} for:item="f">
+                                    <li key={f.id}>
+                                        <span class={f.classe}></span>
+                                        <div class="fator__texto">
+                                            <span class="fator__nome">{f.nome}</span>
+                                            <span class="rch-lista__meta">{f.detalhe}</span>
+                                        </div>
+                                        <span class={f.impactoClasse}>{f.impactoTexto}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="rch-cartao">
+                        <div class="rch-cartao__cab">
+                            <h3 class="rch-cartao__titulo">Cardex</h3>
+                        </div>
+                        <dl class="ficha">
+                            <dt>Cardex a renovar</dt>
+                            <dd>
+                                <template lwc:if={temCardex}>
+                                    <a href="#" class="rch-ligacao" data-id={op.cardexAnteriorId} onclick={abrir}>{op.cardexAnterior}</a>
+                                    <span class={cardexClasse}>{cardexTexto}</span>
+                                </template>
+                                <template lwc:else>—</template>
+                            </dd>
+                            <dt>Vigência proposta</dt>
+                            <dd>{vigencia}</dd>
+                            <dt>Cliente</dt>
+                            <dd><a href="#" class="rch-ligacao" data-id={op.contaId} onclick={abrir}>{op.conta}</a></dd>
+                            <dt>Origem</dt>
+                            <dd>{op.origem}</dd>
+                        </dl>
+                        <div class="passos">
+                            <p class="passos__titulo">Próximos passos</p>
+                            <template lwc:if={temPassos}>
+                                <ul class="rch-lista">
+                                    <template for:each={passos} for:item="p">
+                                        <li key={p.id}>
+                                            <lightning-icon icon-name={p.icone} size="x-small"></lightning-icon>
+                                            <div class="rch-lista__corpo">
+                                                <a href="#" class="rch-lista__titulo rch-ligacao" data-id={p.id} onclick={abrir}>{p.assunto}</a>
+                                            </div>
+                                            <span class={p.quandoClasse}>{p.quando}</span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="rch-nota">Sem tarefas nem reuniões marcadas.</p>
+                            </template>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="rch-cartao">
+                    <div class="rch-cartao__cab">
+                        <h3 class="rch-cartao__titulo">Linhas em risco pela subida de custo</h3>
+                        <template lwc:if={temRisco}>
+                            <span class="rch-cartao__meta">{resumoRisco}</span>
+                        </template>
+                    </div>
+                    <template lwc:if={temRisco}>
+                        <p class="rch-nota explicacao">Preço do Cardex atual face ao custo de hoje no Cost Book. O preço mínimo
+                            cumpre o limiar vermelho da família; o preço objetivo devolve a linha ao verde.</p>
+                        <div class="tabela-rolo">
+                            <table class="rch-tabela">
+                                <thead>
+                                    <tr>
+                                        <th>Artigo</th>
+                                        <th>Família</th>
+                                        <th class="rch-num">Preço Cardex</th>
+                                        <th class="rch-num">Custo atual</th>
+                                        <th class="rch-num">Markup</th>
+                                        <th class="rch-num">Preço mínimo</th>
+                                        <th class="rch-num">Preço objetivo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={linhasRisco} for:item="l">
+                                        <tr key={l.produtoId}>
+                                            <td>
+                                                <span class="artigo">{l.artigo}</span>
+                                                <span class="rch-lista__meta">SAP {l.codigoSap}</span>
+                                            </td>
+                                            <td>
+                                                <span>{l.familia}</span>
+                                                <span class="rch-lista__meta">{l.limiarTexto}</span>
+                                            </td>
+                                            <td class="rch-num">{l.precoCardexTexto}</td>
+                                            <td class="rch-num">{l.custoTexto}</td>
+                                            <td class="rch-num"><span class={l.markupClasse}>{l.markupTexto}</span></td>
+                                            <td class="rch-num">{l.minimoTexto}</td>
+                                            <td class="rch-num forte">{l.objetivoTexto}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                        <template lwc:if={temMaisLinhas}>
+                            <button type="button" class="rch-botao rch-botao--sec ver-todas" onclick={alternarLinhas}>{textoVerTodas}</button>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <p class="rch-nota">{semCardexMensagem}</p>
+                    </template>
+                </section>
+
+                <section class="rch-cartao">
+                    <div class="rch-cartao__cab">
+                        <h3 class="rch-cartao__titulo">Versões da proposta</h3>
+                    </div>
+                    <template lwc:if={temVersoes}>
+                        <ol class="versoes">
+                            <template for:each={versoes} for:item="v">
+                                <li key={v.id} class={v.classe}>
+                                    <div class="versao__cab">
+                                        <span class="versao__rotulo">{v.rotulo}</span>
+                                        <a href="#" class="rch-ligacao versao__nome" data-id={v.id} onclick={abrir}>{v.nome}</a>
+                                        <span class="rch-chip rch-chip--cinza">{v.estadoTexto}</span>
+                                    </div>
+                                    <div class="versao__numeros">
+                                        <span><strong>{v.totalTexto}</strong> total</span>
+                                        <span>markup <strong>{v.markupTexto}</strong></span>
+                                        <span>{v.vermelhoTexto}</span>
+                                        <span>{v.descontoTexto}</span>
+                                    </div>
+                                    <div class="versao__pe">
+                                        <span class={v.aprovClasse}>{v.aprovTexto}</span>
+                                        <template lwc:if={v.motivo}>
+                                            <span class="rch-lista__meta">{v.motivo}</span>
+                                        </template>
+                                        <span class="rch-lista__meta">{v.criadaTexto}</span>
+                                    </div>
+                                </li>
+                            </template>
+                        </ol>
+                    </template>
+                    <template lwc:else>
+                        <p class="rch-nota">Ainda sem proposta. Use o Agente Recheio para criar a proposta de renovação a partir do Cardex.</p>
+                    </template>
+                </section>
+            </div>
+        </template>
+    </article>
+</template>

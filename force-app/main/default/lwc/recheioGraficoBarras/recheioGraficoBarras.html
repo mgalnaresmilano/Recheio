@@ -1,0 +1,19 @@
+<template>
+    <figure class="grafico">
+        <svg viewBox={viewBox} role="img" aria-label={titulo} class="grafico__svg">
+            <template for:each={barras} for:item="b">
+                <g key={b.id}>
+                    <rect class={b.classe} x={b.x} y={b.y} width={b.largura} height={b.altura} rx="5">
+                        <title>{b.dica}</title>
+                    </rect>
+                    <text class="grafico__valor" x={b.rotuloX} y={b.valorY} text-anchor="middle">{b.valorTexto}</text>
+                    <text class="grafico__rotulo" x={b.rotuloX} y={b.rotuloY} text-anchor="middle">{b.rotulo}</text>
+                </g>
+            </template>
+            <template lwc:if={temReferencia}>
+                <line class="grafico__ref" x1="0" x2={larguraTotal} y1={referenciaY} y2={referenciaY}></line>
+                <text class="grafico__ref-texto" x={larguraTotal} y={referenciaY} dy="-4" text-anchor="end">{referenciaTexto}</text>
+            </template>
+        </svg>
+    </figure>
+</template>

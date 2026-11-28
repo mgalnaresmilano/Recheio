@@ -1,0 +1,52 @@
+@import 'c/recheioEstilos';
+
+:host {
+    background: transparent;
+}
+
+.grafico {
+    margin: 0;
+}
+
+.grafico__svg {
+    width: 100%;
+    height: auto;
+    max-height: 240px;
+    display: block;
+    overflow: visible;
+}
+
+.barra {
+    fill: var(--rch-verde-claro);
+    transition: fill 0.2s var(--rch-curva);
+}
+
+.barra:hover {
+    fill: var(--rch-verde);
+}
+
+.barra--destaque {
+    fill: var(--rch-verde-marca);
+}
+
+.grafico__rotulo {
+    font-size: 12px;
+    fill: var(--rch-cinza);
+}
+
+.grafico__valor {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--rch-verde-escuro);
+}
+
+.grafico__ref {
+    stroke: var(--rch-laranja);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.grafico__ref-texto {
+    font-size: 11px;
+    fill: var(--rch-ambar-texto);
+}

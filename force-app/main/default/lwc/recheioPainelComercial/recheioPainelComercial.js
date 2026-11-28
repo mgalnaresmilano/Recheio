@@ -1,7 +1,8 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import RECHEIO_LOGO from '@salesforce/resourceUrl/RecheioLogo';
+import registosReais from '@salesforce/apex/RecheioPainelController.registos';
 import {
     MESES,
     MESES_LONGOS,
@@ -139,6 +140,7 @@ const slug = (texto) =>
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-');
 const capitalizar = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+const nomeCurto = (nome) => nome.replace(/,?\s+(Lda|S\.A|SA|Unipessoal)\.?$/i, '');
 const iniciais = (nome) =>
     nome
         .replace(/[^A-Za-zÀ-ÿ ]/g, '')
@@ -252,6 +254,9 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
     _tokenConsulta = 0;
     _tokenFunil = 0;
 
+    reais = null;
+    cardexDiasReais = {};
+
     aConsultar = false;
     aRevelar = false;
     consultaTexto = '';
@@ -260,6 +265,71 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
     mesFunil = null;
     funilAPensar = false;
     _focarModal = false;
+
+    // ---------- registos reais ----------
+
+    @wire(registosReais)
+    carregarReais({ data }) {
+        if (data) {
+            this.reais = data;
+            this.aplicarReais(data);
+        }
+    }
+
+    /** Substitui os números simulados pelos do Cardex real e liga os cartões aos registos. */
+    aplicarReais(data) {
+        const porConta = {};
+        (data.cardex || []).forEach((x) => {
+            porConta[x.conta] = x;
+        });
+        const dias = {};
+        const renovacoes = data.renovacoes || {};
+        this.cardex = this.cardex.map((c) => {
+            const x = porConta[c.cliente];
+            if (!x) return { ...c, registoId: renovacoes[c.cliente] || null };
+            dias[c.cliente] = x.dias;
+            return {
+                ...c,
+                dias: x.dias,
+                valor: x.valorAnual != null ? x.valorAnual / 1000 : c.valor,
+                artigos: x.artigos != null ? x.artigos : c.artigos,
+                registoId: x.contratoId,
+                renovacaoId: x.renovacaoId,
+                estado: x.propostasRenovacao > 0 ? 'Proposta de renovação em preparação' : c.estado
+            };
+        });
+        this.cardexDiasReais = dias;
+        this.acoes = this.acoes.map((a) => {
+            const cx = a.efeito === 'renovar' ? this.cardex.find((c) => c.id === a.alvo) : null;
+            if (!cx || dias[cx.cliente] === undefined) return a;
+            const restaurantes = /3 restaurantes/.test(a.descricao) ? '3 restaurantes · ' : '';
+            return {
+                ...a,
+                titulo: `Cardex do ${nomeCurto(cx.cliente)} expira em ${cx.dias} dias`,
+                descricao: `${restaurantes}${kEur(cx.valor)}/ano · ${cx.artigos} artigos · ${cx.estado ? cx.estado.toLowerCase() : 'ainda sem proposta de renovação'}`
+            };
+        });
+        this.agenda = this.agenda.map((a) => {
+            const cliente = CLIENTES.find((c) => c.id === a.clienteId);
+            if (!cliente || dias[cliente.nome] === undefined) return a;
+            return { ...a, objetivo: a.objetivo.replace(/expira em \d+ dias/, `expira em ${dias[cliente.nome]} dias`) };
+        });
+    }
+
+    contaIdDe(nome) {
+        return this.reais && this.reais.contas ? this.reais.contas[nome] || null : null;
+    }
+
+    handleAbrirRegisto(event) {
+        event.preventDefault();
+        const recordId = event.currentTarget.dataset.registo;
+        if (recordId) {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: { recordId, actionName: 'view' }
+            });
+        }
+    }
 
     // ---------- ciclo de vida ----------
 
@@ -771,8 +841,10 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
         const estados = { concluida: 'Concluída', proxima: 'Próxima', planeada: 'Planeada' };
         return this.agenda.map((a) => {
             const concluida = a.estado === 'concluida';
+            const cliente = CLIENTES.find((c) => c.id === a.clienteId);
             return {
                 ...a,
+                contaId: cliente ? this.contaIdDe(cliente.nome) : null,
                 tipoLabel: tipos[a.tipo].label,
                 icone: tipos[a.tipo].icone,
                 classe: `agenda-item agenda-item_${a.estado}`,
@@ -818,6 +890,8 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
         const cs = this.canaisAtivos();
         return CLIENTES.filter((c) => cs.includes(c.canal)).map((c) => ({
             ...c,
+            cardexDias: this.cardexDiasReais[c.nome] !== undefined ? this.cardexDiasReais[c.nome] : c.cardexDias,
+            contaId: this.contaIdDe(c.nome),
             emRisco: !c.prospecto && (c.variacao <= -20 || c.ultimaCompra >= 30)
         }));
     }
@@ -1393,6 +1467,7 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
             alertaClasse: `alerta-linha alerta-linha_${tipo}`,
             alertaIcone: icones[tipo],
             linhaClasse: p.destacada ? 'linha-nova' : '',
+            contaId: this.contaIdDe(p.cliente),
             menuAlt: `Ações da proposta ${p.numero}`
         };
     }
@@ -1614,7 +1689,7 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
                     diasClasse: `dias dias_${nivel}`,
                     barraClasse: `cardex-fill cardex-fill_${nivel}`,
                     estilo: `transform: scaleX(${Math.max(0.05, 1 - c.dias / 90).toFixed(3)})`,
-                    podeRenovar: !c.estado,
+                    podeRenovar: !c.estado || !!c.renovacaoId,
                     aria: `Preparar renovação do Cardex de ${c.cliente}`
                 };
             });
@@ -1643,6 +1718,14 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
 
     renovarCardex(id) {
         const cx = this.cardex.find((c) => c.id === id);
+        if (cx && cx.renovacaoId) {
+            this.toast('A abrir a renovação', `${nomeCurto(cx.cliente)} · Cardex termina em ${cx.dias} dias`, 'info');
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: { recordId: cx.renovacaoId, actionName: 'view' }
+            });
+            return;
+        }
         if (!cx || cx.estado || cx.aProcessar) return;
         this.cardex = this.cardex.map((c) => (c.id === id ? { ...c, aProcessar: true } : c));
         this.acoes = this.acoes.map((a) => (a.efeito === 'renovar' && a.alvo === id ? { ...a, aProcessar: true } : a));

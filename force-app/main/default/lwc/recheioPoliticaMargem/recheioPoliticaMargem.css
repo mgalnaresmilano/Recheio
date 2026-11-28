@@ -1,0 +1,203 @@
+@import 'c/recheioEstilos';
+
+.segmentos {
+    display: inline-flex;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.segmento {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.segmento--ativo {
+    background: #ffffff;
+    color: var(--rch-verde-escuro);
+}
+
+.legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.75rem;
+    color: var(--rch-cinza);
+    margin-bottom: 0.75rem;
+}
+
+.legenda > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.tabela-rolo {
+    overflow-x: auto;
+}
+
+.politica td {
+    vertical-align: middle;
+}
+
+.col-num {
+    width: 110px;
+}
+
+.col-banda {
+    min-width: 260px;
+    width: 32%;
+}
+
+.nome {
+    display: block;
+    font-weight: 600;
+}
+
+.nome--sub {
+    font-weight: 500;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.nome--sub::before {
+    content: '↳';
+    position: absolute;
+    left: 0;
+    color: var(--rch-cinza-claro);
+}
+
+.linha--alterada td {
+    background: var(--rch-ambar-claro);
+}
+
+.linha--invalida td {
+    background: var(--rch-vermelho-claro);
+}
+
+.escala {
+    position: relative;
+    height: 14px;
+}
+
+.escala__marca {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 0.625rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.banda {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    overflow: visible;
+    background: var(--rch-verde-bruma);
+}
+
+.banda__zona {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transition: left 0.3s var(--rch-curva), width 0.3s var(--rch-curva);
+}
+
+.banda__zona--vermelho {
+    left: 0;
+    background: #f6b3b3;
+    border-radius: 999px 0 0 999px;
+}
+
+.banda__zona--amarelo {
+    background: #ffd98f;
+}
+
+.banda__zona--verde {
+    background: #a8d8c2;
+    border-radius: 0 999px 999px 0;
+}
+
+.marca {
+    position: absolute;
+    top: -3px;
+    width: 4px;
+    height: 20px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--rch-verde-noite);
+    box-shadow: 0 0 0 1px #ffffff;
+    transition: background 0.3s var(--rch-curva);
+}
+
+.marca--vermelho {
+    background: var(--rch-vermelho);
+}
+
+.marca--amarelo {
+    background: var(--rch-laranja);
+}
+
+.marca--verde {
+    background: var(--rch-verde-marca);
+}
+
+.marca--legenda {
+    position: static;
+    display: inline-block;
+    height: 12px;
+    margin: 0;
+}
+
+.contagem {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.contagem--depois {
+    align-items: center;
+    margin-top: 0.25rem;
+    color: var(--rch-verde-escuro);
+}
+
+.contagem__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.rodape {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: var(--rch-superficie);
+    border: 1px solid var(--rch-ambar);
+    border-radius: var(--rch-raio);
+    box-shadow: var(--rch-sombra);
+}
+
+.rodape__texto {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.rodape__botoes {
+    display: flex;
+    gap: 0.5rem;
+}

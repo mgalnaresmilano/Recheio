@@ -107,7 +107,10 @@
                             </span>
                             <div class="agenda-corpo">
                                 <p class="agenda-titulo">
-                                    <span>{a.titulo}</span>
+                                    <template lwc:if={a.contaId}>
+                                        <a href="#" class="link-registo" data-registo={a.contaId} onclick={handleAbrirRegisto}>{a.titulo}</a>
+                                    </template>
+                                    <template lwc:else><span>{a.titulo}</span></template>
                                     <span class={a.estadoClasse}>{a.estadoLabel}</span>
                                 </p>
                                 <p class="agenda-meta">{a.tipoLabel} · {a.local} · <span class="agenda-objetivo">{a.objetivo}</span></p>
@@ -275,7 +278,12 @@
                         <li key={c.id} class={c.classe}>
                             <span class={c.avatarClasse} aria-hidden="true">{c.iniciais}</span>
                             <div class="cliente-info">
-                                <p class="cliente-nome">{c.nome}</p>
+                                <p class="cliente-nome">
+                                    <template lwc:if={c.contaId}>
+                                        <a href="#" class="link-registo" data-registo={c.contaId} onclick={handleAbrirRegisto}>{c.nome}</a>
+                                    </template>
+                                    <template lwc:else>{c.nome}</template>
+                                </p>
                                 <p class="cliente-meta">{c.meta}</p>
                                 <p class="cliente-badges">
                                     <span class={c.ultimaClasse}>{c.ultimaTexto}</span>
@@ -530,7 +538,12 @@
                                         <span class="versao">{p.versaoLabel}</span>
                                     </td>
                                     <td class="td-cliente">
-                                        <p class="td-cliente-nome">{p.cliente}</p>
+                                        <p class="td-cliente-nome">
+                                            <template lwc:if={p.contaId}>
+                                                <a href="#" class="link-registo" data-registo={p.contaId} onclick={handleAbrirRegisto}>{p.cliente}</a>
+                                            </template>
+                                            <template lwc:else>{p.cliente}</template>
+                                        </p>
                                         <template lwc:if={p.alerta}>
                                             <p class={p.alertaClasse}>
                                                 <lightning-icon icon-name={p.alertaIcone} size="xx-small"></lightning-icon>
@@ -591,7 +604,12 @@
                     <template for:each={cardexItens} for:item="c">
                         <li key={c.id} class="cardex-item">
                             <div class="cardex-info">
-                                <p class="cardex-cliente">{c.cliente}</p>
+                                <p class="cardex-cliente">
+                                    <template lwc:if={c.registoId}>
+                                        <a href="#" class="link-registo" data-registo={c.registoId} onclick={handleAbrirRegisto}>{c.cliente}</a>
+                                    </template>
+                                    <template lwc:else>{c.cliente}</template>
+                                </p>
                                 <p class="cardex-meta">
                                     <span class={c.canalClasse}>{c.canalLabel}</span>
                                     <span>{c.meta}</span>
