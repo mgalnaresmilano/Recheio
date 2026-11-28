@@ -1,8 +1,0 @@
-﻿"Id","Code","DataType","DefaultValue","Description","DeveloperName","IsActive","IsRequired","Label","Name","Picklist.Name","PicklistId"
-"SUM2B9KUQGBQR16VXX","RCH-ATR-IVA","Picklist","23 %","Taxa de IVA aplicável ao artigo.","RCH_Taxa_IVA","true","false","Taxa de IVA","Taxa de IVA","RCH-ATR-IVA Picklist","IOTPBQ1JAONOTROGV2"
-"NTHE2HTROYVANY2PDX","RCH-ATR-UN","Picklist","Unidade","Unidade em que o artigo se vende (UMV SAP).","RCH_Unidade_Venda","true","false","Unidade de venda","Unidade de venda","RCH-ATR-UN Picklist","RJRIMAG1REPVZNYAMC"
-"UIAODOGBL49R8FY6XS","RCH-ATR-UX","Picklist","1","Unidades por caixa de fornecedor.","RCH_Unidades_Caixa","true","false","Unidades por caixa","Unidades por caixa","RCH-ATR-UX Picklist","9USWQVD00CRHEOJDBO"
-"EIZWSX6HAXS2E51AIL","RCH-ATR-CONS","Picklist","Ambiente","Temperatura de conservação.","RCH_Conservacao","true","false","Conservação","Conservação","RCH-ATR-CONS Picklist","BS9HSLX9HRFRWWXXR9"
-"K6FCFWFDAE9UTVM6KF","RCH-ATR-HALAL","Picklist","Não","Certificação Halal.","RCH_Halal","true","false","Halal","Halal","RCH-ATR-HALAL Picklist","GZYQVWGEGBYKNFOOFJ"
-"ML5HPEHUBOYBHXMLW4","RCH-ATR-VEGAN","Picklist","Não","Adequado a dieta vegan.","RCH_Vegan","true","false","Vegan","Vegan","RCH-ATR-VEGAN Picklist","N7441VSKBGDHIY3U9Z"
-"W7MLEJMNTRCHU7IB58","RCH-ATR-SG","Picklist","Não","Sem glúten.","RCH_Sem_Gluten","true","false","Sem glúten","Sem glúten","RCH-ATR-SG Picklist","FLD4RMOD4VAHGIRRL1"

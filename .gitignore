@@ -5,3 +5,6 @@ node_modules/
 .DS_Store
 *.log
 __pycache__/
+data/sfdmu/*/source/
+data/sfdmu/*/target/
+data/sfdmu/*/reports/

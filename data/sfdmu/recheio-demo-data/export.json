@@ -1,0 +1,37 @@
+{
+  "objects": [
+    {
+      "query": "SELECT DeveloperName, SobjectType FROM RecordType WHERE DeveloperName IN ('Recheio_Cliente', 'Recheio_Proposta_Comercial')",
+      "operation": "Readonly",
+      "externalId": "DeveloperName;SobjectType"
+    },
+    {
+      "query": "SELECT Name FROM Pricebook2 WHERE Name = 'PVP Loja Alfragide · Novembro 2026'",
+      "operation": "Readonly",
+      "externalId": "Name"
+    },
+    {
+      "query": "SELECT Name, CurrencyIsoCode, Phone, BillingStreet, BillingPostalCode, BillingCity, BillingCountry, ShippingStreet, ShippingPostalCode, ShippingCity, ShippingCountry, Description, Recheio_NIF__c, Recheio_Cartao__c, Recheio_Canal__c, Recheio_Segmento__c, Recheio_Loja__c, Recheio_Plataforma__c, Recheio_Territorio__c, Recheio_Classificacao_ABC__c, Recheio_Estado_Cliente__c, Recheio_Modo_Abastecimento__c, Recheio_Faturacao_12M__c, Recheio_Objetivo_Anual__c, Recheio_Variacao_YoY__c, Recheio_Markup_Medio__c, Recheio_Ultima_Compra__c, Recheio_Fim_Cardex__c, Recheio_Limite_Credito__c, Recheio_Credito_Utilizado__c, Recheio_Condicao_Pagamento__c, Recheio_Risco_Perda__c, Recheio_Concorrente_Principal__c, Recheio_Ultima_Visita__c, Recheio_Proxima_Visita__c, Recheio_Cliente_Desde__c, Recheio_Preferencias__c, RecordTypeId, ParentId FROM Account WHERE RecordType.DeveloperName = 'Recheio_Cliente' ORDER BY Name ASC",
+      "operation": "Upsert",
+      "externalId": "Name"
+    },
+    {
+      "query": "SELECT FirstName, LastName, Email, Title, Phone, MobilePhone, AccountId, CurrencyIsoCode FROM Contact WHERE Account.RecordType.DeveloperName = 'Recheio_Cliente' ORDER BY Email ASC",
+      "operation": "Upsert",
+      "externalId": "Email"
+    },
+    {
+      "query": "SELECT Conta__c, Mes__c, Familia__c, Faturacao__c, Custo__c, Chave__c, CurrencyIsoCode FROM Recheio_Venda_Mensal__c ORDER BY Chave__c ASC",
+      "operation": "Upsert",
+      "externalId": "Chave__c"
+    },
+    {
+      "query": "SELECT Name, AccountId, RecordTypeId, StageName, CloseDate, Amount, Pricebook2Id, CurrencyIsoCode, Description, NextStep, Recheio_Tipo__c, Recheio_Origem__c, Recheio_Canal__c, Recheio_Loja__c, Recheio_Vigencia_Inicio__c, Recheio_Vigencia_Fim__c, Recheio_N_Artigos__c, Recheio_Markup_Previsto__c, Recheio_Desconto_Medio__c, Recheio_Linhas_Abaixo_Limiar__c, Recheio_Estado_Aprovacao__c, Recheio_Motivo_Perda__c, Recheio_Concorrente__c FROM Opportunity WHERE RecordType.DeveloperName = 'Recheio_Proposta_Comercial' ORDER BY Name ASC",
+      "operation": "Upsert",
+      "externalId": "Name"
+    }
+  ],
+  "apiVersion": "68.0",
+  "excludeIdsFromCSVFiles": "true",
+  "orgs": []
+}

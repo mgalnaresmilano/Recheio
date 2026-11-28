@@ -1,0 +1,27 @@
+FirstName,LastName,Email,Title,Phone,MobilePhone,Account.Name,CurrencyIsoCode
+Marta,Sousa,marta.sousa@saboresdotejo.pt,Diretora de Compras,213 470 200,912 345 678,"Grupo Sabores do Tejo, Lda.",EUR
+Pedro,Sousa,pedro.sousa@saboresdotejo.pt,Sócio-gerente,213 470 200,916 220 114,"Grupo Sabores do Tejo, Lda.",EUR
+Filipa,Matos,filipa.matos@saboresdotejo.pt,Responsável financeira,213 470 220,,"Grupo Sabores do Tejo, Lda.",EUR
+António,Lopes,antonio.lopes@saboresdotejo.pt,Chefe de cozinha,213 620 410,917 410 332,Sabores do Tejo · Belém,EUR
+Carla,Nunes,carla.nunes@saboresdotejo.pt,Chefe de cozinha,214 410 875,918 552 017,Sabores do Tejo · Oeiras,EUR
+Duarte,Pires,duarte.pires@saboresdotejo.pt,Chefe de cozinha,214 860 331,919 004 268,Sabores do Tejo · Cascais,EUR
+João,Pinto,joao.pinto@hotelbaiaazulcascais.pt,Diretor de F&B,214 830 600,914 778 201,Hotel Baía Azul Cascais,EUR
+Sara,Vieira,sara.vieira@hotelbaiaazulcascais.pt,Economato,214 830 660,,Hotel Baía Azul Cascais,EUR
+Rita,Almeida,rita.almeida@grupohoteisatlantida.pt,Diretora de Compras,213 504 100,913 662 905,Grupo Hotéis Atlântida,EUR
+Hugo,Barros,hugo.barros@grupohoteisatlantida.pt,Chefe executivo,213 504 100,916 115 470,Grupo Hotéis Atlântida,EUR
+Paulo,Ferreira,paulo.ferreira@cateringatlantico.pt,Gerente,214 260 980,912 908 337,Catering Atlântico,EUR
+Carlos,Mendes,carlos.mendes@marisqueiramarealta.pt,Proprietário,214 868 112,917 220 641,Marisqueira Maré Alta,EUR
+Inês,Carvalho,ines.carvalho@restauranteflordesal.pt,Proprietária,214 426 090,918 731 556,Restaurante Flor de Sal,EUR
+Teresa,Lopes,teresa.lopes@larresidencialbemestar.pt,Diretora técnica,219 230 455,915 330 248,Lar Residencial Bem-Estar,EUR
+Luís,Martins,luis.martins@cafeestreladealfragide.pt,Proprietário,214 715 220,916 871 033,Café Estrela de Alfragide,EUR
+José Manuel,Costa,jose.manuel.costa@tascadozemanel.pt,Proprietário,218 862 334,912 004 917,Tasca do Zé Manel,EUR
+Sofia,Ramos,sofia.ramos@pastelariadocelisboa.pt,Gerente,213 420 118,913 554 812,Pastelaria Doce Lisboa,EUR
+Ricardo,Gomes,ricardo.gomes@churrasqueirabrasaviva.pt,Proprietário,219 101 466,918 260 774,Churrasqueira Brasa Viva,EUR
+Marco,Oliveira,marco.oliveira@pizzariafornodelenha.pt,Proprietário,214 431 702,915 870 223,Pizzaria Forno de Lenha,EUR
+Tiago,Correia,tiago.correia@hamburgueriabairroalto.pt,Sócio-gerente,213 461 553,914 112 806,Hamburgueria Bairro Alto,EUR
+Graça,Nunes,graca.nunes@merceariabairronovo.pt,Proprietária,214 935 270,917 605 331,Mercearia Bairro Novo,EUR
+Bruno,Silva,bruno.silva@snackbarrossioexpress.pt,Gerente,213 225 104,912 773 590,Snack-Bar Rossio Express,EUR
+Helena,Duarte,helena.duarte@cantinasescolaresvalever.pt,Responsável de aprovisionamento,219 205 640,915 448 120,Cantinas Escolares Vale Verde,EUR
+Diana,Faria,diana.faria@bistrojardimnovo.pt,Sócia-gerente,214 263 018,916 390 885,Bistrô Jardim Novo,EUR
+Gonçalo,Neves,goncalo.neves@hotelmiradourodoalgarve.pt,Diretor geral,289 588 400,,Hotel Miradouro do Algarve,EUR
+Beatriz,Cunha,beatriz.cunha@hotelmiradourodoalgarve.pt,Chefe executiva,289 588 400,917 330 562,Hotel Miradouro do Algarve,EUR
