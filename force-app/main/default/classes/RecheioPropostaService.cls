@@ -3,6 +3,8 @@
  *              procedimento de preços resolva PVP, custo e preço líquido como no line editor.
  */
 public with sharing class RecheioPropostaService {
+    private static final Integer VALIDADE_DIAS = 30;
+
     /** @description Erro funcional ao criar ou ajustar uma proposta. */
     public class RecheioPropostaException extends Exception {}
 
@@ -44,7 +46,8 @@ public with sharing class RecheioPropostaService {
             'Name' => nome.left(80),
             'OpportunityId' => opp.Id,
             'QuoteAccountId' => opp.AccountId,
-            'Pricebook2Id' => pricebookId
+            'Pricebook2Id' => pricebookId,
+            'ExpirationDate' => Date.today().addDays(VALIDADE_DIAS)
         };
         List<RevSalesTrxn.RecordWithReferenceRequest> grafo = new List<RevSalesTrxn.RecordWithReferenceRequest>{
             new RevSalesTrxn.RecordWithReferenceRequest('refQuote', cabecera)

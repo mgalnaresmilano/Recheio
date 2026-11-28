@@ -120,6 +120,8 @@ CAMPOS = {
         F("Promocao", "Promoção vigente", "Text", length=120),
         F("Motivo_Alerta", "Motivo do alerta", "Text", length=255),
         F("Familia", "Família", "Text", length=60),
+        F("Codigo_SAP", "Código SAP", "Formula", ret="Text", formula="Product2.ProductCode"),
+        F("Unidade", "Unidade", "Formula", ret="Text", formula="Product2.Recheio_Formato__c"),
     ],
     "Product2": [
         F("Marca", "Marca", "Text", length=60),
