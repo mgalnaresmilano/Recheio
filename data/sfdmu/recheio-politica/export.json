@@ -1,0 +1,12 @@
+{
+  "objects": [
+    {
+      "query": "SELECT Name, Canal__c, Familia__c, Subfamilia__c, Verde__c, Vermelho__c, Desconto_Maximo__c, Ativo__c, Chave__c FROM Recheio_Limiar_Margem__c WHERE Chave__c LIKE 'RCH-LIM-%' ORDER BY Chave__c ASC",
+      "operation": "Upsert",
+      "externalId": "Chave__c"
+    }
+  ],
+  "apiVersion": "68.0",
+  "excludeIdsFromCSVFiles": "true",
+  "orgs": []
+}

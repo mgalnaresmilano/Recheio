@@ -1,0 +1,23 @@
+Name,Canal__c,Familia__c,Subfamilia__c,Verde__c,Vermelho__c,Desconto_Maximo__c,Ativo__c,Chave__c
+CC · Mercearia,Cash & Carry,Mercearia,,17,14,10,true,RCH-LIM-CC-MER
+CC · Congelados,Cash & Carry,Congelados,,17,14,10,true,RCH-LIM-CC-CON
+CC · Frutas e legumes,Cash & Carry,Frutas e legumes,,17,14,10,true,RCH-LIM-CC-FRU
+CC · Laticínios e ovos,Cash & Carry,Laticínios e ovos,,17,14,10,true,RCH-LIM-CC-LAT
+CC · Talho e charcutaria,Cash & Carry,Talho e charcutaria,,17,14,10,true,RCH-LIM-CC-TAL
+CC · Peixaria,Cash & Carry,Peixaria,,17,14,10,true,RCH-LIM-CC-PEI
+CC · Bebidas,Cash & Carry,Bebidas,,10,6,8,true,RCH-LIM-CC-BEB
+CC · Garrafeira,Cash & Carry,Garrafeira,,12,8,8,true,RCH-LIM-CC-GAR
+CC · Detergentes e higiene,Cash & Carry,Detergentes e higiene,,17,14,10,true,RCH-LIM-CC-DET
+CC · Descartáveis,Cash & Carry,Descartáveis,,17,14,10,true,RCH-LIM-CC-DES
+CC · Mercearia · Azeite,Cash & Carry,Mercearia,Azeite,17,14,10,true,RCH-LIM-CC-MER-AZEITE
+MC · Mercearia,Masterchef (entrega),Mercearia,,19,15,8,true,RCH-LIM-MC-MER
+MC · Congelados,Masterchef (entrega),Congelados,,19,15,8,true,RCH-LIM-MC-CON
+MC · Frutas e legumes,Masterchef (entrega),Frutas e legumes,,19,15,8,true,RCH-LIM-MC-FRU
+MC · Laticínios e ovos,Masterchef (entrega),Laticínios e ovos,,19,15,8,true,RCH-LIM-MC-LAT
+MC · Talho e charcutaria,Masterchef (entrega),Talho e charcutaria,,19,15,8,true,RCH-LIM-MC-TAL
+MC · Peixaria,Masterchef (entrega),Peixaria,,19,15,8,true,RCH-LIM-MC-PEI
+MC · Bebidas,Masterchef (entrega),Bebidas,,12,8,6,true,RCH-LIM-MC-BEB
+MC · Garrafeira,Masterchef (entrega),Garrafeira,,14,10,6,true,RCH-LIM-MC-GAR
+MC · Detergentes e higiene,Masterchef (entrega),Detergentes e higiene,,19,15,8,true,RCH-LIM-MC-DET
+MC · Descartáveis,Masterchef (entrega),Descartáveis,,19,15,8,true,RCH-LIM-MC-DES
+MC · Mercearia · Azeite,Masterchef (entrega),Mercearia,Azeite,19,15,8,true,RCH-LIM-MC-MER-AZEITE
