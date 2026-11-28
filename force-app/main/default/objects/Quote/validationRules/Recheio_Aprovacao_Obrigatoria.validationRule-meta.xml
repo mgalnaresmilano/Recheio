@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Aprovacao_Obrigatoria</fullName>
+    <active>true</active>
+    <description>Uma proposta com linhas em vermelho ou com desconto acima do limite não pode ser enviada nem aceite sem a aprovação da Comercial.</description>
+    <errorConditionFormula>AND(
+  ISCHANGED(Status),
+  OR(ISPICKVAL(Status, &quot;Presented&quot;), ISPICKVAL(Status, &quot;Accepted&quot;)),
+  Recheio_Requer_Aprovacao__c,
+  NOT(ISPICKVAL(RLM_Approval_Status__c, &quot;Approved&quot;))
+)</errorConditionFormula>
+    <errorMessage>Esta proposta tem linhas abaixo da política de margem: submeta-a à Comercial e aguarde a aprovação antes de a enviar ao cliente.</errorMessage>
+</ValidationRule>
