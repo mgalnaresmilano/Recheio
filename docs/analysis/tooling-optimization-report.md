@@ -261,7 +261,7 @@ Each `.cursor/rules/*.mdc` is checked against the `.cursor/skills/README.md` Fil
 
 - Present: **True**
 - Manifest version: `2`
-- Last verified: `2026-10-22`
+- Last verified: `2026-11-24`
 - Manifest skill count: **48**
   - `advanced-approvals`
   - `apex-security-hardening`
