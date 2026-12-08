@@ -65,11 +65,12 @@ def caminho():
     )
 
 
-def agente(modo, identificador, disposicao="lateral", nome=None):
-    props = [prop("disposicao", disposicao), prop("modo", modo)]
+def agente(modo, disposicao="lateral", nome=None):
+    props = [prop("disposicao", disposicao)]
     if nome:
         props.append(prop("nomeComercial", nome))
-    return comp("recheioAgente", identificador, props)
+    componente = f"recheioAgente{modo.capitalize()}"
+    return comp(componente, f"c_{componente}", props)
 
 
 def separadores(prefixo, abas):
@@ -127,7 +128,7 @@ def home():
         "home:desktopTemplate",
         [
             regiao("top", [painel]),
-            regiao("sidebar", [agente("territorio", "c_recheioAgente_territorio", nome="Rui")]),
+            regiao("sidebar", [agente("territorio", nome="Rui")]),
         ],
         descricao="Home do comercial: painel do território e agente do território",
     )
@@ -144,7 +145,7 @@ def registo(rotulo, objeto, principal, agente_modo, abas_extra=(), acoes=None, c
         cabecalho.append(caminho())
     lateral = []
     if agente_modo:
-        lateral.append(agente(agente_modo, f"c_recheioAgente_{agente_modo}"))
+        lateral.append(agente(agente_modo))
     lateral.append(atividade("runtime_sales_activities_activityPanel"))
     return pagina(
         rotulo,
@@ -230,7 +231,7 @@ def proposta():
         [
             regiao("header", [destaques(acoes), caminho()]),
             regiao("main", [comp("runtime_revenue_foundation:progressIndicator", "runtime_revenue_foundation_progressIndicator"), tabset]),
-            regiao("sidebar", [agente("proposta", "c_recheioAgente_proposta")]),
+            regiao("sidebar", [agente("proposta")]),
         ]
         + facets,
         objeto="Quote",

@@ -78,6 +78,10 @@ Cada fase tiene su commit (`git log --oneline`). Para reconstruir en una org nue
 9. **LWC (F9), agentes (F10) y páginas (F11).** `python3 scripts/gerar_paginas.py` genera las flexipages,
    las pestañas `Recheio_Politica_Margem` y `Recheio_Preparar_Demo` y la app. Despliega `force-app` y
    vuelve a ejecutar `gerar_metadata.py` si cambian las clases o pestañas del permission set.
+   - Cada página lleva su propio agente, con el modo fijo. En el App Builder aparecen como
+     **Recheio · Agente do território** (Home), **Recheio · Agente do cliente** (Account),
+     **Recheio · Agente da oportunidade** (Opportunity) y **Recheio · Agente da proposta** (Quote).
+   - Los cuatro envuelven `recheioAgente`, que ya no se ofrece en el App Builder.
 10. **Reinicio (F12).** `RecheioReiniciarDemo` (Apex), el LWC `recheioReiniciarDemo` y la página
     **Preparar demo**.
 
