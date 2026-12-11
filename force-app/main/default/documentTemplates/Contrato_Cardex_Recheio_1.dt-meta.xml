@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DocumentTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <documentGenerationMechanism>ServerSide</documentGenerationMechanism>
+    <extractOmniDataTransformName>RecheioContratoExtract</extractOmniDataTransformName>
+    <fileExtension>docx</fileExtension>
+    <hasBatchableSection>false</hasBatchableSection>
+    <isActive>true</isActive>
+    <isSectionProcessed>false</isSectionProcessed>
+    <mapperOmniDataTransformName>RecheioContratoTransform</mapperOmniDataTransformName>
+    <name>Contrato_Cardex_Recheio</name>
+    <shouldDisplayUnmappedToken>false</shouldDisplayUnmappedToken>
+    <shouldExtractEmbeddedTmplToken>false</shouldExtractEmbeddedTmplToken>
+    <status>Active</status>
+    <tokenList>CardexNome,NumeroContrato,VigenciaInicio,VigenciaFim,Insignia,Canal,Loja,Restaurantes,Versao,NumeroArtigos,ValorAnual,ValorPVP,PoupancaPVP,DescontoMedio,CondicaoPagamento,TetoRevisao,PreAvisoRevisao,PreAvisoRenovacao,Rappel,VolumeRappel,CustoTotal,MargemValor,Margem,Markup,LinhasVermelho,AprovadoPor,DataAprovacao,Justificacao,Concorrente,RTB_Clausulas,PropostaNumero,PropostaNome,Cliente,NIF,Cartao,Morada,CodigoPostal,Cidade,Decisor,DecisorCargo,DecisorEmail,Comercial,ComercialEmail,SignatarioRecheio,SignatarioCargo,Linha:Codigo,Linha:Artigo,Linha:Familia,Linha:Unidade,Linha:Quantidade,Linha:PVP,Linha:Preco,Linha:Desconto,Linha:Total,Linha:Custo,Linha:Markup,Linha:Semaforo</tokenList>
+    <tokenMappingMethodType>OmniDataTransform</tokenMappingMethodType>
+    <tokenMappingType>JSON</tokenMappingType>
+    <type>MicrosoftWord</type>
+    <uniqueName>Contrato_Cardex_Recheio_1</uniqueName>
+    <usageType>Contract_Lifecycle_Management</usageType>
+    <versionNumber>1</versionNumber>
+</DocumentTemplate>

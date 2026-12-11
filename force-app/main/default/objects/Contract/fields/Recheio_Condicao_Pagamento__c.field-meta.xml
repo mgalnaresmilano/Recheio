@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Condicao_Pagamento__c</fullName>
+    <inlineHelpText>Texto que entra na cláusula de pagamento, a partir da condição do cliente.</inlineHelpText>
+    <label>Condição de pagamento</label>
+    <length>80</length>
+    <required>false</required>
+    <type>Text</type>
+</CustomField>

@@ -19,12 +19,29 @@ public with sharing class RecheioAgenteContexto {
     private static final String FAMILIA_REFERENCIA = 'Mercearia';
     private static final Integer MAX_VISITAS = 5;
     private static final Decimal DESCONTO_SUGERIDO = 8;
+    /** Artigos que entram de novo na proposta para subir a margem: sem preço negociado, levam só um desconto de boas-vindas. */
+    private static final Decimal DESCONTO_ARTIGO_NOVO = 3;
     private static final Integer CONSUMO_PADRAO = 10;
     /** Consumo anual típico de um restaurante, por subfamília, para sugerir quantidades. */
     private static final Map<String, Integer> CONSUMO_POR_RESTAURANTE = new Map<String, Integer>{
         'Loiça manual' => 12, 'Loiça máquina' => 18, 'Chão' => 8, 'Superfícies' => 10,
         'Copos' => 24, 'Alumínio' => 20, 'Madeira' => 12, 'Conservação' => 6
     };
+    /** Volume anual por restaurante num Cardex, por subfamília, dos artigos que sobem a margem da proposta. */
+    private static final Map<String, Integer> VOLUME_CARDEX_POR_RESTAURANTE = new Map<String, Integer>{
+        'Frutos secos' => 60, 'Especiarias' => 20, 'Enchidos' => 120, 'Presuntos' => 100, 'Fiambres' => 120,
+        'Frango' => 150, 'Bovino' => 60, 'Salgados' => 120, 'Refeições prontas' => 80, 'Marisco' => 60,
+        'Polvo' => 60, 'Peixe fumado' => 40, 'Vinho branco' => 480, 'Vinho tinto' => 600, 'Vinho rosé' => 240,
+        'Refrigerantes' => 120, 'Águas' => 300, 'Queijos profissionais' => 100, 'Copos' => 100, 'Alumínio' => 80
+    };
+    /** Margem objetivo de uma proposta (sobre o preço de venda), por canal: o agente guia o comercial até ela. */
+    private static final Map<String, Decimal> MARGEM_OBJETIVO = new Map<String, Decimal>{
+        'Cash & Carry' => 22, 'Masterchef (entrega)' => 24
+    };
+    private static final Decimal MARGEM_OBJETIVO_PADRAO = 22;
+    private static final Integer MAX_REFORCOS = 200;
+    /** Palavras que não distinguem um artigo de outro ao comparar o tipo ("Leite condensado"). */
+    private static final Set<String> PALAVRAS_VAZIAS = new Set<String>{ 'de', 'do', 'da', 'dos', 'das', 'em', 'com', 'e', 'para' };
 
     /** @description Tudo o que um agente pode precisar; só o bloco do seu modo vem preenchido. */
     public class Contexto {
@@ -146,6 +163,7 @@ public with sharing class RecheioAgenteContexto {
         @AuraEnabled public Decimal desconto;
         @AuraEnabled public Decimal markup;
         @AuraEnabled public Decimal markupPvp;
+        @AuraEnabled public Decimal margem;
         @AuraEnabled public Integer quantidade;
         @AuraEnabled public Decimal total;
     }
@@ -186,6 +204,22 @@ public with sharing class RecheioAgenteContexto {
         @AuraEnabled public Decimal markupNovo;
     }
 
+    /** @description Linha fora do limiar e o artigo do mesmo tipo, com mais margem, que a pode substituir. */
+    public class Equivalente {
+        @AuraEnabled public Id linhaId;
+        @AuraEnabled public String artigo;
+        @AuraEnabled public String sku;
+        @AuraEnabled public Decimal quantidade;
+        @AuraEnabled public Decimal preco;
+        @AuraEnabled public Decimal markup;
+        @AuraEnabled public String semaforo;
+        @AuraEnabled public Artigo equivalente;
+        /** Margem a mais por ano, em euros. */
+        @AuraEnabled public Decimal ganho;
+        /** Diferença no total da proposta por ano (negativa se o cliente paga menos). */
+        @AuraEnabled public Decimal variacao;
+    }
+
     /** @description Pedido de revisão de preços recebido do cliente por email. */
     public class Pedido {
         @AuraEnabled public Id emailId;
@@ -216,6 +250,8 @@ public with sharing class RecheioAgenteContexto {
         @AuraEnabled public Decimal total = 0;
         @AuraEnabled public Decimal custo = 0;
         @AuraEnabled public Decimal markup;
+        @AuraEnabled public Decimal margem;
+        @AuraEnabled public Decimal margemObjetivo;
         @AuraEnabled public Integer nVerde = 0;
         @AuraEnabled public Integer nAmarelo = 0;
         @AuraEnabled public Integer nVermelho = 0;
@@ -224,8 +260,18 @@ public with sharing class RecheioAgenteContexto {
         @AuraEnabled public List<Linha> linhas = new List<Linha>();
         @AuraEnabled public List<Substituicao> descontinuados = new List<Substituicao>();
         @AuraEnabled public List<Artigo> detergentes = new List<Artigo>();
+        @AuraEnabled public List<Equivalente> equivalentes = new List<Equivalente>();
+        /** Artigos que não estão na proposta e têm margem acima dela. */
+        @AuraEnabled public List<Artigo> reforcos = new List<Artigo>();
         @AuraEnabled public Pedido pedido;
         @AuraEnabled public Integer versoes = 1;
+        /** Contrato Cardex já criado a partir desta proposta. */
+        @AuraEnabled public Id contratoId;
+        @AuraEnabled public String contratoNome;
+        @AuraEnabled public String contratoNumero;
+        /** Porque ainda não se pode criar o contrato (nulo quando se pode). */
+        @AuraEnabled public String bloqueioContrato;
+        @AuraEnabled public Integer clausulas = 0;
     }
 
     /** @description Linha da proposta com os limiares e os preços de referência. */
@@ -236,6 +282,7 @@ public with sharing class RecheioAgenteContexto {
         @AuraEnabled public String codigo;
         @AuraEnabled public String artigo;
         @AuraEnabled public String familia;
+        @AuraEnabled public String subfamilia;
         @AuraEnabled public Decimal quantidade;
         @AuraEnabled public Decimal pvp;
         @AuraEnabled public Decimal precoCardex;
@@ -689,7 +736,7 @@ public with sharing class RecheioAgenteContexto {
         Quote q = [
             SELECT Id, Name, Status, RLM_Approval_Status__c, Recheio_Requer_Aprovacao__c, Recheio_Versao__c,
                    OpportunityId, Opportunity.Name, AccountId, Account.Name, Account.Recheio_Canal__c, Recheio_Canal__c,
-                   Pricebook2Id, PricingContract.Name, Contract.Name, Opportunity.Recheio_Cardex_Anterior__r.Name
+                   Pricebook2Id, PricingContract.Name, ContractId, Contract.Name, Opportunity.Recheio_Cardex_Anterior__r.Name
             FROM Quote WHERE Id = :quoteId LIMIT 1
         ];
         Proposta p = new Proposta();
@@ -706,12 +753,28 @@ public with sharing class RecheioAgenteContexto {
         p.conta = q.Account?.Name;
         p.canal = String.isNotBlank(q.Recheio_Canal__c) ? q.Recheio_Canal__c : q.Account?.Recheio_Canal__c;
         p.cardex = q.PricingContract?.Name != null ? q.PricingContract.Name
-            : (q.Contract?.Name != null ? q.Contract.Name : q.Opportunity?.Recheio_Cardex_Anterior__r?.Name);
+            : (q.Opportunity?.Recheio_Cardex_Anterior__r?.Name != null ? q.Opportunity.Recheio_Cardex_Anterior__r.Name
+                : q.Contract?.Name);
         p.restaurantes = q.AccountId != null ? Math.max(1, [SELECT COUNT() FROM Account WHERE ParentId = :q.AccountId]) : 1;
-        p.versoes = q.OpportunityId != null ? [SELECT COUNT() FROM Quote WHERE OpportunityId = :q.OpportunityId] : 1;
+        Decimal ultimaVersao;
+        if (q.OpportunityId != null) {
+            AggregateResult versoes = [
+                SELECT COUNT(Id) n, MAX(Recheio_Versao__c) ultima FROM Quote WHERE OpportunityId = :q.OpportunityId
+            ][0];
+            p.versoes = (Integer) versoes.get('n');
+            ultimaVersao = (Decimal) versoes.get('ultima');
+        }
+        Contract contrato = RecheioContratoService.contratoDaProposta(q);
+        if (contrato != null) {
+            p.contratoId = contrato.Id;
+            p.contratoNome = contrato.Name;
+            p.contratoNumero = contrato.ContractNumber;
+        }
+        p.clausulas = RecheioClausulasContrato.ativas();
 
         List<QuoteLineItem> qlis = [
             SELECT Id, Product2Id, Product2.Name, Product2.StockKeepingUnit, Product2.Recheio_Familia__c,
+                   Product2.Recheio_Subfamilia__c,
                    Product2.Recheio_Estado_Artigo__c, Product2.Recheio_Substituto__c, Product2.Recheio_Substituto__r.Name,
                    Product2.Recheio_Substituto__r.StockKeepingUnit, Product2.Recheio_Substituto__r.Recheio_Estado_Artigo__c,
                    Quantity, ListPrice, NetUnitPrice, UnitCost, TotalPrice, Recheio_PVP__c, Recheio_Preco_Cardex__c,
@@ -720,6 +783,7 @@ public with sharing class RecheioAgenteContexto {
                    Recheio_Motivo_Alerta__c
             FROM QuoteLineItem WHERE QuoteId = :quoteId ORDER BY LineNumber
         ];
+        p.bloqueioContrato = RecheioContratoService.bloqueio(q, contrato, qlis.size(), ultimaVersao);
         List<Product2> produtosDescontinuados = new List<Product2>();
         Set<Id> produtosNaProposta = new Set<Id>();
         Map<Id, QuoteLineItem> linhaPorProduto = new Map<Id, QuoteLineItem>();
@@ -747,9 +811,13 @@ public with sharing class RecheioAgenteContexto {
         p.total = p.total.setScale(2);
         p.custo = p.custo.setScale(2);
         p.markup = p.custo > 0 ? ((p.total / p.custo - 1) * 100).setScale(1) : null;
+        p.margem = margem(p.total, p.custo);
+        p.margemObjetivo = MARGEM_OBJETIVO.containsKey(p.canal) ? MARGEM_OBJETIVO.get(p.canal) : MARGEM_OBJETIVO_PADRAO;
 
+        Set<Id> excluir = new Set<Id>(produtosNaProposta);
         if (!produtosDescontinuados.isEmpty()) {
             Set<Id> subs = substitutos(produtosDescontinuados);
+            excluir.addAll(subs);
             Map<Id, Decimal> pvps = precosLista(q.Pricebook2Id, subs);
             Map<Id, Decimal> custos = custosAtuais(subs);
             for (Product2 prod : produtosDescontinuados) {
@@ -763,7 +831,147 @@ public with sharing class RecheioAgenteContexto {
         if (q.OpportunityId != null) {
             p.pedido = lerPedido(q.OpportunityId, p.linhas);
         }
+        Id lista = q.Pricebook2Id != null ? q.Pricebook2Id : listaLoja();
+        List<Recheio_Limiar_Margem__c> limiares = limiares();
+        p.equivalentes = equivalentes(p, lista, excluir, limiares);
+        for (Equivalente e : p.equivalentes) {
+            excluir.add(e.equivalente.produtoId);
+        }
+        p.reforcos = reforcos(p, lista, excluir, limiares);
         return p;
+    }
+
+    /** @description Margem sobre o preço de venda, em %: (total − custo) ÷ total. */
+    @TestVisible
+    private static Decimal margem(Decimal total, Decimal custo) {
+        return total != null && total > 0 && custo != null && custo > 0 ? ((total - custo) / total * 100).setScale(1) : null;
+    }
+
+    /**
+     * @description Para cada linha fora do limiar, o artigo do mesmo tipo e subfamília com mais
+     *              margem, ao preço sugerido, que o cliente paga ao mesmo preço ou menos. As linhas
+     *              que o cliente está a negociar ficam de fora.
+     */
+    private static List<Equivalente> equivalentes(Proposta p, Id pricebookId, Set<Id> excluir,
+            List<Recheio_Limiar_Margem__c> limiares) {
+        List<Equivalente> out = new List<Equivalente>();
+        Set<Id> emNegociacao = new Set<Id>();
+        for (Linha l : p.pedido != null ? p.pedido.linhas : new List<Linha>()) {
+            emNegociacao.add(l.id);
+        }
+        List<Linha> fora = new List<Linha>();
+        Set<String> subfamilias = new Set<String>();
+        for (Linha l : p.linhas) {
+            if ((l.semaforo == RecheioMargemService.VERMELHO || l.semaforo == RecheioMargemService.AMARELO)
+                    && l.subfamilia != null && l.liquido != null && l.custo != null && l.quantidade != null
+                    && !emNegociacao.contains(l.id)) {
+                fora.add(l);
+                subfamilias.add(l.subfamilia);
+            }
+        }
+        if (fora.isEmpty()) {
+            return out;
+        }
+        List<Product2> candidatos = [
+            SELECT Id, Name, StockKeepingUnit, Recheio_Familia__c, Recheio_Subfamilia__c, Recheio_Marca__c,
+                   Recheio_Marca_Propria__c
+            FROM Product2
+            WHERE Recheio_Subfamilia__c IN :subfamilias AND IsActive = true AND Id NOT IN :excluir
+              AND Recheio_Disponivel_Lisboa__c = true AND Recheio_Bloqueio_Negocial__c = false
+              AND Recheio_Estado_Artigo__c != 'Descontinuado'
+        ];
+        Set<Id> ids = new Map<Id, Product2>(candidatos).keySet();
+        Map<Id, Decimal> pvps = precosLista(pricebookId, ids);
+        Map<Id, Decimal> custos = custosAtuais(ids);
+        for (Linha l : fora) {
+            Equivalente melhor;
+            for (Product2 prod : candidatos) {
+                if (prod.Recheio_Familia__c != l.familia || prod.Recheio_Subfamilia__c != l.subfamilia
+                        || tipoArtigo(prod.Name) != tipoArtigo(l.artigo)) {
+                    continue;
+                }
+                RecheioMargemService.Limiar lim = RecheioMargemService.resolver(
+                    limiares, p.canal, prod.Recheio_Familia__c, prod.Recheio_Subfamilia__c);
+                Artigo a = precificar(prod, pvps.get(prod.Id), custos.get(prod.Id), lim, DESCONTO_SUGERIDO);
+                if (a == null || a.preco > l.liquido || a.markup < lim.verde) {
+                    continue;
+                }
+                Decimal ganho = ((a.preco - a.custo) - (l.liquido - l.custo)) * l.quantidade;
+                if (ganho > 0 && (melhor == null || ganho > melhor.ganho)) {
+                    a.quantidade = l.quantidade.intValue();
+                    a.total = (a.preco * a.quantidade).setScale(2);
+                    melhor = new Equivalente();
+                    melhor.linhaId = l.id;
+                    melhor.artigo = l.artigo;
+                    melhor.sku = l.sku;
+                    melhor.quantidade = l.quantidade;
+                    melhor.preco = l.liquido;
+                    melhor.markup = l.markup;
+                    melhor.semaforo = l.semaforo;
+                    melhor.equivalente = a;
+                    melhor.ganho = ganho.setScale(2);
+                    melhor.variacao = ((a.preco - l.liquido) * l.quantidade).setScale(2);
+                }
+            }
+            if (melhor != null) {
+                out.add(melhor);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * @description Artigos que ainda não estão na proposta e que, ao preço sugerido, têm margem
+     *              acima da proposta e markup no objetivo da família, com o volume anual do grupo.
+     */
+    private static List<Artigo> reforcos(Proposta p, Id pricebookId, Set<Id> excluir,
+            List<Recheio_Limiar_Margem__c> limiares) {
+        List<Artigo> out = new List<Artigo>();
+        if (p.margem == null) {
+            return out;
+        }
+        List<Product2> produtos = [
+            SELECT Id, Name, StockKeepingUnit, Recheio_Familia__c, Recheio_Subfamilia__c, Recheio_Marca__c,
+                   Recheio_Marca_Propria__c
+            FROM Product2
+            WHERE Recheio_Familia__c != null AND IsActive = true AND Id NOT IN :excluir
+              AND Recheio_Disponivel_Lisboa__c = true AND Recheio_Bloqueio_Negocial__c = false
+              AND Recheio_Estado_Artigo__c != 'Descontinuado'
+            ORDER BY Recheio_Familia__c, Recheio_Marca_Propria__c DESC, Name
+            LIMIT :MAX_REFORCOS
+        ];
+        Set<Id> ids = new Map<Id, Product2>(produtos).keySet();
+        Map<Id, Decimal> pvps = precosLista(pricebookId, ids);
+        Map<Id, Decimal> custos = custosAtuais(ids);
+        for (Product2 prod : produtos) {
+            RecheioMargemService.Limiar lim = RecheioMargemService.resolver(
+                limiares, p.canal, prod.Recheio_Familia__c, prod.Recheio_Subfamilia__c);
+            Artigo a = precificar(prod, pvps.get(prod.Id), custos.get(prod.Id), lim, DESCONTO_ARTIGO_NOVO);
+            if (a == null || a.margem <= p.margem || a.markup < lim.verde) {
+                continue;
+            }
+            Integer volume = VOLUME_CARDEX_POR_RESTAURANTE.containsKey(prod.Recheio_Subfamilia__c)
+                ? VOLUME_CARDEX_POR_RESTAURANTE.get(prod.Recheio_Subfamilia__c) : consumo(prod.Recheio_Subfamilia__c);
+            a.quantidade = volume * Math.max(1, p.restaurantes);
+            a.total = (a.preco * a.quantidade).setScale(2);
+            out.add(a);
+        }
+        return out;
+    }
+
+    /** @description Tipo de artigo: as duas primeiras palavras do nome que o distinguem ("leite condensado"). */
+    @TestVisible
+    private static String tipoArtigo(String nome) {
+        if (String.isBlank(nome)) {
+            return null;
+        }
+        List<String> palavras = new List<String>();
+        for (String p : nome.toLowerCase().split('\\s+')) {
+            if (palavras.size() < 2 && !PALAVRAS_VAZIAS.contains(p)) {
+                palavras.add(p);
+            }
+        }
+        return String.join(palavras, ' ');
     }
 
     /**
@@ -783,6 +991,7 @@ public with sharing class RecheioAgenteContexto {
         li.codigo = li.sku != null ? li.sku.removeStart('RCH-') : null;
         li.artigo = l.Product2?.Name;
         li.familia = l.Product2?.Recheio_Familia__c;
+        li.subfamilia = l.Product2?.Recheio_Subfamilia__c;
         li.quantidade = l.Quantity;
         li.pvp = l.Recheio_PVP__c != null ? l.Recheio_PVP__c : l.ListPrice;
         li.precoCardex = l.Recheio_Preco_Cardex__c;
@@ -889,41 +1098,56 @@ public with sharing class RecheioAgenteContexto {
         Map<Id, Decimal> custos = custosAtuais(ids);
         List<Recheio_Limiar_Margem__c> limiares = limiares();
         for (Product2 prod : produtos) {
-            Decimal pvp = pvps.get(prod.Id);
-            Decimal custo = custos.get(prod.Id);
-            if (pvp == null || custo == null || custo <= 0) {
-                continue;
-            }
             RecheioMargemService.Limiar lim = RecheioMargemService.resolver(
                 limiares, canal, prod.Recheio_Familia__c, prod.Recheio_Subfamilia__c);
-            Decimal desconto = Math.min(DESCONTO_SUGERIDO, Math.max(0, lim.descontoMaximo - 2));
-            Decimal preco = (pvp * (1 - desconto / 100)).setScale(2);
-            Decimal piso = (custo * (1 + lim.verde / 100)).setScale(2, System.RoundingMode.CEILING);
-            if (preco < piso) {
-                preco = Math.min(pvp, piso);
+            Artigo a = precificar(prod, pvps.get(prod.Id), custos.get(prod.Id), lim, DESCONTO_SUGERIDO);
+            if (a == null) {
+                continue;
             }
-            Artigo a = new Artigo();
-            a.produtoId = prod.Id;
-            a.sku = prod.StockKeepingUnit;
-            a.codigo = a.sku != null ? a.sku.removeStart('RCH-') : null;
-            a.nome = prod.Name;
-            a.familia = prod.Recheio_Familia__c;
-            a.subfamilia = prod.Recheio_Subfamilia__c;
-            a.marca = prod.Recheio_Marca__c;
-            a.marcaPropria = prod.Recheio_Marca_Propria__c == true;
-            a.pvp = pvp;
-            a.custo = custo;
-            a.preco = preco;
-            a.desconto = pvp > 0 ? ((pvp - preco) / pvp * 100).setScale(1) : 0;
-            a.markup = ((preco / custo - 1) * 100).setScale(1);
-            a.markupPvp = ((pvp / custo - 1) * 100).setScale(1);
-            Integer consumo = CONSUMO_POR_RESTAURANTE.containsKey(prod.Recheio_Subfamilia__c)
-                ? CONSUMO_POR_RESTAURANTE.get(prod.Recheio_Subfamilia__c) : CONSUMO_PADRAO;
-            a.quantidade = consumo * Math.max(1, restaurantes);
+            a.quantidade = consumo(prod.Recheio_Subfamilia__c) * Math.max(1, restaurantes);
             a.total = (a.preco * a.quantidade).setScale(2);
             out.add(a);
         }
         return out;
+    }
+
+    /**
+     * @description Artigo ao preço que o agente sugere: um desconto ligeiro sobre o PVP, folgado
+     *              face ao máximo da família e nunca abaixo do markup objetivo (salvo se o PVP já
+     *              está abaixo dele).
+     */
+    private static Artigo precificar(Product2 prod, Decimal pvp, Decimal custo, RecheioMargemService.Limiar lim,
+            Decimal descontoAlvo) {
+        if (pvp == null || pvp <= 0 || custo == null || custo <= 0) {
+            return null;
+        }
+        Decimal desconto = Math.min(descontoAlvo, Math.max(0, lim.descontoMaximo - 2));
+        Decimal preco = (pvp * (1 - desconto / 100)).setScale(2);
+        Decimal piso = (custo * (1 + lim.verde / 100)).setScale(2, System.RoundingMode.CEILING);
+        if (preco < piso) {
+            preco = Math.min(pvp, piso);
+        }
+        Artigo a = new Artigo();
+        a.produtoId = prod.Id;
+        a.sku = prod.StockKeepingUnit;
+        a.codigo = a.sku != null ? a.sku.removeStart('RCH-') : null;
+        a.nome = prod.Name;
+        a.familia = prod.Recheio_Familia__c;
+        a.subfamilia = prod.Recheio_Subfamilia__c;
+        a.marca = prod.Recheio_Marca__c;
+        a.marcaPropria = prod.Recheio_Marca_Propria__c == true;
+        a.pvp = pvp;
+        a.custo = custo;
+        a.preco = preco;
+        a.desconto = ((pvp - preco) / pvp * 100).setScale(1);
+        a.markup = ((preco / custo - 1) * 100).setScale(1);
+        a.markupPvp = ((pvp / custo - 1) * 100).setScale(1);
+        a.margem = margem(preco, custo);
+        return a;
+    }
+
+    private static Integer consumo(String subfamilia) {
+        return CONSUMO_POR_RESTAURANTE.containsKey(subfamilia) ? CONSUMO_POR_RESTAURANTE.get(subfamilia) : CONSUMO_PADRAO;
     }
 
     private static Substituicao montarSubstituicao(Product2 p, Decimal quantidade, Decimal preco,

@@ -87,7 +87,42 @@ private class RecheioAgenteContextoTest {
     }
 
     @IsTest
+    static void propostaComMargemEquivalentesEReforcos() {
+        Quote q = RecheioAgenteTestDados.proposta();
+        RecheioAgenteTestDados.equivalente(q.Id);
+
+        RecheioAgenteContexto.Proposta p = RecheioAgenteController.contexto('proposta', q.Id).proposta;
+
+        Assert.areEqual(22, p.margemObjetivo.intValue(), 'Objetivo do Cash & Carry');
+        Assert.areEqual(RecheioAgenteContexto.margem(p.total, p.custo), p.margem);
+        Assert.areEqual(1, p.equivalentes.size(), 'O bacalhau e o azeite estão em negociação');
+        RecheioAgenteContexto.Equivalente e = p.equivalentes[0];
+        Assert.areEqual('RCH-T6', e.sku);
+        Assert.areEqual('RCH-T7', e.equivalente.sku);
+        Assert.areEqual(1.28, e.equivalente.preco, '8 % sobre o PVP de 1,39 €');
+        Assert.areEqual(100, e.equivalente.quantidade, 'Mantém a quantidade da linha');
+        Assert.areEqual(70.00, e.ganho, '(1,28 − 0,96) − (2,17 − 2,55) por unidade');
+        Assert.areEqual(-89.00, e.variacao, 'O cliente paga menos');
+
+        Set<String> skus = new Set<String>();
+        for (RecheioAgenteContexto.Artigo a : p.reforcos) {
+            Assert.isTrue(a.margem > p.margem, a.nome + ' sobe a margem');
+            skus.add(a.sku);
+        }
+        Assert.isTrue(skus.contains('RCH-T5'), 'O detergente sobe a margem');
+        Assert.isFalse(skus.contains('RCH-T4'), 'O substituto do descontinuado entra pela troca');
+        Assert.isFalse(skus.contains('RCH-T7'), 'O equivalente entra pela troca');
+    }
+
+    @IsTest
     static void regrasAuxiliares() {
+        Assert.areEqual('leite condensado', RecheioAgenteContexto.tipoArtigo('Leite condensado cozido Nestlé 397 g'));
+        Assert.areEqual('café grão', RecheioAgenteContexto.tipoArtigo('Café em grão Delta Lote Chávena 1 kg'));
+        Assert.areNotEqual(RecheioAgenteContexto.tipoArtigo('Mostarda Dona Sarah 4,75 kg'),
+            RecheioAgenteContexto.tipoArtigo('Ketchup Dona Sarah 4,75 kg'));
+        Assert.isNull(RecheioAgenteContexto.tipoArtigo(null));
+        Assert.areEqual(20.0, RecheioAgenteContexto.margem(100, 80));
+        Assert.isNull(RecheioAgenteContexto.margem(0, 80));
         Assert.isTrue(RecheioAgenteContexto.editavel('Draft', null));
         Assert.isTrue(RecheioAgenteContexto.editavel('Draft', 'Rejected'));
         Assert.isFalse(RecheioAgenteContexto.editavel('Draft', 'Pending'));

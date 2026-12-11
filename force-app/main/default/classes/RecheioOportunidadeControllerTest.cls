@@ -47,6 +47,8 @@ private class RecheioOportunidadeControllerTest {
         Assert.areEqual(1, r.linhasVermelho, 'Bacalhau abaixo do custo');
         Assert.areEqual(1, r.linhasAmarelo, 'Polvo com 15 % abaixo do objetivo de 17 %');
         Assert.areEqual(2, r.linhasRisco.size());
+        Assert.areEqual(13.0, r.markupCardex, '33,90 € de venda sobre 30 € de custo');
+        Assert.isNull(r.descontoCardex, 'sem PVP na lista de preços');
         Assert.areEqual('Bacalhau teste', r.linhasRisco[0].artigo);
         Assert.areEqual(-1.0, r.linhasRisco[0].markup);
         Assert.areEqual(11.40, r.linhasRisco[0].precoMinimo);

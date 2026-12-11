@@ -2,7 +2,7 @@
  * @description Controlador dos agentes simulados da demo Recheio. Lê o contexto real de cada
  *              página e executa as ações que o agente propõe: agendar visitas, criar renovações,
  *              criar a proposta de renovação a partir do Cardex, substituir e acrescentar linhas,
- *              ajustar preços, criar versões e submeter à Comercial.
+ *              ajustar preços, criar versões, submeter à Comercial e criar o contrato da proposta aprovada.
  */
 public with sharing class RecheioAgenteController {
     private static final String FLUXO_APROVACAO = 'Recheio_Aprovacao_Proposta';
@@ -83,6 +83,9 @@ public with sharing class RecheioAgenteController {
                 when 'adicionarArtigos' {
                     adicionarArtigos(r, recordId, (List<Object>) p.get('artigos'));
                 }
+                when 'trocarEquivalentes' {
+                    trocarEquivalentes(r, recordId, ids(p.get('linhas')));
+                }
                 when 'ajustarPrecos' {
                     ajustarPrecos(r, recordId, (List<Object>) p.get('linhas'));
                 }
@@ -91,6 +94,9 @@ public with sharing class RecheioAgenteController {
                 }
                 when 'submeter' {
                     submeter(r, recordId, (String) p.get('comentario'));
+                }
+                when 'criarContrato' {
+                    criarContrato(r, recordId);
                 }
                 when else {
                     throw new RecheioAgenteException('Ação desconhecida: ' + acao);
@@ -250,7 +256,7 @@ public with sharing class RecheioAgenteController {
             r.registoNome = existentes[0].Name;
             r.registoTipo = 'Quote';
             throw new RecheioAgenteException('A renovação já tem a proposta ' + existentes[0].Name
-                + '. Abre-a para a rever ou pede-me uma nova versão.');
+                + '. Abre-a para a rever.');
         }
         List<RecheioPropostaService.Linha> linhas = linhasDoCardex(o.Recheio_Cardex_Anterior__c);
         if (linhas.isEmpty()) {
@@ -311,6 +317,9 @@ public with sharing class RecheioAgenteController {
         for (RecheioAgenteContexto.Artigo a : p.detergentes) {
             sugeridos.put(a.sku, a);
         }
+        for (RecheioAgenteContexto.Artigo a : p.reforcos) {
+            sugeridos.put(a.sku, a);
+        }
         List<RecheioPropostaService.Linha> novas = new List<RecheioPropostaService.Linha>();
         if (artigos == null || artigos.isEmpty()) {
             for (RecheioAgenteContexto.Artigo a : p.detergentes) {
@@ -338,6 +347,32 @@ public with sharing class RecheioAgenteController {
         r.afetados = novas.size();
         resumirProposta(r, quoteId);
         r.mensagem = contagem(novas.size(), 'artigo acrescentado', 'artigos acrescentados');
+    }
+
+    /**
+     * @description Troca linhas fora do limiar pelo equivalente com mais margem que o contexto
+     *              calculou, com a mesma quantidade e o preço sugerido (nunca acima do atual).
+     */
+    private static void trocarEquivalentes(Resultado r, Id quoteId, List<Id> linhaIds) {
+        RecheioAgenteContexto.Proposta p = propostaEditavel(quoteId);
+        Set<Id> pedidas = new Set<Id>(linhaIds);
+        Set<Id> apagar = new Set<Id>();
+        List<RecheioPropostaService.Linha> novas = new List<RecheioPropostaService.Linha>();
+        for (RecheioAgenteContexto.Equivalente e : p.equivalentes) {
+            if (!pedidas.isEmpty() && !pedidas.contains(e.linhaId)) {
+                continue;
+            }
+            apagar.add(e.linhaId);
+            novas.add(new RecheioPropostaService.Linha(e.equivalente.sku, e.quantidade, e.equivalente.preco));
+            r.detalhes.add(e.artigo + ' → ' + e.equivalente.nome);
+        }
+        if (novas.isEmpty()) {
+            throw new RecheioAgenteException('Estas linhas já não têm um equivalente com mais margem.');
+        }
+        RecheioPropostaService.substituir(quoteId, apagar, novas);
+        r.afetados = novas.size();
+        resumirProposta(r, quoteId);
+        r.mensagem = contagem(novas.size(), 'artigo trocado', 'artigos trocados');
     }
 
     private static void ajustarPrecos(Resultado r, Id quoteId, List<Object> linhas) {
@@ -442,13 +477,33 @@ public with sharing class RecheioAgenteController {
         r.mensagem = 'Submetida à Comercial';
     }
 
+    private static void criarContrato(Resultado r, Id quoteId) {
+        Id contratoId = RecheioContratoService.criar(quoteId);
+        Contract c = [
+            SELECT Id, Name, ContractNumber, StartDate, EndDate, Recheio_N_Artigos__c, Recheio_Valor_Anual__c
+            FROM Contract WHERE Id = :contratoId LIMIT 1
+        ];
+        Integer artigos = c.Recheio_N_Artigos__c != null ? c.Recheio_N_Artigos__c.intValue() : 0;
+        r.registoId = c.Id;
+        r.registoNome = c.Name;
+        r.registoTipo = 'Contract';
+        r.afetados = 1;
+        r.mensagem = 'Criei o ' + c.Name + ', contrato n.º ' + c.ContractNumber;
+        r.detalhes.add(contagem(artigos, 'artigo', 'artigos') + ' com os preços líquidos da proposta · '
+            + euro(c.Recheio_Valor_Anual__c) + ' por ano');
+        r.detalhes.add('Vigência de ' + data(c.StartDate) + ' a ' + data(c.EndDate));
+        r.detalhes.add(contagem(RecheioClausulasContrato.ativas(), 'cláusula', 'cláusulas')
+            + ' da biblioteca CLM com os valores do contrato');
+        r.detalhes.add('Documento Word e PDF com a marca Recheio a gerar');
+    }
+
     // --- Utilitários ------------------------------------------------------------------------
 
     private static RecheioAgenteContexto.Proposta propostaEditavel(Id quoteId) {
         RecheioAgenteContexto.Proposta p = RecheioAgenteContexto.obter('proposta', quoteId).proposta;
         if (!p.editavel) {
             throw new RecheioAgenteException('A ' + p.nome + ' já foi submetida à Comercial (' + estadoLegivel(p)
-                + '). Para a mudar, pede-me uma nova versão.');
+                + '), por isso já não a altero.');
         }
         return p;
     }
@@ -462,15 +517,15 @@ public with sharing class RecheioAgenteController {
 
     private static void resumirProposta(Resultado r, Id quoteId) {
         Quote q = [
-            SELECT Id, Name, TotalPrice, Recheio_Markup_Total__c, Recheio_Linhas_Vermelho__c, Recheio_Linhas_Desconto__c,
-                   Recheio_Requer_Aprovacao__c, LineItemCount
+            SELECT Id, Name, TotalPrice, Recheio_Margem__c, Recheio_Markup_Total__c, Recheio_Linhas_Vermelho__c,
+                   Recheio_Linhas_Desconto__c, Recheio_Requer_Aprovacao__c, LineItemCount
             FROM Quote WHERE Id = :quoteId LIMIT 1
         ];
         r.registoId = q.Id;
         r.registoNome = q.Name;
         r.registoTipo = 'Quote';
         r.detalhes.add(q.LineItemCount + ' linhas · ' + euro(q.TotalPrice != null ? q.TotalPrice : 0)
-            + ' · markup ' + (q.Recheio_Markup_Total__c != null ? pct(q.Recheio_Markup_Total__c) : '—'));
+            + ' · margem ' + pct(q.Recheio_Margem__c) + ' · markup ' + pct(q.Recheio_Markup_Total__c));
         r.detalhes.add((q.Recheio_Linhas_Vermelho__c != null ? q.Recheio_Linhas_Vermelho__c.intValue() : 0) + ' linhas em vermelho · '
             + (q.Recheio_Linhas_Desconto__c != null ? q.Recheio_Linhas_Desconto__c.intValue() : 0) + ' com desconto acima do limite'
             + (q.Recheio_Requer_Aprovacao__c == true ? ' · requer aprovação' : ''));

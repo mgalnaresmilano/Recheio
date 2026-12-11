@@ -38,6 +38,10 @@ Cada fase tiene su commit (`git log --oneline`). Para reconstruir en una org nue
 1. **Modelo de datos (F1).** `python3 scripts/gerar_metadata.py` genera los campos, objetos, record types,
    el proceso de ventas, los layouts, el path y el permission set. Despliega `force-app` y asigna
    `Recheio_Demo` al usuario de demo.
+   - `GUIA_ETAPAS` define, por etapa, los campos clave y la guía del path estándar. Ese path queda de
+     respaldo: la página de la oportunidad usa `recheioCaminhoVenda`.
+   - Los layouts solo se regeneran si existe `/tmp/rch_retr` (un retrieve previo). Si no, edita a mano
+     `Opportunity-Recheio Proposta Comercial` y deja `LAYOUTS` igual.
 2. **Catálogo (F2).** `scripts/catalogo.py` es la fuente única de artículos: coste y PVP de los Excel del
    cliente cuando existen y valores coherentes cuando no. Pasos:
    - `python3 scripts/imagens.py` crea los static resources `Recheio_img_<sap>`;
@@ -70,8 +74,10 @@ Cada fase tiene su commit (`git log --oneline`). Para reconstruir en una org nue
    `RecheioPropostaExtract`/`RecheioPropostaTransform` y los `DocumentTemplate` `Proposta_Recheio` y
    `Proposta_Masterchef`. Se lanzan con la acción **Create Proposal** del Quote.
 8. **Cardex (F8).**
-   - El flow `Recheio_Gerar_Cardex`, al pasar a Accepted, encola `RecheioCardexService`: contrato con la
-     vigencia de la propuesta, `ContractItemPrice` con el precio neto y activación.
+   - El flow `Recheio_Gerar_Cardex`, al pasar a Accepted, encola `RecheioCardexService`. Si la propuesta
+     aún no tiene contrato, lo crea con `RecheioContratoService.criarRascunho` (vigencia de la propuesta,
+     `ContractItemPrice` con el precio neto y todos los campos `Recheio_*`) y lo activa. Si ya lo tiene
+     (camino del CLM, fase 11), no hace nada.
    - Después, la simulación SAP: Pendente → Enviado → Confirmado, con 1 minuto entre pasos.
    - `Recheio_Alerta_Renovacao` (programado) y `Recheio_Criar_Renovacao` crean la alerta y la
      renovación.
@@ -82,8 +88,58 @@ Cada fase tiene su commit (`git log --oneline`). Para reconstruir en una org nue
      **Recheio · Agente do território** (Home), **Recheio · Agente do cliente** (Account),
      **Recheio · Agente da oportunidade** (Opportunity) y **Recheio · Agente da proposta** (Quote).
    - Los cuatro envuelven `recheioAgente`, que ya no se ofrece en el App Builder.
+   - El **Quote Summary** de la propuesta muestra Subtotal, Discount, Grand Total y **Margem**
+     (`Quote.Recheio_Margem__c`, `RODAPE_RESUMO` en `gerar_paginas.py`). Es la misma cifra que la
+     faixa del agente y se mueve con cada acción, porque el agente notifica la Quote al terminar.
+   - Fuera de la app, la Quote abre `RLM_Quote_Record_Page` (la de la base, app **Vendas**), que no
+     está en este repo. Ahí se añadieron directamente en la org el agente de la proposta y el mismo
+     rodapé, con `footerFields` en `runtime_revenue_foundation:transactionSummary`. Si se redespliega
+     la base de Revenue Cloud, hay que volver a añadirlos: recuperar la página, insertar la propiedad
+     y desplegar con `--metadata-dir`.
+   - En la Home, el agente del territorio no va aparte: `recheioPainelComercial` lo lleva embebido
+     como ficha arriba a la derecha del bloque verde (`disposicao="ficha"`).
+   - En la oportunidad, la cabecera lleva `recheioCaminhoVenda` (**Recheio · Processo comercial**) en
+     lugar del path estándar (`caminho_proprio` en `gerar_paginas.py`).
+     - Las etapas, campos, ayudas, criterios, indicadores y pedidos al agente están en
+       `recheioCaminhoVenda/etapas.js`.
+     - Los indicadores de margen salen de la última versión de la propuesta, vía
+       `RecheioOportunidadeController.obter`.
+     - Campos que añade a la oportunidad: `Recheio_Decisor__c`, `Recheio_Justificacao_Margem__c`,
+       `Recheio_Resposta_Ate__c` y `Recheio_Pedidos_Cliente__c`. El reinicio los rellena (ver
+       [Reinicio de la demo](#reinicio-de-la-demo)).
 10. **Reinicio (F12).** `RecheioReiniciarDemo` (Apex), el LWC `recheioReiniciarDemo` y la página
     **Preparar demo**.
+11. **Contrato CLM (F13).** De la propuesta aprobada al contrato firmado, con Salesforce Contracts.
+    - **Campos y layout.** `gerar_metadata.py` genera los 40 campos `Contract.Recheio_*`, el layout
+      `Contract-Recheio Contrato` del record type `ContractLifecycleManagement` y los permisos de
+      `Recheio_Demo`.
+    - **Biblioteca de cláusulas y modelos.** `python3 scripts/gerar_contrato.py` genera las 4 categorías
+      `Recheio_*` (`clauseCatgConfigurations`), los ODT `RecheioContratoExtract`/`RecheioContratoTransform`,
+      los DOCX `documentos/Contrato_Cardex_Recheio.docx` (cliente) y `Contrato_Cardex_Interno.docx`
+      (revisión interna con costes y márgenes) y sus `DocumentTemplate`. El orden en la org:
+      1. despliega las categorías;
+      2. `python3 scripts/semear_clausulas.py recheio` crea los sets, las 12 cláusulas en `pt_BR`, sus
+         tokens y la activación (idempotente, por REST);
+      3. despliega los ODT, los `DocumentTemplate` y el flow `Recheio_Documento_Contrato`;
+      4. `python3 scripts/semear_clausulas.py recheio --ativar-modelos` activa la última versión de los
+         dos modelos.
+    - **Servicio.** `RecheioContratoService` crea el contrato (`createContract` + `ContractItemPrice`
+      con la vigencia de la propuesta), rellena los campos con la propuesta, la oportunidad, la cuenta y
+      la aprobación, guarda las cláusulas resueltas (`RecheioClausulasContrato`) y encola el documento.
+      Al crearse la versión del documento del cliente, el trigger `RecheioVersaoDocumento` asocia las 12
+      cláusulas de la biblioteca (`DocumentAuthoredContent`) al modelo `Contrato_Cardex_Recheio` de esa
+      versión, que es lo que lista **Associated Clauses**, y a la propia versión, con el texto resuelto
+      para el contrato. El reinicio también sincroniza el modelo. A mano, en Apex anónimo (idempotente):
+      `RecheioClausulasContrato.associarAoModelo()`.
+      La firma DocuSign y el envío a SAP avanzan con queueables de 1 minuto: Enviado → Aberto pelo
+      cliente → Assinado → Activated, y después SAP Pendente → Enviado → Confirmado.
+    - **Interfaz.** Quick action `Quote.Recheio_Criar_Contrato` con el LWC `recheioCriarContrato` (solo
+      visible con la propuesta aprobada o sin aprobación requerida), el panel `recheioContrato360` en la
+      página `Recheio_Contrato` (**Recheio · Cardex**, con el path estándar del estado del contrato; el panel
+      no repite el ciclo y lleva **Enviar para assinatura** en su tarjeta de DocuSign) y la intención
+      **Cria o contrato** del agente de la
+      propuesta (acción `criarContrato` de `RecheioAgenteController`). `gerar_paginas.py` genera las
+      páginas con la regla de visibilidad del botón.
 
 Comandos útiles (desde la raíz del proyecto):
 
@@ -107,18 +163,31 @@ Qué hace `RecheioReiniciarDemo.reiniciar()`:
 1. Localiza el Grupo, el **Cardex 2026** y la renovación por su nombre. Si falta alguno, avisa.
 2. Cancela las aprobaciones en curso de las propuestas de la renovación y de las renovaciones creadas
    por el agente.
-3. **Archiva** el Cardex de ensayo (`Cardex 2027…`, o el que salió de esas propuestas): lo renombra a
-   "Arquivo · …", sin insignia, renovación ni importes.
-   - Un contrato activado no se puede borrar ni cambiar de estado, y sus `ContractItemPrice` tampoco se
-     pueden borrar.
+3. Borra los PDF y DOCX de esas propuestas y los documentos de sus contratos: la revisión interna,
+   ligada al contrato, y el Word y el PDF del cliente. Estos dos están ligados a la
+   `ContractDocumentVersion` y solo se pueden borrar borrando la versión, que se los lleva.
+4. **Borra o archiva** los contratos de ensayo (`Cardex 2027…`, o los que salieron de esas propuestas).
+   - Los que no están activados (borrador, a la espera de firma, firmados) se borran. Si la plataforma
+     rechaza borrar alguno, se archiva como los activados.
+   - Los activados se renombran a "Arquivo · …", sin insignia, renovación ni importes. Un contrato
+     activado no se puede borrar ni cambiar de estado, y sus `ContractItemPrice` tampoco se pueden
+     borrar.
    - Sus precios dejan de aplicarse porque las propuestas solo usan contratos a través de
      `PricingContractId`, que sale del Cardex vigente de la cuenta.
-4. Borra los PDF y DOCX de esas propuestas, las propuestas, y las tareas y oportunidades con el marcador
-   `[Agente Recheio]` en la descripción.
-5. Devuelve la renovación a **Identificação**: 186 400 €, cierre a hoy + 22 días, sin aprobación, resumen
-   ni KPIs.
-6. Vuelve a ligar el Grupo y sus restaurantes al Cardex 2026.
-7. Repone el umbral del azeite (`RCH-LIM-CC-MER-AZEITE`) a 17 / 14 / 10.
+   - Después borra las propuestas, y las tareas y oportunidades con el marcador `[Agente Recheio]` en la
+     descripción.
+5. Repone el umbral del azeite (`RCH-LIM-CC-MER-AZEITE`) a 17 / 14 / 10.
+6. Devuelve la renovación a **Identificação**: 186 400 €, cierre a hoy + 22 días, sin aprobación ni
+   resumen del agente. Los datos comerciales quedan siempre rellenos:
+   - **Decisor do cliente:** Marta Sousa.
+   - **Markup previsto**, **Desconto médio s/ PVP** y **Linhas abaixo do limiar:** el Cardex 2026 con el
+     coste de hoy, ponderado por volumen (`RecheioOportunidadeController.obter`: `markupCardex`,
+     `descontoCardex`, `linhasVermelho`). En la org salen 26,1 %, 4,6 % y 8.
+   - **Justificação da margem** y **Pedidos do cliente:** el email de Marta del 22/11 (Bacalhau postas,
+     Azeite Fio y Café em grão frente a la Makro).
+   - **Resposta do cliente até:** hoy + 7 días. **Motivo de perda:** Concorrente (el riesgo es la Makro).
+7. Vuelve a ligar el Grupo y sus restaurantes al Cardex 2026 y asocia las cláusulas de la biblioteca al
+   modelo del contrato (`RecheioClausulasContrato.associarAoModelo`).
 8. Desplaza la agenda: calcula los días entre la reunión "Reunião de renovação do Cardex 2027 · Marta
    Sousa" y hoy, y mueve con ese desfase los eventos y tareas de las cuentas `Recheio_Cliente`, las fechas
    de visita y compra de las cuentas y los cierres de las oportunidades abiertas.
@@ -147,9 +216,13 @@ este equipo). La verificación se hace con tres piezas:
   - `RCH_TZ` cambia la zona horaria (por omisión, `Europe/Lisbon`).
 - **Pasos fuera del agente:** `scripts/apex/ensaio_passo.apex` con `__PASSO__` y `__QUOTE__`
   sustituidos. Los pasos son `aprovar`, `pdf` (vía `RLM_DocumentGenerationCreate`, como Create Proposal),
-  `apresentar`, `aceitar`, `cardex` y `preco` (propuesta nueva con el Cardex vigente).
+  `apresentar`, `aceitar` (plan B sin CLM), `contrato` (campos, precios, cláusulas y documento del
+  contrato que crea el agente), `assinar` (envío a DocuSign), `cardex` y `preco` (propuesta nueva con el
+  Cardex vigente).
 - **Ensayo completo:** `bash scripts/dev/ensaio_completo.sh [org]`. Encadena el reinicio, las escenas 1 a
-  8, las comprobaciones y el reinicio final, y deja el registro en `/tmp/rch_ensaio_*.log`.
+  8 (en la 8, **Cria o contrato** en el agente de la v2, documento y firma), las comprobaciones y el
+  reinicio final, y deja el registro en `/tmp/rch_ensaio_*.log`. Tarda unos 4 minutos más que antes por
+  las esperas del documento y de la firma.
 
 Para crear la propuesta con precio de contrato de la escena 8 en directo, con el id de la v2 aceptada:
 
@@ -173,6 +246,22 @@ dieron las mismas cifras:
 
 Tests: 47 Apex de Recheio y 14 Jest en verde.
 
+### Ensayo con el contrato CLM (10/12/2026)
+
+Misma cadena, con la escena 8 por el agente: **Cria o contrato** en la v2, documento, envío a DocuSign,
+firma, activación y precio de contrato en una propuesta nueva. 0 fallos.
+
+- Contrato con 43 precios, 179 936,88 €, margen 22,0 %, vigencia 01/01/2027 – 31/12/2027, decisora Marta
+  Sousa, condiciones de pago y cláusulas. Documento generado en menos de 40 segundos.
+- Firma: Awaiting Signature → Assinado y Activated en unos 2 minutos; SAP Pendente.
+- 3 de 3 líneas de la propuesta nueva al precio del Cardex 2027.
+- Reinicio con las 6 comprobaciones en verde.
+
+El ensayo no sigue al pie de la letra la escena 4 del guion: usa equivalentes y artículos que suben la
+margen en lugar de los detergentes. Por eso sus cifras no son las del guion.
+
+Tests: 68 Apex de Recheio y 69 Jest en verde.
+
 ## Lecciones (gotchas)
 
 - **Apex no distingue mayúsculas:** una variable local `arquivo` tapaba la constante `ARQUIVO` y el
@@ -189,3 +278,36 @@ Tests: 47 Apex de Recheio y 14 Jest en verde.
   la del navegador.
 - Jest: `c/recheioEstilos` necesita `moduleNameMapper` (ver `jest.config.js`) y los wires de Apex,
   mocks explícitos con `createApexTestWireAdapter`.
+- **CLM: los tokens de cláusula `{{CL_...}}` no se resuelven** en la generación en servidor con Data
+  Mapper: salen vacíos. Las cláusulas van resueltas en `Contract.Recheio_Clausulas__c` (HTML) y el modelo
+  las imprime con `{{RTB_Clausulas}}`, en un párrafo propio. Evita `<ul>`/`<li>` en ese HTML.
+- **CLM: la generación en servidor tampoco asocia las cláusulas** al documento, y la lista
+  **Associated Clauses** sale vacía. Es el componente `runtime_industries_clm:documentAssociatedClauseListView`,
+  abierto desde el componente de documento del contrato.
+  - Si la versión se creó con `CreationProcessType` Generate, Checkout o CreateContract, la lista lee las
+    cláusulas del **modelo** de la versión (`DocumentTemplateId`), no las de la versión.
+  - Consulta: `DocumentAuthoredContent` con `ReferenceObjectId` = el modelo y
+    `ContentType != DocumentAuthoredSection`.
+  - Cada registro lleva `StandardContentObjectId` = la `DocumentClause`, `ContentType =
+    StandardDocumentClause` y `ContentGenerationSource = StandardContent` (columna *Source of Clause* =
+    Clause Library).
+  - El nombre, el contenido, el set y la categoría (`DocumentClauseSet.CategoryReference`) salen de la
+    cláusula.
+  - Cada versión del modelo es un `DocumentTemplate` distinto: `associarAoModelo()` los sincroniza
+    todos.
+  - El reinicio borra las asociaciones de las versiones del documento, pero no las del modelo.
+- **`DocumentTemplate`:** cada deploy crea una versión nueva **inactiva**. Para editar una activa, primero
+  `IsActive=false` y `Status=Draft`; para activarla, `IsActive=true` y `Status=Active`
+  (`semear_clausulas.py --ativar-modelos`).
+- **Cláusulas por REST, no por Apex anónimo:** el DML de `DocumentClauseContentToken` en Apex graba, pero
+  devuelve `UNKNOWN_EXCEPTION`, y la activación falla en la misma transacción que los tokens.
+- **Estados del contrato:** cada estado del CLM tiene su propia categoría (`AwaitingSignature`,
+  `Signed`…). Solo **Activated** impide borrar.
+- **Documentos del CLM:** un fichero ligado a una `ContractDocumentVersion` no se borra suelto (*"is
+  associated with the following contract document version content documents"*). Hay que borrar la
+  versión, también en un contrato activado.
+- **Visibilidad de acciones dinámicas en la flexipage:** la regla va dentro de `valueListItems`, junto al
+  `<value>` de la acción (`regra()` en `gerar_paginas.py`).
+- **Límite de SOQL del agente:** cada lectura del contexto de la propuesta hace unas 16–18 consultas. El
+  bloqueo del contrato se calcula con los datos ya leídos (`RecheioContratoService.bloqueio(q, …)`), no
+  con `bloqueio(Id)`. Los tests que encadenan varias acciones necesitan `Test.startTest()` entre medias.

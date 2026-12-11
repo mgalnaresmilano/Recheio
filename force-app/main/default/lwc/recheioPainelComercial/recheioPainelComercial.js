@@ -24,7 +24,6 @@ import {
     CARDEX,
     ACOES,
     FEED_INICIAL,
-    EVENTOS_AO_VIVO,
     CATEGORIAS,
     PROMOCOES_A_TERMINAR,
     CUSTOS_ATUALIZADOS,
@@ -103,7 +102,6 @@ const MAPA = { w: 480, h: 260 };
 const DONUT_C = 2 * Math.PI * 52;
 const GAUGE_C = 2 * Math.PI * 34;
 const DURACAO_CONTAGEM = 750;
-const INTERVALO_ATIVIDADE = 22000;
 const PALETA_AVATAR = 6;
 
 const NF0 = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
@@ -203,6 +201,7 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
     @api canalInicial = 'Todos';
     @api limiarVerde = 17;
     @api limiarVermelho = 14;
+    // Sem efeito: o Salesforce não deixa retirar a propriedade enquanto o painel estiver em páginas Lightning.
     @api simularAtividade = false;
 
     logoUrl = RECHEIO_LOGO;
@@ -251,8 +250,6 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
     reduzirMovimento = false;
     _timeouts = [];
     _raf = null;
-    _intervaloAtividade = null;
-    _indiceEvento = 0;
     _tokenConsulta = 0;
     _tokenFunil = 0;
 
@@ -345,10 +342,6 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         this.horaAtualizacao = this.horaAgora();
         this.animarDesde(this.zeros());
-        if (this.simularAtividade) {
-            // eslint-disable-next-line @lwc/lwc/no-async-operation
-            this._intervaloAtividade = setInterval(() => this.proximoEvento(), INTERVALO_ATIVIDADE);
-        }
         // O agente do território dispara um RefreshEvent depois de agendar ou abrir renovações.
         this._refresco = registerRefreshHandler(this, () =>
             this._reaisWire ? refreshApex(this._reaisWire).then(() => true) : Promise.resolve(true)
@@ -357,7 +350,6 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
 
     disconnectedCallback() {
         unregisterRefreshHandler(this._refresco);
-        clearInterval(this._intervaloAtividade);
         if (this._raf) cancelAnimationFrame(this._raf);
         this._timeouts.forEach((t) => clearTimeout(t));
         this._timeouts = [];
@@ -2038,31 +2030,6 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
         ].slice(0, 9);
     }
 
-    proximoEvento() {
-        if (this._indiceEvento >= EVENTOS_AO_VIVO.length) {
-            clearInterval(this._intervaloAtividade);
-            return;
-        }
-        const ev = EVENTOS_AO_VIVO[this._indiceEvento];
-        this._indiceEvento += 1;
-        const antes = this.animados;
-        if (ev.efeito) {
-            const p = this.propostaAtual(ev.efeito.numero);
-            const valido =
-                p &&
-                ((ev.efeito.estado === 'Aprovada' && p.estado === 'Em aprovação') ||
-                    (ev.efeito.estado === 'Adjudicada' && ESTADOS_ATIVOS.includes(p.estado)));
-            if (!valido) {
-                this.proximoEvento();
-                return;
-            }
-            this.mudarEstado(ev.efeito.numero, ev.efeito.estado);
-        }
-        this.registar(ev.icone, ev.tipo, ev.texto);
-        if (ev.toast) this.toast('Novidade', ev.texto, 'info');
-        this.animarDesde(antes);
-    }
-
     // ---------- navegação e cabeçalho ----------
 
     irPara(ancora) {
@@ -2104,7 +2071,6 @@ export default class RecheioPainelComercial extends NavigationMixin(LightningEle
         this.aAtualizar = true;
         this.consultar('A sincronizar com o SAP e o Salesforce…', () => {
             this.aAtualizar = false;
-            if (this.simularAtividade) this.proximoEvento();
         });
     }
 

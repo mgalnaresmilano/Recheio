@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Ensaio completo da demo sem interface, pela ordem do guião (docs/demo-script-recheio.md):
-# alerta → renovação com o preço do Cardex → linhas em vermelho → aprovação → PDF → v2 → nova
-# aprovação → aceitação → Cardex 2027 → preço de contrato numa proposta nova → reinício.
+# alerta → renovação com o preço do Cardex → margem até ao objetivo → aprovação → PDF → contrato
+# CLM pelo agente → documento → assinatura DocuSign → Cardex 2027 ativado → preço de contrato numa
+# proposta nova → reinício.
 # Uso: bash scripts/dev/ensaio_completo.sh [org]   (por omissão, recheio)
 set -euo pipefail
 
@@ -70,39 +71,34 @@ agente oportunidade "$RENOVACAO" "Prepara a renovação" "!" "Cria a proposta" "
 V1=$(ultimo Quote)
 echo "Proposta v1 $V1" | tee -a "$LOG"
 
-titulo "4 · Proposta v1: margem, descontinuados, detergentes e submissão"
-agente proposta "$V1" "Como vai a margem?" "Que linhas estão abaixo do limiar?" "Substitui os descontinuados" "!" \
-    "Adiciona os detergentes Masterchef" "!" "Resumo para a Comercial" "!"
+titulo "4 · Proposta v1: margem, descontinuados, equivalentes, artigos que sobem a margem e submissão"
+agente proposta "$V1" "Como vai a margem?" "Substitui os descontinuados" "!" "Troca por equivalentes com mais margem" "!" \
+    "Junta artigos que sobem a margem" "!reforco-0" "Envia para aprovação" "!"
 
 titulo "5 · Comercial aprova a v1, PDF e envio ao cliente"
 passo aprovar "$V1"
 passo pdf "$V1"
 passo apresentar "$V1"
+echo "A aguardar o estado da aprovação…" | tee -a "$LOG"
+sleep 20
 
-titulo "6 · O cliente pede revisão: v2"
-agente oportunidade "$RENOVACAO" "O que pediu o cliente?"
-agente proposta "$V1" "Responde ao pedido do cliente" "!proteger"
-V2=$(ultimo Quote)
-echo "Proposta v2 $V2" | tee -a "$LOG"
-if [ "$V2" = "$V1" ] || [ -z "$V2" ]; then echo "!! não foi criada a v2" | tee -a "$LOG"; falhas=$((falhas + 1)); fi
-agente proposta "$V2" "Como vai a margem?" "Resumo para a Comercial" "!"
+titulo "6 · Contrato a partir da v1: agente, documento e assinatura DocuSign"
+agente proposta "$V1" "Cria o contrato" "!"
+echo "A aguardar o documento do contrato (queueable)…" | tee -a "$LOG"
+sleep 40
+passo contrato "$V1"
+passo assinar "$V1"
+echo "A aguardar a assinatura das duas partes (2 minutos e margem)…" | tee -a "$LOG"
+sleep 180
 
-titulo "7 · Comercial aprova a v2, PDF, envio e aceitação"
-passo aprovar "$V2"
-passo pdf "$V2"
-passo apresentar "$V2"
-passo aceitar "$V2"
-echo "A aguardar o Cardex 2027 (queueable)…" | tee -a "$LOG"
-sleep 25
+titulo "7 · Cardex 2027 e preço de contrato numa proposta nova"
+passo cardex "$V1"
+passo preco "$V1"
+DOCS=$(sf data query -o "$ORG" -q "SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = '$V1'" --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["totalSize"])')
+echo "PDF ligados à proposta: $DOCS" | tee -a "$LOG"
+if [ "$DOCS" -lt 1 ]; then echo "!! falta o PDF" | tee -a "$LOG"; falhas=$((falhas + 1)); fi
 
-titulo "8 · Cardex 2027 e preço de contrato numa proposta nova"
-passo cardex "$V2"
-passo preco "$V2"
-DOCS=$(sf data query -o "$ORG" -q "SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId IN ('$V1','$V2')" --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["totalSize"])')
-echo "PDF ligados às propostas: $DOCS" | tee -a "$LOG"
-if [ "$DOCS" -lt 2 ]; then echo "!! faltam PDF" | tee -a "$LOG"; falhas=$((falhas + 1)); fi
-
-titulo "9 · Reinício"
+titulo "8 · Reinício"
 reiniciar
 
 titulo "Resultado: $falhas falha(s) · registo em $LOG"

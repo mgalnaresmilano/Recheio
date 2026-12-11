@@ -15,6 +15,9 @@ public with sharing class RecheioOportunidadeController {
         @AuraEnabled public Integer linhasAmarelo = 0;
         /** Margem anual que falta para levar as linhas em vermelho ao preço mínimo, com o volume do Cardex. */
         @AuraEnabled public Decimal impactoAnual = 0;
+        /** Markup e desconto médio s/ PVP do Cardex com o custo de hoje, ponderados pelo volume do Cardex. */
+        @AuraEnabled public Decimal markupCardex;
+        @AuraEnabled public Decimal descontoCardex;
         @AuraEnabled public List<Versao> versoes = new List<Versao>();
         @AuraEnabled public List<Passo> proximosPassos = new List<Passo>();
     }
@@ -197,11 +200,23 @@ public with sharing class RecheioOportunidadeController {
         String canal = canal(o);
         List<LinhaRisco> vermelhas = new List<LinhaRisco>();
         List<LinhaRisco> amarelas = new List<LinhaRisco>();
+        Decimal venda = 0;
+        Decimal custoTotal = 0;
+        Decimal vendaComPvp = 0;
+        Decimal pvpTotal = 0;
         for (ContractItemPrice c : cips) {
             Decimal custo = custos.get(c.ItemId);
             Product2 p = artigos.get(c.ItemId);
             if (p == null || custo == null || custo <= 0 || c.Price == null) {
                 continue;
+            }
+            Decimal volume = volumes.containsKey(c.ItemId) ? volumes.get(c.ItemId) : 1;
+            venda += c.Price * volume;
+            custoTotal += custo * volume;
+            Decimal pvp = pvps.get(c.ItemId);
+            if (pvp != null && pvp > 0) {
+                vendaComPvp += c.Price * volume;
+                pvpTotal += pvp * volume;
             }
             RecheioMargemService.Limiar lim = RecheioMargemService.resolver(
                 limiares, canal, p.Recheio_Familia__c, p.Recheio_Subfamilia__c);
@@ -237,6 +252,8 @@ public with sharing class RecheioOportunidadeController {
         }
         r.linhasVermelho = vermelhas.size();
         r.linhasAmarelo = amarelas.size();
+        r.markupCardex = custoTotal > 0 ? ((venda.divide(custoTotal, 6) - 1) * 100).setScale(1) : null;
+        r.descontoCardex = pvpTotal > 0 ? ((1 - vendaComPvp.divide(pvpTotal, 6)) * 100).setScale(1) : null;
         r.linhasRisco.addAll(ordenarPorMarkup(vermelhas));
         r.linhasRisco.addAll(ordenarPorMarkup(amarelas));
     }

@@ -21,9 +21,18 @@
     <layoutAssignments>
         <layout>Product2-Recheio Artigo</layout>
     </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contract-Recheio Contrato</layout>
+        <recordType>Contract.ContractLifecycleManagement</recordType>
+    </layoutAssignments>
     <recordTypeVisibilities>
         <default>true</default>
         <recordType>Account.Recheio_Cliente</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>true</default>
+        <recordType>Contract.ContractLifecycleManagement</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>

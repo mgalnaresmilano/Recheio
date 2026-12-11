@@ -1,7 +1,7 @@
 # Guion de la demo · Recheio con Revenue Cloud
 
 Guía del presentador, paso a paso: qué pulsar, qué tiene que aparecer en pantalla y qué decir. Org
-`recheio`, app **Recheio Comercial**. Duración completa: unos 45 minutos (hay una versión de 25 al final).
+`recheio`, app **Recheio Comercial**. Duración completa: unos 48 minutos (hay una versión de 25 al final).
 
 Haces de **Rui**, comercial HoReCa de la tienda de Alfragide, territorio Lisboa Oeste. Entras con el
 usuario de Manuel (administrador, `pt_PT`, hora de Lisboa, EUR), que además es miembro de **A Comercial**:
@@ -20,8 +20,9 @@ el 22 de noviembre pidió por email revisar el precio de tres artículos. El pre
 ya no aguanta el coste de hoy: 8 líneas pierden margen.
 
 El sistema avisa a Rui, el agente prepara la renovación y crea la propuesta, la política de margen
-señala las líneas malas, **Ana Ribeiro** (la Comercial) aprueba, sale el PDF con la marca, se negocia una
-v2 y, al adjudicar, nace el **Cardex 2027** con sus precios. La historia empieza y acaba en la Home de Rui.
+señala las líneas malas, **Ana Ribeiro** (la Comercial) aprueba, sale el PDF con la marca y se negocia una
+v2. De la v2 aprobada nace el contrato con las cláusulas de la biblioteca CLM; Marta lo firma por DocuSign
+y el **Cardex 2027** entra en vigor con sus precios. La historia empieza y acaba en la Home de Rui.
 
 ## Mapa de la demo
 
@@ -35,7 +36,7 @@ v2 y, al adjudicar, nace el **Cardex 2027** con sus precios. La historia empieza
 | 5 · Aprobación | 5 | Propuesta v1 | Ana aprueba con contexto y queda registrado |
 | 6 · El PDF | 3 | Propuesta v1 | Documento con su marca, en un clic |
 | 7 · Negociar la v2 | 4 | Oportunidad → v2 | Cada ronda es una versión |
-| 8 · Adjudicar | 5 | v2 → Cuenta → Cardex → Home | **Wow 3:** el ciclo se cierra solo |
+| 8 · Contrato y firma | 8 | v2 → Contrato → Cuenta → Home | **Wow 3:** del sí de Ana al Cardex firmado, sin teclear |
 | Extra · Ana cambia el umbral | 2 | Política de margem | **Wow 2:** la regla la cambia el negocio |
 | 9 · Cierre | 4 | Diapositivas | Respuestas a sus preguntas |
 
@@ -96,14 +97,29 @@ v2 y, al adjudicar, nace el **Cardex 2027** con sus precios. La historia empieza
 
 | Página | Arriba | Centro | Columna derecha |
 |---|---|---|---|
-| **Home** | — | **Painel Comercial** de Rui | **Agente do território** |
+| **Home** | — | **Painel Comercial** de Rui, con el **Agente do território** como ficha arriba a la derecha del bloque verde | — |
 | **Cuenta** (Recheio · Conta) | Datos clave de la cuenta | **Conta 360** + pestañas Related y Details | **Agente do cliente** + actividad |
-| **Oportunidad** (Recheio · Oportunidade) | Datos clave + **path** de etapas | Panel **Oportunidade** + pestañas | **Agente da oportunidade** + actividad |
+| **Oportunidad** (Recheio · Oportunidade) | Datos clave + **Processo comercial** (etapas con campos) | Panel **Oportunidade** + pestañas | **Agente da oportunidade** + actividad |
 | **Propuesta** (Recheio · Proposta) | Botones + **path** de estado | Indicador de progreso + pestañas **Linhas**, **Margem e versões**, Details, Related | **Agente da proposta** |
 | **Cardex** (Recheio · Cardex) | Datos clave + path | Related y Details | Actividad |
 
-**Etapas de la oportunidad** (path): Identificação → Preparação da proposta → Validação de margem → Em
+**Etapas de la oportunidad:** Identificação → Preparação da proposta → Validação de margem → Em
 aprovação → Proposta enviada → Em negociação → Adjudicada (o Perdida).
+
+**Processo comercial** (sustituye al path estándar en la oportunidad):
+
+- Arriba, una franja verde con las 7 etapas: hechas con check, la actual en ámbar y **Fecho** al final.
+  Los chips dan la probabilidad y los días hasta el cierre. La flecha de la derecha pliega el panel.
+- Clic en una etapa → panel debajo con:
+  - el objetivo de la etapa y un anillo de preparación (*Faltam 2* / *Pronta para avançar*);
+  - indicadores con cifras reales (fin del Cardex, líneas en riesgo, markup, versiones…);
+  - **Campos a preencher**, editables allí mismo y con la explicación de cada uno; los que rellena el
+    sistema llevan la etiqueta *Automático*;
+  - a la derecha, **Guia para o sucesso**: criterios con check, qué hace el sistema solo, una **Dica
+    Recheio** y la pregunta que conviene hacer al agente.
+- **Guardar** guarda los campos; **Avançar para…** cambia de etapa y avisa si falta un obligatorio.
+- Las etapas también avanzan solas (agente, aprobación, Presented). **Adjudicada** no se pone a mano:
+  el panel **Fecho** explica que llega al aceptar la propuesta, que es lo que crea el Cardex.
 
 **Botones de la propuesta:** **Browse Catalogs**, **Submeter à Comercial**, **Create Proposal**,
 **Clone**, **Edit** y **Delete**.
@@ -112,9 +128,13 @@ aprovação → Proposta enviada → Em negociação → Adjudicada (o Perdida).
 
 1. Arriba, una **franja de tres indicadores** que cambia con la página.
 2. Un mensaje de bienvenida y **chips de sugerencias** con las preguntas del guion.
-3. Al preguntar: *"A pensar…"*, después los **pasos del agente** uno a uno y, debajo, las **fuentes
-   consultadas** como etiquetas: *Accounts & Opportunities, Activities, Product Catalog, Price Book, Cost
-   Book, Contract, Decision Table, Approval, Email, Place Sales Transaction*.
+3. Al preguntar: *"A pensar"*, con su razonamiento línea a línea (lee los datos actuales, qué ha
+   entendido del pedido, con qué criterio lo va a resolver y el plan de pasos). Después, los **pasos del
+   agente** uno a uno (*"A analisar os dados · passo 2 de 5"*), cada uno con una línea debajo con lo que ha
+   encontrado, con cifras reales (*"18 clientes · 2,4 M€ faturados nos últimos 12 meses"*). Al terminar,
+   las **fuentes consultadas** como etiquetas: *Accounts & Opportunities, Activities, Product Catalog,
+   Price Book, Cost Book, Contract, Decision Table, Approval, Email, Place Sales Transaction*. Va a un ritmo
+   pausado a propósito (unos 8-10 s por pregunta) para que dé tiempo a leerlo en voz alta.
 4. La respuesta, con los detalles y, si propone algo, un botón azul **Sim, …** y otro **Não**.
 
 **Dices (la primera vez):** *"Fijaos en lo de debajo: no es una caja negra. Os dice qué ha mirado (el
@@ -149,7 +169,7 @@ equivocarse. Os lo enseño con el día de Rui."*
        **propostas a fechar**.
      - **Agenda de hoje**: 09:00 Café Estrela de Alfragide, 11:00 **Grupo Sabores do Tejo**, 16:00 Bistrô
        Jardim Novo, cada una con **Check-in**. Al lado, **Ações prioritárias**.
-   - **En pantalla, a la derecha (Agente do território):** franja **Cardex a expirar 7** (ámbar) ·
+   - **En pantalla, arriba a la derecha, dentro del bloque verde (ficha del Agente do território):** franja **Cardex a expirar 7** (ámbar) ·
      **Visitas prioritárias 5** · **Margem em risco 24 mil €/ano** (rojo), y cuatro sugerencias.
    - **Dices:** *"Esto es lo primero que ve Rui por la mañana. Tres visitas, y la de las 11:00 es la
      importante."*
@@ -158,8 +178,7 @@ equivocarse. Os lo enseño con el día de Rui."*
    - **En pantalla:** el mapa **Território Lisboa Oeste** (zonas, Rio Tejo, Oceano Atlântico),
      **Clientes da carteira** (Em risco, Top faturação, Todos), **Evolução da carteira** (12 meses de
      facturación contra objetivo), **Funil de propostas**, la tabla de **Propostas**, **Cardex a
-     expirar**, **Margem por categoria** (semáforo de margen) y **Atividade recente** con la etiqueta
-     **Ao vivo**.
+     expirar**, **Margem por categoria** (semáforo de margen) y **Atividade recente**.
    - Detente en **Cardex a expirar**: cada contrato con su canal, valor anual, artículos, los días que
      faltan y un botón **Renovar**. El Grupo Sabores do Tejo está entre ellos. **No pulses Renovar**: lo
      hará el agente.
@@ -237,7 +256,13 @@ y nadie se lo ha tenido que recordar."*
    **Renovação Cardex 2027 · Grupo Sabores do Tejo** en **Oportunidades abertas**, o la pestaña del
    navegador que abriste en la preparación).
    - **En pantalla (Oportunidade):**
-     - Path en **Identificação**.
+     - **Processo comercial** en *Etapa 1 de 7 · Identificação*: Tipo, Origem, Cardex a renovar,
+       Canal, Loja y **Decisor do cliente** (Marta Sousa) ya rellenos; anillo en *Faltam 1* (el resumen
+       del agente).
+     - En los detalles, todos los campos de la propuesta vienen rellenos: **Markup previsto** 26,1 %,
+       **Desconto médio s/ PVP** 4,6 %, **Linhas abaixo do limiar** 8, la **Justificação da margem** y
+       los **Pedidos do cliente** del email de Marta, **Resposta do cliente até** (hoy + 7 días) y
+       **Motivo de perda** = Concorrente (el riesgo es la Makro).
      - **Saúde da renovação:** anillo con la puntuación sobre 100 y los factores que la bajan.
      - **Cardex a renovar** (Cardex 2026) y **Vigência proposta** (01/01/2027 – 31/12/2027).
      - **Próximos passos** (reunión de hoy) y **Linhas em risco pela subida de custo** (Artigo, Família,
@@ -248,17 +273,19 @@ y nadie se lo ha tenido que recordar."*
      risco 3684 €/ano**.
    - **Dices:** *"Esta oportunidad la abrió la alerta, no Rui. Y ya nos dice qué líneas pierden dinero con
      el coste de hoy."*
+   - **Dices:** *"Cada etapa le dice al comercial qué tiene que tener antes de seguir, y por qué."*
 
 6. **Clic:** agente, **Prepara a renovação**.
    - **En pantalla:** 8 líneas en rojo (2 por debajo del coste) y 2 en amarillo. **Cogumelos laminados
      Masterchef** cambió de código (RCH-53376 → RCH-1002649). Marta escribió el 22 nov pidiendo revisar
      **Bacalhau postas**, **Azeite Fio** y **Café em grão**. Reunión hoy a las 11:00. Fuentes: *Contract,
      Cost Book, Product Catalog, Email*…
-   - **Clic:** **Sim, guarda o resumo** → el resumo queda en la oportunidad.
+   - **Clic:** **Sim, guarda o resumo** → el resumo queda en la oportunidad y el anillo del **Processo
+     comercial** pasa a *Pronta para avançar*.
 
 7. **Clic:** **Cria a proposta** → **Sim, cria a proposta**.
    - **En pantalla:** *"Criei a PRO-2026-0151 · Renovação Cardex 2027 · v1"*, el enlace **Abrir a
-     proposta**, y el path pasa a **Preparação da proposta** (refresca si no cambia). **Versões da
+     proposta**, y el **Processo comercial** pasa a **Preparação da proposta** (refresca si no cambia). **Versões da
      proposta** muestra la v1.
 
 *"Sin oportunidad no hay propuesta, y aquí ya existía: la abrió la alerta. El agente lee el Cardex, el
@@ -276,12 +303,14 @@ anterior): ábrela desde **Versões da proposta**.
 1. **Clic:** **Abrir a proposta** en la respuesta del agente (o la v1 en **Versões da proposta**).
    - **En pantalla (Propuesta):** arriba los botones y el path de estado; en el centro la pestaña
      **Linhas** abierta.
-   - **En pantalla, a la derecha:** franja **Markup 26,1 %** · **Vermelho 8** · **Aprovação Requer**.
+   - **En pantalla, a la derecha:** franja **Margem · objetivo 22 % 20,7 %** · **Vermelho 8** ·
+     **Aprovação Requer**.
 
 2. **Clic:** quédate en **Linhas**.
    - **En pantalla:** el editor de líneas con las columnas en portugués: artículo, **Código SAP**,
      cantidad, **PVP**, **Preço Cardex**, **Custo**, **Desconto s/ PVP**, descuento, **Preço líquido**,
-     **Markup**, **Semáforo** y **Total líquido**. Debajo, el resumen de la transacción.
+     **Markup**, **Semáforo** y **Total líquido**. Debajo, el **Quote Summary**: Subtotal, Discount,
+     Grand Total y **Margem**, la misma cifra que la franja del agente.
    - **Clic** opcional: una línea en rojo → se abre el panel lateral con Família, los dos umbrales, el
      descuento máximo y el **Motivo** del alerta.
    - **Dices:** *"41 líneas, cada una con su precio del año pasado, su coste de hoy y su semáforo. Esto
@@ -297,7 +326,10 @@ anterior): ábrela desde **Versões da proposta**.
    - **Dices:** *"Vuestra hoja de descatalogados, aplicada sola."*
 
 5. **Clic:** **Adiciona os detergentes Masterchef** → **Sim, junta-os**.
-   - **En pantalla:** 3 artículos más, +1346,52 €, markup del 43,2 %. Las líneas aparecen en **Linhas**.
+   - **En pantalla:** 3 artículos más, +1346,52 €, markup del 43,2 %. Las líneas aparecen en **Linhas**
+     y la **Margem** del Quote Summary cambia a la vez que la franja del agente.
+   - **Dices:** *"Mirad abajo: cada cosa que hace el agente se ve en la margen de la propuesta al
+     momento."*
 
 6. Opcional: **Browse Catalogs** para enseñar el catálogo Recheio. Los artículos bloqueados o sin surtido
    en Lisboa no aparecen. Cierra sin añadir nada.
@@ -429,26 +461,63 @@ queda registrado qué se envió y cuándo."*
 
 ---
 
-## Escena 8 · Adjudicar y activar el Cardex 2027 (5 min) · Wow 3
+## Escena 8 · Contrato, firma y Cardex 2027 (8 min) · Wow 3
 
-**Objetivo:** al aceptar nace el contrato, y la Home lo refleja.
+**Objetivo:** de la propuesta aprobada al contrato firmado y en vigor, sin teclear nada, y la Home lo
+refleja.
 
-1. **Clic:** en la v2, **Create Proposal** → **Proposta_Recheio** (como en la escena 6).
-2. **Clic:** path → **Presented** → **Mark as Current Status**; después **Accepted** → **Mark as Current
-   Status**.
-   - **En pantalla:** la oportunidad pasa a **Adjudicada** (ganada).
-   - **Dices** mientras esperas: *"Marta ha aceptado. Ahora mirad lo que pasa sin que nadie haga nada."*
-3. Espera 15–20 segundos. **Clic:** el enlace de la cuenta en la propuesta → **Grupo Sabores do Tejo**.
+1. **Clic:** en la v2 aprobada, en el agente de la propuesta, el paso recomendado **Cria o contrato**.
+   - **En pantalla:** *"A PRO-2026-0151 · Renovação Cardex 2027 · v2 está aprovada pela Comercial. Crio o
+     contrato Cardex com os 44 artigos aos preços da proposta…"*, los indicadores **Valor anual**,
+     **Margem**, **Artigos** y **Cláusulas** (12) y el botón **Sim, cria o contrato**.
+   - **Sin agente:** botón **Criar contrato** de la cabecera de la propuesta. Solo aparece cuando la
+     propuesta está aprobada (o no necesita aprobación). Enseña lo que va al contrato: total, versión,
+     margen y markup, artículos, vigencia, decisor y cláusulas.
+2. **Clic:** **Sim, cria o contrato** (o **Criar contrato** en la ventana del botón).
+   - **En pantalla:** *"Criei o Cardex 2027 · Grupo Sabores do Tejo, contrato n.º …"*, con los 44 artículos
+     y el valor anual, la vigencia 01/01/2027 – 31/12/2027, las 12 cláusulas y el documento a generar. Debajo,
+     **Abrir o contrato**.
+   - **Dices:** *"Todos los campos del contrato salen de la propuesta y de la oportunidad: valor, margen,
+     vigencia, decisor, condiciones de pago, quién aprobó y por qué."*
+3. **Clic:** **Abrir o contrato** → página **Recheio · Cardex**, con el panel del contrato.
+   - **En pantalla:** arriba, el path con el estado del contrato (**Draft** a **Activated**). En el panel,
+     cuatro indicadores (**Valor anual**, **Margem**, **Poupança do cliente** y **Vigência**). La tarjeta
+     **Documento do contrato** indica que se está generando y, a los 20 segundos más o menos, sale el aviso
+     del documento y aparece **Enviar para assinatura** en la tarjeta **Assinatura DocuSign**.
+   - **Clic** en cada indicador: abre el detalle (por familia, semáforo, mayores ahorros e hitos de la
+     vigencia). **Esc** lo cierra.
+   - **Artigos:** las 44 líneas con foto (se amplía al pasar el ratón), markup y semáforo. Filtra por
+     familia o semáforo y ordena por columna.
+   - **Cláusulas:** las de la biblioteca de cláusulas del CLM, por sección, con los valores de este
+     contrato ya puestos (Cardex, rappel, plazos de pago, revisión de precios).
+   - Opcional: en el componente del documento del contrato, **Associated Clauses** abre la lista de las
+     12 cláusulas de la biblioteca asociadas al modelo del documento (1.1 Objeto e âmbito do Cardex … 4.3
+     Lei aplicável e foro). Cada una sale con su categoría (*Recheio · Cardex e preços*…), su set,
+     *Reviewed* = Yes y *Source of Clause* = Clause Library.
+     - **Dices:** *"No es texto pegado: cada cláusula está ligada a la biblioteca de Salesforce. Si legal
+       cambia una cláusula, sabemos qué contratos la llevan."*
+   - **Documentos:** el contrato para el cliente en Word y PDF (clic para previsualizarlo) y, si la pides,
+     la **Revisão interna** con costes y márgenes.
+   - **Dices:** *"El documento que firma Marta lleva la marca Recheio, los precios y las cláusulas. No
+     enseña costes ni márgenes: eso va en la revisión interna, que se queda en casa."*
+4. **Clic:** **Enviar para assinatura** (tarjeta **Assinatura DocuSign**).
+   - **En pantalla:** estado **Awaiting Signature** en el path y DocuSign **Enviado**, con el sobre y los dos
+     firmantes: el decisor del cliente y Ana Ribeiro por Recheio. El panel se actualiza solo (*Ao vivo*).
+   - Al minuto, aviso de que el cliente ha abierto el contrato (**Aberto pelo cliente**); al minuto
+     siguiente, **Assinado**: el contrato pasa a **Signed** y **Activated**, y el estado SAP a **Pendente**.
+   - **Dices** mientras esperas: *"Marta recibe el contrato por DocuSign y lo firma desde el móvil. En
+     cuanto firma, el Cardex entra en vigor."* La firma está simulada en la org (no sale un sobre real):
+     dilo si preguntan.
+5. Sigue en el panel: el estado SAP pasa de **Pendente** a **Enviado** al cabo de un minuto y a
+   **Confirmado** al cabo de otro. La integración también está simulada.
+   - **Dices:** *"El Cardex firmado vuelve a SAP y al POS sin que nadie teclee un precio."*
+6. **Clic:** el enlace de la cuenta → **Grupo Sabores do Tejo**.
    - **En pantalla:** en **Cardex vigente**, **Cardex 2027 · Grupo Sabores do Tejo**, 01/01/2027 –
-     31/12/2027, **44 artigos**, estado SAP **Pendente**.
-4. **Clic:** el nombre del Cardex 2027 → página **Recheio · Cardex**.
-   - **En pantalla:** estado **Activated**. El estado SAP pasa de **Pendente** a **Enviado** al cabo de un
-     minuto y a **Confirmado** al cabo de otro (refresca). La integración está simulada: dilo.
-   - **Dices:** *"El Cardex aprobado vuelve a SAP y al POS sin que nadie teclee un precio."*
-5. **Clic:** pestaña **Home**.
+     31/12/2027, **44 artigos**. La propuesta queda **Accepted** y la oportunidad **Adjudicada**.
+7. **Clic:** pestaña **Home**.
    - **En pantalla:** el Grupo ya no está en **Cardex a expirar** y el **Funil de propostas** suma una
      adjudicada.
-6. Opcional, precio de contrato en una propuesta nueva. No hay botón en pantalla para crearla: créala
+8. Opcional, precio de contrato en una propuesta nueva. No hay botón en pantalla para crearla: créala
    antes de este momento con el paso `preco` de `scripts/apex/ensaio_passo.apex` y abre la propuesta
    *Pedido extra · preço do Cardex 2027* de la renovación. Precios verificados en el ensayo:
    - Bacalhau postas a **46,96 €** (PVP 55,61 €).
@@ -458,8 +527,13 @@ queda registrado qué se envió y cuándo."*
 *"Nadie ha vuelto a teclear un precio en SAP. El precio pactado ya forma parte del catálogo para este
 cliente. Y dentro de once meses, Rui recibirá el mismo aviso con el que hemos empezado."*
 
-**Si falla:** si no aparece el Cardex 2027, espera 20 segundos más y refresca: lo crea un proceso
-asíncrono.
+**Si falla:**
+
+- *"Ainda não posso criar o contrato"*: la v2 no está aprobada (repite la aprobación de la escena 7) o
+  ya hay una versión más reciente. Si ya tiene contrato, el agente y el botón llevan a él.
+- El documento tarda más de un minuto: refresca. El panel deja de consultar a los 8 minutos.
+- **Plan B sin contrato CLM:** en la v2, path → **Presented** → **Accepted**. A los 15–20 segundos el
+  proceso asíncrono crea y activa el Cardex 2027 con todos los campos, sin documento ni firma.
 
 ---
 
@@ -528,7 +602,7 @@ Comprueba que el chip vuelve a **Pronta para apresentar**.
 | 5 | Completa |
 | 6 | Solo **Create Proposal** y **Presented** |
 | 7 | Sáltala y cuéntala: *"si Marta pide más, se crea una v2 y Ana ve qué cambió"* |
-| 8 | Acepta la v1 y enseña el Cardex 2027 y la Home |
+| 8 | **Criar contrato** en la v1 aprobada, **Enviar para assinatura** y enseña el panel mientras firma; termina en la cuenta y la Home |
 
 ---
 
@@ -557,9 +631,10 @@ Comprueba que el chip vuelve a **Pronta para apresentar**.
 | 19 | v1 | Responde ao pedido do cliente | **Sim, cria a v2** (tarjeta Contraproposta) |
 | 20 | v2 | Margem e versões → Comparar versões (v1) | — |
 | 21 | v2 | Resumo para a Comercial | **Sim, submete** → aprobar |
-| 22 | v2 | Create Proposal; path **Presented** → **Accepted** | — |
-| 23 | Cuenta → Cardex → Home | Cardex 2027, SAP, Cardex a expirar | — |
-| 24 | Política de margem | Azeite 5 / 3 | **Gravar e recalcular propostas** |
+| 22 | v2 | Cria o contrato (o botón **Criar contrato**) | **Sim, cria o contrato** |
+| 23 | Contrato | Indicadores, artículos, cláusulas, documento → **Enviar para assinatura** | — |
+| 24 | Contrato → Cuenta → Home | Assinado, Activated, SAP Confirmado, Cardex 2027 | — |
+| 25 | Política de margem | Azeite 5 / 3 | **Gravar e recalcular propostas** |
 
 **Números que tienen que salir:** 7 · 5 · 24 mil € (Home) · 186 mil €, 18,2 %, 8 en rojo (cliente) ·
 179 717,94 €, 26,1 % (v1) · Leite condensado −14,9 % · 181 064,46 € (resumen v1) · 63 € / 388 €
@@ -577,6 +652,8 @@ Comprueba que el chip vuelve a **Pronta para apresentar**.
 | El agente no responde | F5. Lo confirmado ya está guardado. |
 | No puedo pasar a **Presented** | La propuesta no está aprobada: falta la escena 5. |
 | No aparece el Cardex 2027 tras **Accepted** | Espera 20 segundos y refresca: lo crea un proceso asíncrono. |
+| No aparece el botón **Criar contrato** | La propuesta no está aprobada. Si Ana acaba de aprobar, el estado llega unos 15 segundos después: refresca. |
+| El contrato se queda en *"A gerar o documento…"* | Refresca al minuto. Si sigue igual, el botón **Gerar documento** del panel lo vuelve a pedir. |
 | Las cifras no coinciden con el guion | Se corrigieron líneas o se cambió el umbral del azeite antes de tiempo. Sigue con la historia (los mensajes del agente son coherentes con los datos) y reinicia al acabar. |
 | La reunión con Marta no es hoy | Has pasado de día desde el último reinicio: reinicia. |
 
@@ -584,10 +661,21 @@ Comprueba que el chip vuelve a **Pronta para apresentar**.
 
 La política del Chrome corporativo bloquea las herramientas de desarrollo, así que he verificado la demo
 con dos ensayos completos por API (datos, agentes, aprobaciones, PDF y Cardex, con las cifras de este
-guion), 47 tests de Apex y 14 de Jest, pero **no visualmente**. Pruébalos una vez a mano antes de la demo:
+guion), 68 tests de Apex y 69 de Jest, pero **no visualmente**. Pruébalos una vez a mano antes de la demo:
 
 1. **Aprobación:** dónde aparece la solicitud (campana o lista de aprobaciones) y la pantalla **Avaliar
    pedido de aprovação**.
 2. **Create Proposal:** las pantallas del flujo (plantilla, proceso y vista previa).
 3. **Path de la propuesta:** los botones **Presented** y **Accepted**.
 4. **Propuesta a precio de contrato (escena 8):** no hay botón en pantalla; se crea con el script `preco`.
+5. **Contrato (escena 8):** la ventana del botón **Criar contrato**, el paso **Cria o contrato** del agente
+   y el panel del contrato (indicadores, zoom de las fotos, cláusulas y vista previa del PDF). La cadena
+   completa (contrato, documento, firma, activación, SAP y cuenta) está verificada por API con una
+   propuesta aprobada de 44 artículos y 181 064,46 €, y el panel, el botón y el agente con tests de Jest.
+   El path del estado en **Recheio · Cardex** es el estándar, sin path configurado en Setup para Contract.
+6. **Margem en el Quote Summary:** que aparece junto a Grand Total y que cambia tras cada acción del
+   agente sin recargar. El valor del campo coincide con la franja (22,1 % en PRO-2026-0152, comprobado
+   por API).
+7. **Associated Clauses (escena 8):** las 12 cláusulas con categoría, set y *Clause Library*. Comprobado
+   lanzando por API la misma consulta GraphQL que hace el componente del CLM sobre el modelo
+   `Contrato_Cardex_Recheio`.

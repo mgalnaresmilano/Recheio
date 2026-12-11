@@ -56,18 +56,24 @@ export const MODOS = {
     proposta: {
         titulo: 'Agente da proposta',
         boasVindas:
-            'Sou o agente da proposta. Vigio o markup linha a linha contra os limiares da Comercial e faço as alterações na proposta por ti.',
+            'Sou o agente da proposta. Vigio a margem linha a linha contra a política da Comercial e guio-te, passo a passo, até à margem objetivo.',
         marcador: 'Pergunta-me pela margem ou pede-me uma alteração…',
+        // Abre a conversa sozinho com a margem; daí em diante, cada resposta traz os próximos passos.
+        inicio: 'margem',
         sugestoes: [
             { id: 'margem', texto: 'Como vai a margem?', icone: 'utility:chart' },
             { id: 'substituir', texto: 'Substitui os descontinuados', icone: 'utility:sync' },
-            { id: 'detergentes', texto: 'Adiciona os detergentes Masterchef', icone: 'utility:add' },
-            { id: 'limiar', texto: 'Que linhas estão abaixo do limiar?', icone: 'utility:warning' },
-            { id: 'versao', texto: 'Responde ao pedido do cliente', icone: 'utility:copy' },
-            { id: 'submeter', texto: 'Resumo para a Comercial', icone: 'utility:approval' }
+            { id: 'limiar', texto: 'Corrige as linhas abaixo do limiar', icone: 'utility:warning' },
+            { id: 'equivalentes', texto: 'Troca por equivalentes com mais margem', icone: 'utility:replace' },
+            { id: 'reforcos', texto: 'Junta artigos que sobem a margem', icone: 'utility:add' },
+            { id: 'submeter', texto: 'Envia para aprovação', icone: 'utility:approval' },
+            { id: 'contrato', texto: 'Cria o contrato', icone: 'utility:contract' }
         ]
     }
 };
+
+/** Margem objetivo quando o contexto não a traz (a do Cash & Carry em RecheioAgenteContexto). */
+const MARGEM_OBJETIVO_PADRAO = 22;
 
 const REGRAS = {
     territorio: [
@@ -87,10 +93,11 @@ const REGRAS = {
         ['preparar', /prepar|renova|analis|resum|cardex/]
     ],
     proposta: [
+        ['contrato', /contrato|docusign|assinatura|assinar|\bclm\b/],
         ['submeter', /comercial|aprova|submet|envia/],
-        ['versao', /contraproposta|versao|\bv2\b|pedido|marta|respond|makro/],
         ['substituir', /descontinu|substitu/],
-        ['detergentes', /detergent|masterchef|higiene|adiciona|junta|acrescenta/],
+        ['equivalentes', /equivalent|alternativ|marca propria|troca/],
+        ['reforcos', /detergent|masterchef|higiene|adiciona|junta|acrescenta|venda cruzada|sobe|subir|aument/],
         ['limiar', /limiar|abaixo|vermelh|linhas|corrig|ajust/],
         ['margem', /margem|markup|como vai|resum/]
     ]
@@ -114,8 +121,48 @@ function passo(id, titulo, fonte, duracao = 700, esperaApex = false) {
     return { id, titulo, fonte, duracao, esperaApex };
 }
 
+/** Junta a cada passo a explicação, com os dados reais, do que o agente encontrou nele. */
+function detalhar(pasos, detalhes) {
+    return pasos.map((p) => (detalhes[p.id] ? { ...p, detalhe: detalhes[p.id] } : p));
+}
+
+function somarDias(iso, dias) {
+    const d = iso ? new Date(`${iso}T12:00:00`) : new Date();
+    d.setDate(d.getDate() + dias);
+    return d;
+}
+
+const DIAS_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+/** Os n dias úteis a seguir a hoje, como os escolhe RecheioAgenteController.proximoDiaUtil. */
+function diasUteis(iso, n) {
+    const dias = [];
+    const d = somarDias(iso, 0);
+    while (dias.length < n) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() !== 0 && d.getDay() !== 6) {
+            dias.push(`${DIAS_SEMANA[d.getDay()]} ${dataCurta(d)}`);
+        }
+    }
+    return dias;
+}
+
+function r1(v) {
+    return Math.round(Number(v) * 10) / 10;
+}
+
 function r2(v) {
     return Math.round(Number(v) * 100) / 100;
+}
+
+function soma(itens, valor) {
+    return (itens || []).reduce((s, x) => s + (Number(valor(x)) || 0), 0);
+}
+
+/** «1,3 pontos»: diferença entre duas percentagens. */
+function pontos(v) {
+    const n = r1(v);
+    return `${pct(n).replace(' %', '')} ${n === 1 ? 'ponto' : 'pontos'}`;
 }
 
 /** «A, B e C» */
@@ -255,11 +302,17 @@ export function faixa(ctx, modo) {
     }
     if (modo === 'proposta' && ctx.proposta) {
         const q = ctx.proposta;
-        return [
-            { id: 'mk', rotulo: 'Markup', valor: pct(q.markup), tom: q.nVermelho ? 'amarelo' : 'verde' },
+        const mg = margemDe(q);
+        const obj = objetivoDe(q);
+        const itens = [
+            { id: 'mg', rotulo: `Margem · objetivo ${pct(obj, 0)}`, valor: pct(mg), tom: mg !== null && mg >= obj ? 'verde' : 'amarelo' },
             { id: 'vr', rotulo: 'Vermelho', valor: numero(q.nVermelho), tom: q.nVermelho ? 'vermelho' : 'verde' },
             { id: 'ap', rotulo: 'Aprovação', valor: estadoAprovacao(q), tom: q.aprovacao === 'Approved' ? 'verde' : q.requerAprovacao ? 'amarelo' : 'verde' }
         ];
+        if (q.contratoId) {
+            itens.push({ id: 'ct', rotulo: 'Contrato', valor: q.contratoNumero || 'Criado', tom: 'verde' });
+        }
+        return itens;
     }
     return [];
 }
@@ -302,14 +355,17 @@ export function responder(intencao, ctx, modo) {
     if (!ctx) {
         return resposta('Sem dados', [], 'Ainda não consegui ler os dados deste registo. Tenta outra vez dentro de instantes.');
     }
+    let r;
     if (intencao.tipo === 'nao') {
-        return resposta('Combinado', [], 'Combinado, não mexo em nada. Diz-me se precisares de outra coisa.');
+        r = resposta('Combinado', [], 'Combinado, não mexo em nada. Diz-me se precisares de outra coisa.');
+    } else {
+        const guiao = GUIOES[modo] && GUIOES[modo][intencao.tipo];
+        r = guiao ? guiao(ctx) : ajuda(modo);
     }
-    const guiao = GUIOES[modo] && GUIOES[modo][intencao.tipo];
-    if (!guiao) {
-        return ajuda(modo);
+    if (modo === 'proposta') {
+        r.seguintes = proximosPassos(ctx, intencao.tipo);
     }
-    return guiao(ctx);
+    return r;
 }
 
 function ajuda(modo) {
@@ -319,21 +375,52 @@ function ajuda(modo) {
 
 // --- Território ---------------------------------------------------------------------------
 
+function sinaisDeRisco(t) {
+    const vs = t.visitas;
+    const sinais = [plural(t.emRisco, 'cliente em risco', 'clientes em risco')];
+    const queda = vs.filter((v) => Number(v.variacao) < 0).sort((a, b) => a.variacao - b.variacao)[0];
+    const parado = vs.filter((v) => Number(v.diasSemComprar) > 0).sort((a, b) => b.diasSemComprar - a.diasSemComprar)[0];
+    if (queda) {
+        const semCompras = parado === queda ? `, sem compras há ${parado.diasSemComprar} dias` : '';
+        sinais.push(`maior queda: ${queda.conta} (${pctSinal(queda.variacao)}${semCompras})`);
+    }
+    if (parado && parado !== queda) {
+        sinais.push(`${parado.conta} sem compras há ${parado.diasSemComprar} dias`);
+    }
+    return sinais.join(' · ');
+}
+
 function territorioVisitas(ctx) {
     const t = ctx.territorio;
     const vs = t.visitas;
-    const pasos = [
-        passo('carteira', 'Ler a carteira de clientes do território', 'crm'),
-        passo('vendas', 'Cruzar faturação, variação e última compra', 'crm', 900),
-        passo('cardex', 'Ver os Cardex a expirar e as renovações abertas', 'contrato'),
-        passo('agenda', 'Ver a agenda e as visitas já marcadas', 'atividades'),
-        passo('prioridade', 'Ordenar por risco e valor', 'crm', 600)
-    ];
-    if (!vs.length) {
-        return resposta('Carteira em dia', pasos, 'Esta semana não vejo clientes que precisem de visita urgente. A carteira está em dia.');
-    }
     const pendentes = vs.filter((v) => !v.agendada);
     const agendadas = vs.filter((v) => v.agendada);
+    const semProposta = t.cardex.filter((c) => c.semProposta);
+    const pasos = detalhar(
+        [
+            passo('carteira', 'Ler a carteira de clientes do território', 'crm'),
+            passo('vendas', 'Cruzar faturação, variação e última compra', 'crm', 900),
+            passo('cardex', 'Ver os Cardex a expirar e as renovações abertas', 'contrato'),
+            passo('agenda', 'Ver a agenda e as visitas já marcadas', 'atividades'),
+            passo('prioridade', 'Ordenar por risco e valor', 'crm', 600)
+        ],
+        {
+            carteira: `${plural(t.clientes, 'cliente', 'clientes')} · ${euroCurto(t.faturacao)} faturados nos últimos 12 meses`,
+            vendas: sinaisDeRisco(t),
+            cardex: `${plural(t.cardex.length, 'Cardex termina', 'Cardex terminam')} nos próximos 60 dias · ${numero(semProposta.length)} sem proposta`,
+            agenda: `${plural(t.agenda.length, 'compromisso hoje', 'compromissos hoje')} · ${plural(agendadas.length, 'cliente prioritário já tem', 'clientes prioritários já têm')} visita marcada`,
+            prioridade: vs.length
+                ? `Topo da lista: ${enumerar(vs.slice(0, 3).map((v) => v.conta))}`
+                : 'Nenhum cliente com sinais de risco esta semana'
+        }
+    );
+    const raciocinio = [
+        'Pedido: os clientes que precisam de visita esta semana, por ordem de prioridade.',
+        'Critério: risco de perda (compras em queda ou paradas), Cardex a vencer sem proposta e visitas já marcadas.'
+    ];
+    if (!vs.length) {
+        return resposta('Carteira em dia', pasos, 'Esta semana não vejo clientes que precisem de visita urgente. A carteira está em dia.', { raciocinio });
+    }
     const v0 = vs[0];
     let texto = `Esta semana, ${plural(vs.length, 'cliente precisa', 'clientes precisam')} de ti. O mais urgente é ${v0.conta}: ${inicialMinuscula(v0.motivo)}.`;
     const cardex = vs.filter((v) => v.motivo.startsWith('Cardex') && v !== v0);
@@ -347,18 +434,30 @@ function territorioVisitas(ctx) {
     let acao;
     if (aMarcar.length) {
         texto += ` Queres que agende ${aMarcar.length === 1 ? 'a visita a ' + aMarcar[0].conta : 'as visitas a ' + enumerar(aMarcar.map((v) => v.conta))} nos próximos dias úteis?`;
+        const nomes = enumerar(aMarcar.map((v) => v.conta));
         acao = {
             id: 'agendarVisitas',
             parametros: { contaIds: aMarcar.map((v) => v.contaId) },
             confirmar: aMarcar.length === 1 ? 'Sim, agenda a visita' : `Sim, agenda as ${aMarcar.length} visitas`,
             titulo: 'A agendar as visitas',
-            pasos: [
-                passo('dias', 'Procurar os próximos dias úteis livres', 'atividades'),
-                passo('tarefas', 'Criar as tarefas de visita', 'atividades', 900, true)
-            ]
+            raciocinio: [
+                `Pedido: agendar ${aMarcar.length === 1 ? 'a visita' : `as ${aMarcar.length} visitas`} a ${nomes}.`,
+                'Regra: uma visita por dia útil, a começar no próximo dia útil, com o motivo de cada uma.'
+            ],
+            pasos: detalhar(
+                [
+                    passo('dias', 'Procurar os próximos dias úteis livres', 'atividades'),
+                    passo('tarefas', 'Criar as tarefas de visita', 'atividades', 900, true)
+                ],
+                {
+                    dias: enumerar(diasUteis(ctx.hoje, aMarcar.length)),
+                    tarefas: `${plural(aMarcar.length, 'tarefa', 'tarefas')} de prioridade alta: ${nomes}`
+                }
+            )
         };
     }
     return resposta(`${plural(vs.length, 'visita prioritária', 'visitas prioritárias')}`, pasos, texto, {
+        raciocinio,
         blocos: [
             lista(
                 vs.map((v) => ({
@@ -379,18 +478,33 @@ function territorioVisitas(ctx) {
 function territorioCardex(ctx) {
     const t = ctx.territorio;
     const cx = t.cardex;
-    const pasos = [
-        passo('contratos', 'Ler os Cardex ativos do território', 'contrato'),
-        passo('fim', 'Filtrar os que terminam nos próximos 60 dias', 'contrato', 600),
-        passo('renovacoes', 'Ver as renovações e propostas abertas', 'crm'),
-        passo('valor', 'Somar a faturação anual em jogo', 'crm', 500)
-    ];
-    if (!cx.length) {
-        return resposta('Sem Cardex a expirar', pasos, 'Nenhum Cardex termina nos próximos 60 dias.');
-    }
+    const limite = dataCurta(somarDias(ctx.hoje, 60));
     const total = cx.reduce((s, c) => s + (c.valorAnual || 0), 0);
     const semRenovacao = cx.filter((c) => !c.renovacaoId);
     const semProposta = cx.filter((c) => c.renovacaoId && c.semProposta);
+    const pasos = detalhar(
+        [
+            passo('contratos', 'Ler os Cardex ativos do território', 'contrato'),
+            passo('fim', 'Filtrar os que terminam nos próximos 60 dias', 'contrato', 600),
+            passo('renovacoes', 'Ver as renovações e propostas abertas', 'crm'),
+            passo('valor', 'Somar a faturação anual em jogo', 'crm', 500)
+        ],
+        {
+            contratos: `Cardex vigentes dos ${plural(t.clientes, 'cliente', 'clientes')} da carteira`,
+            fim: cx.length
+                ? `${plural(cx.length, 'termina', 'terminam')} até ${limite} · o primeiro, ${cx[0].conta}, daqui a ${cx[0].dias} dias`
+                : `Nenhum termina até ${limite}`,
+            renovacoes: `${numero(cx.length - semRenovacao.length)} com renovação aberta · ${numero(semProposta.length)} sem proposta · ${numero(semRenovacao.length)} por abrir`,
+            valor: `${euroCurto(total)} de faturação anual em jogo`
+        }
+    );
+    const raciocinio = [
+        `Pedido: os Cardex que terminam nos próximos 60 dias, até ${limite}.`,
+        'Critério: dias até ao fim, faturação anual e se a renovação já tem proposta.'
+    ];
+    if (!cx.length) {
+        return resposta('Sem Cardex a expirar', pasos, 'Nenhum Cardex termina nos próximos 60 dias.', { raciocinio });
+    }
     let texto = `${plural(cx.length, 'Cardex termina', 'Cardex terminam')} nos próximos 60 dias, com ${euroCurto(total)} de faturação anual. O primeiro é ${cx[0].conta}, daqui a ${cx[0].dias} dias.`;
     if (semProposta.length) {
         const g = semProposta.sort((a, b) => (b.valorAnual || 0) - (a.valorAnual || 0))[0];
@@ -398,20 +512,33 @@ function territorioCardex(ctx) {
     }
     let acao;
     if (semRenovacao.length) {
-        texto += `\n\n${enumerar(semRenovacao.map((c) => c.conta))} ainda não ${semRenovacao.length === 1 ? 'tem' : 'têm'} renovação aberta. Queres que as abra agora?`;
+        const nomes = enumerar(semRenovacao.map((c) => c.conta));
+        texto += `\n\n${nomes} ainda não ${semRenovacao.length === 1 ? 'tem' : 'têm'} renovação aberta. Queres que as abra agora?`;
         acao = {
             id: 'criarRenovacoes',
             parametros: { contaIds: semRenovacao.map((c) => c.contaId) },
             confirmar: semRenovacao.length === 1 ? 'Sim, abre a renovação' : `Sim, abre as ${semRenovacao.length} renovações`,
             titulo: 'A abrir as renovações',
-            pasos: [
-                passo('ler', 'Ler o Cardex, o canal e a loja de cada cliente', 'contrato'),
-                passo('lista', 'Escolher a lista de preços da loja', 'precos', 600),
-                passo('criar', 'Criar as oportunidades de renovação', 'crm', 1000, true)
-            ]
+            raciocinio: [
+                `Pedido: abrir a renovação de ${nomes}.`,
+                'Regra: a renovação parte do Cardex vigente, com a lista de preços da loja e o fecho 10 dias antes do fim do Cardex.'
+            ],
+            pasos: detalhar(
+                [
+                    passo('ler', 'Ler o Cardex, o canal e a loja de cada cliente', 'contrato'),
+                    passo('lista', 'Escolher a lista de preços da loja', 'precos', 600),
+                    passo('criar', 'Criar as oportunidades de renovação', 'crm', 1000, true)
+                ],
+                {
+                    ler: semRenovacao.map((c) => `${c.conta}: fim a ${dataCurta(c.fim)}, ${euroCurto(c.valorAnual)}/ano`).join(' · '),
+                    lista: 'PVP Loja Alfragide · Novembro 2026',
+                    criar: `${plural(semRenovacao.length, 'oportunidade', 'oportunidades')} em Identificação, com o valor dos últimos 12 meses`
+                }
+            )
         };
     }
     return resposta(`${plural(cx.length, 'Cardex a expirar', 'Cardex a expirar')}`, pasos, texto, {
+        raciocinio,
         blocos: [
             tabela(
                 [{ rotulo: 'Cliente' }, { rotulo: 'Dias', num: true }, { rotulo: 'Valor/ano', num: true }, { rotulo: 'Renovação' }],
@@ -437,23 +564,40 @@ const ROTULO_FUGA = { Cardex: 'Renovação', Proposta: 'Proposta', Cliente: 'Cli
 function territorioFugas(ctx) {
     const t = ctx.territorio;
     const fs = t.fugas;
-    const pasos = [
-        passo('abertas', 'Ler as propostas e renovações abertas', 'crm'),
-        passo('custos', 'Recalcular o markup com o custo de hoje', 'custos', 1000),
-        passo('limiares', 'Comparar com os limiares da Comercial', 'limiares', 800),
-        passo('impacto', 'Somar o impacto anual', 'crm', 500)
-    ];
-    if (!fs.length) {
-        return resposta('Margem protegida', pasos, 'Não encontrei fugas de margem: as propostas abertas estão dentro dos limiares.');
-    }
     const total = fs.reduce((s, f) => s + (f.impacto || 0), 0);
     const f0 = fs[0];
+    const propostas = fs.filter((f) => f.tipo !== 'Cliente');
+    const linhas = propostas.reduce((s, f) => s + (f.linhas || 0), 0);
+    const pasos = detalhar(
+        [
+            passo('abertas', 'Ler as propostas e renovações abertas', 'crm'),
+            passo('custos', 'Recalcular o markup com o custo de hoje', 'custos', 1000),
+            passo('limiares', 'Comparar com os limiares da Comercial', 'limiares', 800),
+            passo('impacto', 'Somar o impacto anual', 'crm', 500)
+        ],
+        {
+            abertas: `Propostas e renovações abertas dos ${plural(t.clientes, 'cliente', 'clientes')} da carteira`,
+            custos: linhas
+                ? `Com o custo de hoje, ${plural(linhas, 'linha fica', 'linhas ficam')} abaixo do limiar em ${plural(propostas.length, 'proposta ou renovação', 'propostas e renovações')}`
+                : 'Com o custo de hoje, nenhuma linha fica abaixo do limiar',
+            limiares: f0 ? `Maior desvio: ${f0.conta}, markup ${pct(f0.markup)} contra o objetivo de ${pct(f0.objetivo)}` : 'Todas dentro dos limiares',
+            impacto: `${euroInteiro(total)} de margem por ano em ${plural(fs.length, 'sítio', 'sítios')}`
+        }
+    );
+    const raciocinio = [
+        'Pedido: onde a margem da carteira fica abaixo dos limiares da Comercial.',
+        'Critério: markup com o custo de hoje contra o objetivo do canal, pesado pelo volume anual.'
+    ];
+    if (!fs.length) {
+        return resposta('Margem protegida', pasos, 'Não encontrei fugas de margem: as propostas abertas estão dentro dos limiares.', { raciocinio });
+    }
     let texto = `Estás a deixar cerca de ${euroInteiro(total)} de margem por ano em ${plural(fs.length, 'sítio', 'sítios')}. A maior fuga é a ${f0.titulo}: ${inicialMinuscula(f0.detalhe)}.`;
     const cardex = fs.find((f) => f.tipo === 'Cardex');
     if (cardex) {
         texto += `\n\nA mais urgente é a ${cardex.titulo}: ainda não tem proposta e, se renovar ao mesmo preço, ${inicialMinuscula(cardex.detalhe)} · ${euroInteiro(cardex.impacto)} por ano. Convém prepará-la antes da reunião.`;
     }
     return resposta('Onde se perde margem', pasos, texto, {
+        raciocinio,
         blocos: [
             lista(
                 fs.map((f) => ({
@@ -473,22 +617,38 @@ function territorioFugas(ctx) {
 
 function territorioDia(ctx) {
     const t = ctx.territorio;
-    const pasos = [
-        passo('agenda', 'Ler a agenda de hoje', 'atividades'),
-        passo('carteira', 'Ler os indicadores da carteira', 'crm'),
-        passo('cardex', 'Ver os Cardex a expirar', 'contrato', 600)
+    const chave = t.agenda
+        .map((a) => ({ a, c: t.cardex.find((c) => c.contaId === a.contaId && c.semProposta) }))
+        .find((x) => x.c);
+    const pasos = detalhar(
+        [
+            passo('agenda', 'Ler a agenda de hoje', 'atividades'),
+            passo('carteira', 'Ler os indicadores da carteira', 'crm'),
+            passo('cardex', 'Ver os Cardex a expirar', 'contrato', 600)
+        ],
+        {
+            agenda: t.agenda.length
+                ? `${plural(t.agenda.length, 'compromisso', 'compromissos')}: ${enumerar(t.agenda.map((a) => hora(a.inicio)))}`
+                : 'Sem compromissos marcados para hoje',
+            carteira: `${plural(t.clientes, 'cliente', 'clientes')} · ${numero(t.emRisco)} em risco · ${euroCurto(t.faturacao)} em 12 meses`,
+            cardex: chave
+                ? `${plural(t.cardex.length, 'Cardex a expirar', 'Cardex a expirar')} · ${chave.c.conta} vence em ${chave.c.dias} dias, sem proposta`
+                : `${plural(t.cardex.length, 'Cardex a expirar', 'Cardex a expirar')} nos próximos 60 dias`
+        }
+    );
+    const raciocinio = [
+        `Pedido: o resumo do teu dia, ${dataCurta(ctx.hoje)}.`,
+        'Critério: o que tens marcado hoje e o que, na carteira, não pode esperar.'
     ];
     let texto = t.agenda.length
         ? `Hoje tens ${plural(t.agenda.length, 'compromisso', 'compromissos')}: ${enumerar(t.agenda.map((a) => `${hora(a.inicio)} ${a.conta || a.assunto}`))}.`
         : 'Hoje não tens compromissos na agenda.';
-    const chave = t.agenda
-        .map((a) => ({ a, c: t.cardex.find((c) => c.contaId === a.contaId && c.semProposta) }))
-        .find((x) => x.c);
     if (chave) {
         texto += `\n\nA reunião das ${hora(chave.a.inicio)} com ${chave.c.conta} é a mais importante: o Cardex vence em ${chave.c.dias} dias e a renovação ainda não tem proposta. Abre a renovação e eu preparo-a contigo.`;
     }
     texto += `\n\nNa carteira: ${plural(t.emRisco, 'cliente em risco', 'clientes em risco')}, ${plural(t.cardex.length, 'Cardex', 'Cardex')} a expirar e ${euroInteiro(t.margemEmRisco)} de margem em risco por ano.`;
     return resposta('O teu dia', pasos, texto, {
+        raciocinio,
         blocos: [
             kpis([
                 { id: 'cl', rotulo: 'Clientes', valor: numero(t.clientes) },
@@ -804,7 +964,7 @@ function oportunidadePedido(ctx) {
     const risco = ins.linhasRisco.filter((l) => p.artigos.some((a) => normalizar(a) === normalizar(l.artigo)));
     let texto = `${p.de} escreveu a ${data(p.data)} («${p.assunto}»). Pede revisão de preço em ${plural(p.artigos.length, 'artigo', 'artigos')}: ${enumerar(p.artigos)}.`;
     if (risco.length) {
-        texto += `\n\n${risco.length === p.artigos.length ? 'Todos já estão' : enumerar(risco.map((l) => curto(l.artigo))) + (risco.length === 1 ? ' já está' : ' já estão')} abaixo do limiar com o custo de hoje, por isso baixar o preço sai caro. Sugiro manter o preço do Cardex na v1 e responder com uma versão 2 depois da aprovação da Comercial.`;
+        texto += `\n\n${risco.length === p.artigos.length ? 'Todos já estão' : enumerar(risco.map((l) => curto(l.artigo))) + (risco.length === 1 ? ' já está' : ' já estão')} abaixo do limiar com o custo de hoje, por isso baixar o preço sai caro. Sugiro manter o preço do Cardex e justificar estas linhas no pedido de aprovação à Comercial.`;
     }
     return resposta('Pedido do cliente', pasos, texto, {
         blocos: risco.length
@@ -825,52 +985,220 @@ function oportunidadePedido(ctx) {
 
 function bloqueada(q) {
     const estado = q.aprovacao === 'Pending' ? 'está à espera da Comercial' : q.aprovacao === 'Approved' ? 'já foi aprovada' : `está em ${q.estado}`;
-    return resposta('Proposta bloqueada', [], `A ${q.nome} ${estado}, por isso já não a altero. Se o cliente pedir mudanças, pede-me uma nova versão.`);
+    return resposta('Proposta bloqueada', [], `A ${q.nome} ${estado}, por isso já não a altero.${q.aprovacao === 'Approved' ? fraseContrato(q) : ''}`);
 }
 
 function linhasFora(q) {
     return q.linhas.filter((l) => l.semaforo && l.semaforo !== 'Verde').sort((a, b) => (a.markup || 0) - (b.markup || 0));
 }
 
+/** Margem sobre o preço de venda, em %, como o campo Margem do Quote. */
+function margemDe(q) {
+    if (q.margem !== undefined && q.margem !== null) {
+        return Number(q.margem);
+    }
+    return q.total > 0 && q.custo > 0 ? r1(((q.total - q.custo) / q.total) * 100) : null;
+}
+
+function objetivoDe(q) {
+    return Number(q.margemObjetivo) || MARGEM_OBJETIVO_PADRAO;
+}
+
+/** Margem da proposta, em %, se ganhar «ganho» € de margem e «venda» € de total. */
+function margemCom(q, ganho, venda) {
+    const total = (q.total || 0) + venda;
+    return total > 0 ? (((q.total || 0) - (q.custo || 0) + ganho) / total) * 100 : null;
+}
+
+function margemEuro(a) {
+    return ((a.preco || 0) - (a.custo || 0)) * (a.quantidade || 0);
+}
+
+function tomMargem(mg, obj) {
+    return mg !== null && mg >= obj ? 'verde' : 'amarelo';
+}
+
+/** Porque é que a proposta ainda precisa da Comercial. */
+function excecoes(q) {
+    if (q.nVermelho) {
+        return `ainda há ${plural(q.nVermelho, 'linha', 'linhas')} em vermelho`;
+    }
+    return `há ${plural(q.nDescontoAcima, 'linha', 'linhas')} com desconto acima do limite`;
+}
+
+/** Frase sobre a margem face ao objetivo e o que falta fazer, para abrir ou fechar um passo. */
+function fraseObjetivo(q, mg, obj, haMelhorias) {
+    if (mg !== null && mg >= obj) {
+        const fim = q.requerAprovacao
+            ? ` Como ${excecoes(q)}, precisa da aprovação da Comercial. Queres enviá-la?`
+            : ' Está toda dentro da política: não precisa de aprovação.';
+        return `, acima do objetivo de ${pct(obj, 0)}.${fim}`;
+    }
+    const resto = haMelhorias
+        ? ' Escolhe abaixo o próximo passo: em cada um mostro a margem com que ficas.'
+        : ' Já não vejo por onde subir sem mexer nos preços em negociação: podes enviá-la à Comercial com a justificação.';
+    return `: faltam ${pontos(obj - mg)} para o objetivo de ${pct(obj, 0)}.${resto}`;
+}
+
 function propostaMargem(ctx) {
     const q = ctx.proposta;
-    const pasos = [
-        passo('linhas', 'Ler as linhas da proposta', 'transacao'),
-        passo('custos', 'Ler os custos de hoje', 'custos', 800),
-        passo('limiares', 'Aplicar os limiares por família', 'limiares', 800),
-        passo('aprovacao', 'Ver o estado da aprovação', 'aprovacao', 500)
-    ];
+    const mg = margemDe(q);
+    const obj = objetivoDe(q);
     const fora = linhasFora(q);
-    let texto = `A ${q.nome} tem ${q.linhas.length} linhas e ${euro(q.total)}, com markup total de ${pct(q.markup)}: ${numero(q.nVerde)} linhas em verde, ${numero(q.nAmarelo)} em amarelo e ${numero(q.nVermelho)} em vermelho.`;
-    if (fora.length) {
-        texto += ` As piores são ${enumerar(fora.slice(0, 3).map((l) => `${curto(l.artigo)} (${pct(l.markup)})`))}.`;
-    }
-    if (q.aprovacao === 'Pending') {
-        texto += '\n\nEstá à espera da aprovação da Comercial.';
-    } else if (q.aprovacao === 'Approved') {
-        texto += '\n\nA Comercial já aprovou esta versão.';
-    } else if (q.requerAprovacao) {
-        texto += `\n\nComo há linhas em vermelho${q.nDescontoAcima ? ' e descontos acima do limite' : ''}, precisa da aprovação da Comercial. Pergunta-me que linhas estão abaixo do limiar e eu corrijo as que der.`;
+    const pasos = detalhar(
+        [
+            passo('linhas', 'Ler as linhas da proposta', 'transacao'),
+            passo('custos', 'Ler os custos de hoje', 'custos', 800),
+            passo('limiares', 'Aplicar os limiares por família', 'limiares', 800),
+            passo('objetivo', 'Comparar com a margem objetivo do canal', 'limiares', 600),
+            passo('aprovacao', 'Ver o estado da aprovação', 'aprovacao', 500)
+        ],
+        {
+            linhas: `${plural(q.linhas.length, 'linha', 'linhas')} · ${euro(q.total)}`,
+            custos: `Custo total ${euro(q.custo)} · margem ${pct(mg)} · markup ${pct(q.markup)}`,
+            limiares: `${numero(q.nVerde)} em verde, ${numero(q.nAmarelo)} em amarelo e ${numero(q.nVermelho)} em vermelho`,
+            objetivo: `Objetivo ${q.canal ? `do ${q.canal}` : 'do canal'}: ${pct(obj, 0)} de margem`,
+            aprovacao: estadoAprovacao(q)
+        }
+    );
+    let texto = `A ${q.nome} tem ${plural(q.linhas.length, 'linha', 'linhas')} e ${euro(q.total)}. A margem está em ${pct(mg)} (markup de ${pct(q.markup)})`;
+    if (q.aprovacao === 'Pending' || q.aprovacao === 'Approved') {
+        texto += `, para um objetivo de ${pct(obj, 0)}.`;
+        texto += q.aprovacao === 'Pending' ? '\n\nEstá à espera da aprovação da Comercial.' : `\n\nA Comercial já aprovou esta versão.${fraseContrato(q)}`;
+    } else if (!q.editavel) {
+        texto += `, para um objetivo de ${pct(obj, 0)}.\n\nA ${q.nome} está em ${q.estado}: já não a altero.`;
     } else {
-        texto += '\n\nEstá toda dentro dos limiares: não precisa de aprovação.';
+        if (mg !== null && mg < obj) {
+            const falta = (obj / 100) * q.total - (q.total - q.custo);
+            texto += `, abaixo do objetivo de ${pct(obj, 0)} ${q.canal ? `do ${q.canal}` : 'do canal'}: faltam ${pontos(obj - mg)}, cerca de ${euroInteiro(falta)} de margem por ano.`;
+        } else {
+            texto += `, acima do objetivo de ${pct(obj, 0)}.`;
+        }
+        texto += ` Tem ${numero(q.nVerde)} linhas em verde, ${numero(q.nAmarelo)} em amarelo e ${numero(q.nVermelho)} em vermelho`;
+        texto += fora.length ? `; as piores são ${enumerar(fora.slice(0, 3).map((l) => `${curto(l.artigo)} (${pct(l.markup)})`))}.` : '.';
+        if (mg !== null && mg < obj) {
+            texto += melhorias(q).length
+                ? '\n\nVamos subi-la passo a passo: escolhe abaixo por onde começamos. Em cada passo mostro a margem com que ficas.'
+                : '\n\nJá não vejo por onde subir sem mexer nos preços em negociação: podes enviá-la à Comercial com a justificação.';
+        } else if (q.requerAprovacao) {
+            texto += `\n\nComo ${excecoes(q)}, precisa da aprovação da Comercial. Queres enviá-la?`;
+        } else {
+            texto += `\n\nEstá toda dentro da política: não precisa de aprovação.${fraseContrato(q)}`;
+        }
     }
     return resposta('Margem da proposta', pasos, texto, {
+        ligacoes: ligacaoContrato(q),
         blocos: [
             kpis([
-                { id: 'tt', rotulo: 'Total', valor: euroCurto(q.total) },
+                { id: 'mg', rotulo: 'Margem', valor: pct(mg), tom: tomMargem(mg, obj) },
+                { id: 'ob', rotulo: 'Objetivo', valor: pct(obj, 0) },
                 { id: 'mk', rotulo: 'Markup', valor: pct(q.markup) },
-                { id: 'am', rotulo: 'Amarelo', valor: numero(q.nAmarelo), tom: q.nAmarelo ? 'amarelo' : 'verde' },
                 { id: 'vr', rotulo: 'Vermelho', valor: numero(q.nVermelho), tom: q.nVermelho ? 'vermelho' : 'verde' }
             ]),
             tabela(
                 [{ rotulo: 'Artigo' }, { rotulo: 'Preço', num: true }, { rotulo: 'Custo', num: true }, { rotulo: 'Markup', num: true }],
-                fora.slice(0, 8).map((l) => ({
+                fora.slice(0, 5).map((l) => ({
                     id: l.id,
                     celulas: [celula(l.artigo), celula(euro(l.liquido), undefined, true), celula(euro(l.custo), undefined, true), celula(pct(l.markup), tomSemaforo(l.semaforo), true)]
                 }))
             )
         ]
     });
+}
+
+/**
+ * Os passos que ainda sobem a margem desta proposta, do que mais a sobe para o que menos, com a
+ * margem com que fica depois de cada um. Os descontinuados vêm primeiro: não se podem vender.
+ */
+function melhorias(q) {
+    if (!q.editavel) {
+        return [];
+    }
+    const out = [];
+    const plano = planoLimiar(q);
+    if (plano.ajustar.length) {
+        const nova = margemCom(q, plano.ganho, plano.ganho);
+        out.push({ id: 'limiar', nova, detalhe: `${plural(plano.ajustar.length, 'linha', 'linhas')} · margem → ${pct(nova)}` });
+    }
+    const eq = q.equivalentes || [];
+    if (eq.length) {
+        const nova = margemCom(q, soma(eq, (e) => e.ganho), soma(eq, (e) => e.variacao));
+        out.push({ id: 'equivalentes', nova, detalhe: `${plural(eq.length, 'artigo', 'artigos')} · margem → ${pct(nova)}` });
+    }
+    const rf = opcoesReforco(q);
+    if (rf.length) {
+        out.push({ id: 'reforcos', nova: rf[0].nova, detalhe: `${plural(rf.length, 'opção', 'opções')} · margem até ${pct(rf[0].nova)}` });
+    }
+    out.sort((a, b) => b.nova - a.nova);
+    if ((q.descontinuados || []).length) {
+        out.unshift({ id: 'substituir', detalhe: `${plural(q.descontinuados.length, 'artigo', 'artigos')} fora do catálogo` });
+    }
+    return out;
+}
+
+/**
+ * Os próximos passos que o agente propõe debaixo da resposta: o caminho até à margem objetivo,
+ * quando lá chega (ou já não há por onde subir) o envio para aprovação e, depois de aprovada, só o
+ * contrato. O primeiro é o recomendado.
+ */
+export function proximosPassos(ctx, atual) {
+    const q = ctx && ctx.proposta;
+    if (!q) {
+        return [];
+    }
+    const passos = [];
+    const contrato = motivoSemContrato(q) ? null : { id: 'contrato', detalhe: `${plural(q.linhas.length, 'artigo', 'artigos')} · ${euroCurto(q.total)}/ano` };
+    if (q.editavel) {
+        const mg = margemDe(q);
+        const obj = objetivoDe(q);
+        const atingido = mg !== null && mg >= obj;
+        const caminho = melhorias(q);
+        if (q.requerAprovacao && (atingido || !caminho.length)) {
+            passos.push({ id: 'submeter', detalhe: atingido ? `Margem ${pct(mg)} · objetivo ${pct(obj, 0)}` : 'Com a justificação das exceções' });
+        } else if (contrato && (atingido || !caminho.length)) {
+            passos.push(contrato);
+        }
+        passos.push(...caminho);
+    } else if (contrato) {
+        passos.push(contrato);
+    }
+    return passos
+        .filter((p) => p.id !== atual)
+        .map((p, i) => {
+            const s = MODOS.proposta.sugestoes.find((x) => x.id === p.id);
+            return { ...p, texto: s.texto, icone: s.icone, recomendado: i === 0 };
+        });
+}
+
+const MUDAM_LINHAS = new Set(['substituirDescontinuados', 'adicionarArtigos', 'trocarEquivalentes', 'ajustarPrecos']);
+
+/** Depois de uma ação na proposta: como fica a margem face ao objetivo e os próximos passos. */
+export function seguimento(acao, antes, depois, modo) {
+    if (modo !== 'proposta' || !depois || !depois.proposta) {
+        return { texto: '', blocos: [], seguintes: [] };
+    }
+    const seguintes = proximosPassos(depois);
+    if (!MUDAM_LINHAS.has(acao.id)) {
+        return { texto: '', blocos: [], seguintes };
+    }
+    const q = depois.proposta;
+    const m0 = antes && antes.proposta ? margemDe(antes.proposta) : null;
+    const m1 = margemDe(q);
+    const obj = objetivoDe(q);
+    const mudou = m0 !== null && m1 !== null && r1(m0) !== r1(m1);
+    const inicio = mudou ? `A margem ${m1 > m0 ? 'sobe' : 'desce'} de ${pct(m0)} para ${pct(m1)}` : `A margem fica em ${pct(m1)}`;
+    return {
+        texto: `${inicio}${fraseObjetivo(q, m1, obj, melhorias(q).length > 0)}`,
+        blocos: [
+            kpis([
+                { id: 'mg', rotulo: 'Margem', valor: pct(m1), tom: tomMargem(m1, obj) },
+                { id: 'ob', rotulo: 'Objetivo', valor: pct(obj, 0) },
+                { id: 'vr', rotulo: 'Vermelho', valor: numero(q.nVermelho), tom: q.nVermelho ? 'vermelho' : 'verde' },
+                { id: 'tt', rotulo: 'Total', valor: euroCurto(q.total) }
+            ])
+        ],
+        seguintes
+    };
 }
 
 function propostaSubstituir(ctx) {
@@ -916,68 +1244,174 @@ function propostaSubstituir(ctx) {
     });
 }
 
-function propostaDetergentes(ctx) {
+function propostaEquivalentes(ctx) {
+    const q = ctx.proposta;
+    if (!q.editavel) {
+        return bloqueada(q);
+    }
+    const eq = q.equivalentes || [];
+    const mg = margemDe(q);
+    const plano = planoLimiar(q);
+    const pasos = detalhar(
+        [
+            passo('linhas', 'Ler as linhas fora do limiar', 'transacao'),
+            passo('catalogo', 'Procurar o mesmo artigo noutra marca', 'catalogo', 800),
+            passo('qualificacao', 'Filtrar disponibilidade e bloqueios em Lisboa', 'catalogo', 600),
+            passo('preco', 'Preço sobre o PVP da loja e custo de hoje', 'precos', 700),
+            passo('limiares', 'Validar o markup com os limiares', 'limiares', 600)
+        ],
+        {
+            linhas:
+                `${plural(plano.fora.length - plano.negociar.length, 'linha', 'linhas')} em amarelo ou vermelho` +
+                (plano.negociar.length ? ` · ${plural(plano.negociar.length, 'em negociação fica', 'em negociação ficam')} de fora` : ''),
+            catalogo: eq.length ? enumerar(eq.map((e) => e.equivalente.nome)) : 'Nenhum artigo do mesmo tipo com mais margem'
+        }
+    );
+    if (!eq.length) {
+        return resposta(
+            'Sem equivalentes',
+            pasos,
+            'Não encontrei no catálogo artigos do mesmo tipo, com mais margem e sem subir o preço ao cliente, para as linhas fora do limiar.'
+        );
+    }
+    const ganho = soma(eq, (e) => e.ganho);
+    const variacao = soma(eq, (e) => e.variacao);
+    const e0 = eq[0];
+    const quais =
+        eq.length === 1
+            ? `${e0.artigo} (markup ${pct(e0.markup)}) tem um equivalente com mais margem: ${e0.equivalente.nome}`
+            : `${plural(eq.length, 'linha tem', 'linhas têm')} um equivalente com mais margem: ${enumerar(eq.map((e) => `${curto(e.artigo)} → ${e.equivalente.nome}`))}`;
+    const poupa = variacao < 0 ? `: o cliente poupa ${euroInteiro(-variacao)} por ano e` : ' e';
+    const texto = `${quais}. Mantenho a quantidade e ponho o preço sobre o PVP da loja${poupa} a margem sobe ${euroInteiro(ganho)}.\n\nA margem da proposta passa de ${pct(mg)} para ${pct(margemCom(q, ganho, variacao))}. Troco?`;
+    return resposta(`${plural(eq.length, 'equivalente', 'equivalentes')} com mais margem`, pasos, texto, {
+        blocos: [
+            tabela(
+                [{ rotulo: 'Sai' }, { rotulo: 'Entra' }, { rotulo: 'Preço', num: true }, { rotulo: 'Markup', num: true }],
+                eq.map((e) => ({
+                    id: e.linhaId,
+                    celulas: [
+                        celula(e.artigo),
+                        celula(e.equivalente.nome),
+                        celula(`${euro(e.preco)} → ${euro(e.equivalente.preco)}`, undefined, true),
+                        celula(`${pct(e.markup)} → ${pct(e.equivalente.markup)}`, 'verde', true)
+                    ]
+                }))
+            )
+        ],
+        acao: {
+            id: 'trocarEquivalentes',
+            parametros: { linhas: eq.map((e) => e.linhaId) },
+            confirmar: eq.length === 1 ? 'Sim, troca' : `Sim, troca as ${eq.length}`,
+            titulo: 'A trocar por equivalentes',
+            pasos: [
+                passo('preparar', 'Preparar as linhas com a mesma quantidade', 'catalogo', 600),
+                passo('proposta', 'Atualizar a proposta', 'transacao', 1300, true),
+                passo('semaforo', 'Recalcular o semáforo e a margem', 'limiares', 600)
+            ]
+        }
+    });
+}
+
+/** Porque é que cada família faz sentido num grupo de restaurantes. */
+const SENTIDO_FAMILIA = {
+    'Detergentes e higiene': 'Gama profissional Masterchef para a cozinha e a sala, que o grupo não compra na Recheio.',
+    Descartáveis: 'Embalagens de take-away e cafetaria Masterchef, a família com mais margem do sortido.',
+    Garrafeira: 'Vinhos para a carta dos restaurantes.',
+    'Talho e charcutaria': 'Enchidos e fumados para petiscos e grelhados.',
+    Mercearia: 'Petiscos e especiarias para a cozinha.',
+    Congelados: 'Salgados e pratos prontos para a carta.',
+    Peixaria: 'Marisco e peixe para os pratos do dia.',
+    'Laticínios e ovos': 'Queijos profissionais para a cozinha.',
+    Bebidas: 'Bebidas para a sala.',
+    'Frutas e legumes': 'Frescos para a cozinha.'
+};
+
+/** Os artigos que sobem a margem, agrupados por família: cada família é uma opção, a que mais sobe primeiro. */
+function opcoesReforco(q, max = 3) {
+    const familias = new Map();
+    for (const a of q.reforcos || []) {
+        familias.set(a.familia, [...(familias.get(a.familia) || []), a]);
+    }
+    return [...familias.entries()]
+        .map(([familia, artigos]) => {
+            const itens = [...artigos].sort((x, y) => margemEuro(y) - margemEuro(x)).slice(0, 3);
+            const venda = soma(itens, (a) => a.total);
+            const ganho = soma(itens, margemEuro);
+            return { familia, itens, venda, ganho, nova: margemCom(q, ganho, venda) };
+        })
+        .sort((a, b) => b.nova - a.nova)
+        .slice(0, max);
+}
+
+function cartaoReforco(o, i, mg) {
+    return {
+        clave: `reforco-${i}`,
+        titulo: o.familia,
+        recomendada: i === 0,
+        descricao: SENTIDO_FAMILIA[o.familia] || `${plural(o.itens.length, 'artigo', 'artigos')} com margem acima da proposta.`,
+        linhas: o.itens.map((a) => ({
+            id: a.sku,
+            artigo: a.nome,
+            detalhe: `${numero(a.quantidade)} × ${euro(a.preco)} · margem ${pct(a.margem)}`
+        })),
+        cifras: [
+            { id: 'ganho', texto: `+${euroInteiro(o.ganho)} de margem/ano`, tom: 'ganho' },
+            { id: 'margem', texto: `Margem ${pct(mg)} → ${pct(o.nova)}`, tom: 'neutro' }
+        ],
+        acao: {
+            id: 'adicionarArtigos',
+            parametros: { artigos: o.itens.map((a) => ({ sku: a.sku, quantidade: a.quantidade, preco: a.preco })) },
+            confirmar: i === 0 ? 'Sim, junta esta' : 'Juntar esta',
+            titulo: `A juntar ${inicialMinuscula(o.familia)}`,
+            pasos: [
+                passo('linhas', 'Preparar as linhas com preço e quantidade', 'precos', 600),
+                passo('proposta', 'Acrescentar à proposta', 'transacao', 1300, true),
+                passo('semaforo', 'Recalcular a margem e o semáforo', 'limiares', 600)
+            ]
+        }
+    };
+}
+
+function propostaReforcos(ctx) {
     const q = ctx.proposta;
     if (!q.editavel) {
         return bloqueada(q);
     }
     const n = q.restaurantes || 1;
-    const pasos = [
-        passo('familias', 'Ver as famílias que o cliente não compra', 'catalogo'),
-        passo('qualificacao', 'Filtrar disponibilidade e bloqueios em Lisboa', 'catalogo', 800),
-        passo('consumo', `Estimar o consumo para ${plural(n, 'restaurante', 'restaurantes')}`, 'crm', 600),
-        passo('preco', 'Preço sobre o PVP da loja', 'precos', 700),
-        passo('limiares', 'Validar o markup com os limiares', 'limiares', 600)
-    ];
-    const ds = q.detergentes;
-    if (!ds.length) {
-        return resposta('Sem sugestões', pasos, 'Os detergentes Masterchef já estão na proposta.');
-    }
-    const total = ds.reduce((s, a) => s + (a.total || 0), 0);
-    const custo = ds.reduce((s, a) => s + (a.custo || 0) * (a.quantidade || 0), 0);
-    const mk = custo ? (total / custo - 1) * 100 : null;
-    const texto = `${q.conta} não compra detergentes na Recheio. Para ${plural(n, 'restaurante', 'restaurantes')}, sugiro ${plural(ds.length, 'artigo', 'artigos')} Masterchef com um desconto ligeiro sobre o PVP: +${euro(total)} na proposta, com ${pct(mk)} de markup, acima do objetivo.\n\nJunto-os?`;
-    return resposta('Detergentes Masterchef', pasos, texto, {
-        blocos: [
-            tabela(
-                [{ rotulo: 'Artigo' }, { rotulo: 'Qtd', num: true }, { rotulo: 'Preço', num: true }, { rotulo: 'Markup', num: true }],
-                ds.map((a) => ({
-                    id: a.sku,
-                    celulas: [celula(a.nome), celula(numero(a.quantidade), undefined, true), celula(euro(a.preco), undefined, true), celula(pct(a.markup), 'verde', true)]
-                }))
-            )
+    const mg = margemDe(q);
+    const opcoes = opcoesReforco(q);
+    const pasos = detalhar(
+        [
+            passo('familias', 'Ver o que o grupo já tem na proposta', 'transacao'),
+            passo('catalogo', 'Procurar artigos com margem acima da proposta', 'catalogo', 800),
+            passo('qualificacao', 'Filtrar disponibilidade e bloqueios em Lisboa', 'catalogo', 600),
+            passo('consumo', `Estimar o consumo anual de ${plural(n, 'restaurante', 'restaurantes')}`, 'crm', 600),
+            passo('preco', 'Preço sobre o PVP da loja e custo de hoje', 'precos', 700),
+            passo('simular', 'Simular a margem da proposta com cada opção', 'limiares', 700)
         ],
-        acao: {
-            id: 'adicionarArtigos',
-            parametros: { artigos: ds.map((a) => ({ sku: a.sku, quantidade: a.quantidade, preco: a.preco })) },
-            confirmar: 'Sim, junta-os',
-            titulo: 'A juntar os detergentes',
-            pasos: [
-                passo('linhas', 'Preparar as linhas com preço e quantidade', 'precos', 600),
-                passo('proposta', 'Acrescentar à proposta', 'transacao', 1300, true),
-                passo('semaforo', 'Recalcular o markup total', 'limiares', 600)
-            ]
+        {
+            familias: `${plural(new Set(q.linhas.map((l) => l.familia)).size, 'família', 'famílias')} na proposta`,
+            catalogo: `${plural((q.reforcos || []).length, 'artigo', 'artigos')} com margem acima de ${pct(mg)}`,
+            simular: opcoes.length ? `Melhor opção: ${opcoes[0].familia} (${pct(mg)} → ${pct(opcoes[0].nova)})` : undefined
         }
-    });
+    );
+    if (!opcoes.length) {
+        return resposta('Sem sugestões', pasos, `Não encontrei no catálogo artigos fora da proposta com margem acima dos ${pct(mg)} atuais.`);
+    }
+    const texto = `Preparei ${plural(opcoes.length, 'opção', 'opções')} com artigos que ainda não estão na proposta, todos com margem acima dos ${pct(mg)} atuais e com o consumo anual de ${plural(n, 'restaurante', 'restaurantes')}. Como são novos para o cliente, entram só com um desconto de boas-vindas, até 3 % sobre o PVP. A que mais sobe a margem é «${opcoes[0].familia}»: ${pct(mg)} → ${pct(opcoes[0].nova)}.\n\nEscolhe a que faz sentido para o cliente e eu junto-a à proposta.`;
+    return resposta('Artigos que sobem a margem', pasos, texto, { opcoes: opcoes.map((o, i) => cartaoReforco(o, i, mg)) });
 }
 
 function chavesPedido(q) {
     return new Set(((q.pedido && q.pedido.linhas) || []).map((l) => l.id));
 }
 
-function propostaLimiar(ctx) {
-    const q = ctx.proposta;
-    const pasos = [
-        passo('linhas', 'Ler as linhas e o preço líquido', 'transacao'),
-        passo('custos', 'Ler os custos de hoje', 'custos', 800),
-        passo('limiares', 'Comparar com os limiares por família', 'limiares', 900),
-        passo('pvp', 'Ver até onde o PVP da loja deixa subir', 'precos', 700),
-        passo('pedido', 'Ver as linhas em negociação com o cliente', 'email', 500)
-    ];
+/**
+ * Linhas fora do limiar e o que se pode fazer com cada uma: subir ao mínimo (ou ao objetivo, nas
+ * amarelas) sem passar o PVP, nada (já ao PVP) ou esperar pela negociação com o cliente.
+ */
+function planoLimiar(q) {
     const fora = linhasFora(q);
-    if (!fora.length) {
-        return resposta('Tudo dentro do limiar', pasos, 'Todas as linhas estão em verde: nada a corrigir.');
-    }
     const negociacao = chavesPedido(q);
     const ajustar = [];
     const semPvp = [];
@@ -995,12 +1429,28 @@ function propostaLimiar(ctx) {
             semPvp.push(l);
         }
     }
+    const ganho = soma(ajustar, (a) => (a.novo - a.l.liquido) * (a.l.quantidade || 0));
+    return { fora, negociacao, ajustar, semPvp, negociar, ganho };
+}
+
+function propostaLimiar(ctx) {
+    const q = ctx.proposta;
+    const pasos = [
+        passo('linhas', 'Ler as linhas e o preço líquido', 'transacao'),
+        passo('custos', 'Ler os custos de hoje', 'custos', 800),
+        passo('limiares', 'Comparar com os limiares por família', 'limiares', 900),
+        passo('pvp', 'Ver até onde o PVP da loja deixa subir', 'precos', 700),
+        passo('pedido', 'Ver as linhas em negociação com o cliente', 'email', 500)
+    ];
+    const { fora, negociacao, ajustar, semPvp, negociar, ganho } = planoLimiar(q);
+    if (!fora.length) {
+        return resposta('Tudo dentro do limiar', pasos, 'Todas as linhas estão em verde: nada a corrigir.');
+    }
     const nV = fora.filter((l) => l.semaforo === 'Vermelho').length;
     const nA = fora.length - nV;
     let texto = `${plural(fora.length, 'linha está', 'linhas estão')} abaixo do limiar: ${numero(nV)} em vermelho e ${numero(nA)} em amarelo.`;
-    const ganho = ajustar.reduce((s, a) => s + (a.novo - a.l.liquido) * (a.l.quantidade || 0), 0);
     if (ajustar.length) {
-        texto += `\n\nPosso corrigir ${plural(ajustar.length, 'linha', 'linhas')} já, subindo ao preço mínimo (ou ao objetivo, nas amarelas) sem passar o PVP da loja: +${euroInteiro(ganho)} de margem.`;
+        texto += `\n\nPosso corrigir ${plural(ajustar.length, 'linha', 'linhas')} já, subindo ao preço mínimo (ou ao objetivo, nas amarelas) sem passar o PVP da loja: +${euroInteiro(ganho)} de margem, que passa de ${pct(margemDe(q))} para ${pct(margemCom(q, ganho, ganho))}.`;
         const pvp = ajustar.filter((a) => a.ateAoPvp);
         if (pvp.length) {
             texto += ` ${enumerar(pvp.map((a) => curto(a.l.artigo)))} só ${pvp.length === 1 ? 'sobe' : 'sobem'} até ao PVP e ${pvp.length === 1 ? 'continua' : 'continuam'} abaixo do mínimo.`;
@@ -1010,8 +1460,8 @@ function propostaLimiar(ctx) {
         texto += `\n\n${enumerar(semPvp.map((l) => `${curto(l.artigo)} (${pct(l.markup)})`))} não ${semPvp.length === 1 ? 'tem' : 'têm'} por onde subir: já ${semPvp.length === 1 ? 'está' : 'estão'} ao PVP da loja e o custo subiu acima do mínimo. É um tema para falar com Compras.`;
     }
     if (negociar.length) {
-        const quem = q.pedido ? primeiroNome(q.pedido.de) : 'o cliente';
-        texto += `\n\nNão mexo em ${enumerar(negociar.map((l) => curto(l.artigo)))}: ${negociar.length === 1 ? 'está' : 'estão'} no pedido de revisão da ${quem} e tratamo-${negociar.length === 1 ? 'lo' : 'los'} na contraproposta.`;
+        const quem = q.pedido ? `a ${primeiroNome(q.pedido.de)}` : 'o cliente';
+        texto += `\n\nNão mexo em ${enumerar(negociar.map((l) => curto(l.artigo)))}: ${negociar.length === 1 ? 'está' : 'estão'} em negociação com ${quem}.`;
     }
     let acao;
     if (ajustar.length && q.editavel) {
@@ -1028,7 +1478,7 @@ function propostaLimiar(ctx) {
             ]
         };
     } else if (ajustar.length) {
-        texto += `\n\nA ${q.nome} já não é editável: para aplicar, pede-me uma nova versão.`;
+        texto += `\n\nA ${q.nome} já não é editável, por isso não aplico estes ajustes.`;
     }
     const acaoDe = new Map();
     ajustar.forEach((a) => acaoDe.set(a.l.id, { texto: euro(a.novo), rotulo: a.ateAoPvp ? 'Até ao PVP' : 'Subir' }));
@@ -1055,74 +1505,10 @@ function propostaLimiar(ctx) {
     });
 }
 
-function propostaVersao(ctx) {
-    const q = ctx.proposta;
-    const pasos = [
-        passo('email', 'Ler o email do cliente', 'email'),
-        passo('linhas', 'Encontrar os artigos na proposta', 'transacao', 600),
-        passo('custos', 'Ler o custo de hoje e o mínimo de cada linha', 'custos', 800),
-        passo('simular', 'Simular duas contrapropostas', 'limiares', 1000)
-    ];
-    const p = q.pedido;
-    if (!p || !p.linhas.length) {
-        return resposta('Sem pedidos', pasos, 'Não encontrei pedidos do cliente sobre os artigos desta proposta.');
-    }
-    const versao = (q.versao || 1) + 1;
-    const quem = primeiroNome(p.de);
-    const simular = (regra) =>
-        p.linhas.map((l) => {
-            const novo = regra(l);
-            return { l, novo, custo: (l.liquido - novo) * (l.quantidade || 0) };
-        });
-    const proteger = simular((l) => (l.liquido <= l.precoMinimo ? r2(l.liquido) : r2(Math.max(l.liquido * 0.97, l.precoMinimo))));
-    const igualar = simular((l) => r2(l.liquido * 0.97));
-    const opcao = (clave, titulo, recomendada, linhas, descricao) => {
-        const custo = linhas.reduce((s, x) => s + x.custo, 0);
-        const mudancas = linhas.filter((x) => x.novo !== r2(x.l.liquido));
-        const abaixo = linhas.filter((x) => x.novo < x.l.precoMinimo).length;
-        return {
-            clave,
-            titulo,
-            recomendada,
-            descricao,
-            custoTexto: `−${euroInteiro(custo)}/ano`,
-            abaixoTexto: abaixo ? `${plural(abaixo, 'linha', 'linhas')} abaixo do mínimo` : 'Nenhuma abaixo do mínimo',
-            linhas: linhas.map((x) => ({
-                id: x.l.id,
-                artigo: curto(x.l.artigo),
-                antes: euro(x.l.liquido),
-                depois: euro(x.novo),
-                mantem: x.novo === r2(x.l.liquido)
-            })),
-            acao: {
-                id: 'criarVersao',
-                parametros: {
-                    ajustes: mudancas.map((x) => ({ sku: x.l.sku, preco: x.novo })),
-                    motivo: `${titulo} ao pedido de ${p.de} de ${data(p.data)}: ${linhas.map((x) => `${curto(x.l.artigo)} ${euro(x.l.liquido)} → ${euro(x.novo)}`).join('; ')}.`
-                },
-                confirmar: recomendada ? 'Sim, cria a v' + versao : 'Criar com esta',
-                titulo: `A criar a versão ${versao}`,
-                pasos: [
-                    passo('copiar', `Copiar a v${versao - 1} com os preços atuais`, 'transacao', 700),
-                    passo('ajustar', 'Aplicar a contraproposta', 'precos', 600),
-                    passo('criar', `Criar a v${versao} no Revenue Cloud`, 'transacao', 1600, true),
-                    passo('semaforo', 'Recalcular o semáforo e a aprovação', 'limiares', 700)
-                ]
-            }
-        };
-    };
-    const opcoes = [
-        opcao('proteger', 'Contraproposta', true, proteger, 'Desce até 3 % só onde há margem e nunca abaixo do mínimo; mantém o que já está abaixo.'),
-        opcao('igualar', 'Igualar a concorrência', false, igualar, 'Baixa 3 % nas três linhas, como pede o cliente.')
-    ];
-    const texto = `${quem} pediu a ${dataCurta(p.data)} melhor preço em ${plural(p.linhas.length, 'artigo', 'artigos')}: ${enumerar(p.linhas.map((l) => curto(l.artigo)))}. Preparei duas respostas para a v${versao}.\n\nA contraproposta custa ${opcoes[0].custoTexto.replace('−', '')} e não deixa nenhuma linha pior do que está; igualar custa ${opcoes[1].custoTexto.replace('−', '')}. Como continua a haver linhas em vermelho, a v${versao} volta à aprovação da Comercial.`;
-    return resposta(`Resposta ao pedido de ${quem}`, pasos, texto, { opcoes });
-}
-
 function razaoVermelho(l, negociacao, q) {
     if (negociacao.has(l.id)) {
         const quem = q.pedido ? primeiroNome(q.pedido.de) : 'o cliente';
-        return q.versao > 1 ? `pedido de ${quem}; fica igual na contraproposta` : `em negociação, pedido de ${quem} (concorrência)`;
+        return `em negociação, pedido de ${quem} (concorrência)`;
     }
     if (l.pvp && r2(l.liquido) >= r2(l.pvp)) {
         return 'já ao PVP da loja; o custo subiu, rever com Compras';
@@ -1136,10 +1522,12 @@ function propostaSubmeter(ctx) {
         return resposta('Já submetida', [], `A ${q.nome} já está à espera da Comercial.`);
     }
     if (q.aprovacao === 'Approved') {
-        return resposta('Aprovada', [], `A Comercial já aprovou a ${q.nome}. Podes gerar o documento.`);
+        return resposta('Aprovada', [], `A Comercial já aprovou a ${q.nome}.${fraseContrato(q)}`, { ligacoes: ligacaoContrato(q) });
     }
     if (!q.requerAprovacao) {
-        return resposta('Não requer aprovação', [], `A ${q.nome} está toda dentro dos limiares: não precisa de aprovação da Comercial.`);
+        return resposta('Não requer aprovação', [], `A ${q.nome} está toda dentro dos limiares: não precisa de aprovação da Comercial.${fraseContrato(q)}`, {
+            ligacoes: ligacaoContrato(q)
+        });
     }
     const pasos = [
         passo('semaforo', 'Ler o semáforo e os descontos', 'limiares'),
@@ -1150,9 +1538,11 @@ function propostaSubmeter(ctx) {
     const vermelhas = q.linhas.filter((l) => l.semaforo === 'Vermelho').sort((a, b) => (a.markup || 0) - (b.markup || 0));
     const titulo = q.oportunidade || q.nome;
     const conta = String(titulo).includes(String(q.conta).split(',')[0]) ? '' : ` · ${q.conta}`;
+    const mg = margemDe(q);
+    const obj = objetivoDe(q);
     const linhas = [
         `${titulo}${conta}${q.restaurantes ? ` (${plural(q.restaurantes, 'restaurante', 'restaurantes')})` : ''}.`,
-        `${q.linhas.length} linhas · ${euro(q.total)} · markup total ${pct(q.markup)}.`
+        `${q.linhas.length} linhas · ${euro(q.total)} · margem ${pct(mg)} (objetivo ${pct(obj, 0)}) · markup total ${pct(q.markup)}.`
     ];
     if (q.versao > 1 && q.pedido) {
         const pedidas = q.linhas.filter((l) => negociacao.has(l.id)).sort((x, y) => x.artigo.localeCompare(y.artigo, 'pt'));
@@ -1174,11 +1564,17 @@ function propostaSubmeter(ctx) {
     if (q.nDescontoAcima) {
         linhas.push(`${plural(q.nDescontoAcima, 'linha tem', 'linhas têm')} desconto acima do limite sobre o PVP, por manterem o preço do Cardex.`);
     }
-    const novos = q.linhas.filter((l) => l.familia === 'Detergentes e higiene');
+    const novos = q.linhas.filter((l) => !l.precoCardex);
     if (novos.length) {
-        linhas.push(`Venda cruzada: ${plural(novos.length, 'artigo', 'artigos')} de detergentes Masterchef (+${euro(novos.reduce((s, l) => s + (l.total || 0), 0))}).`);
+        const venda = soma(novos, (l) => l.total);
+        const custo = soma(novos, (l) => (l.custo || 0) * (l.quantidade || 0));
+        linhas.push(`Novos face ao Cardex: ${plural(novos.length, 'artigo', 'artigos')} (+${euro(venda)}), com margem de ${pct(venda ? ((venda - custo) / venda) * 100 : null)}.`);
     }
-    linhas.push('Peço aprovação para manter estas condições.');
+    let pedido = 'Peço aprovação para manter estas condições.';
+    if (mg !== null) {
+        pedido = `${mg >= obj ? 'A margem está no objetivo.' : `A margem fica ${pontos(obj - mg)} abaixo do objetivo.`} ${pedido}`;
+    }
+    linhas.push(pedido);
     const comentario = linhas.join('\n');
     return resposta('Pedido para a Comercial', pasos, `Este é o resumo que envio à Comercial:\n\n${comentario}\n\nSubmeto?`, {
         acao: {
@@ -1195,6 +1591,108 @@ function propostaSubmeter(ctx) {
     });
 }
 
+/**
+ * Porque a proposta ainda não dá origem a um contrato, ou nulo se dá. O motivo vem de
+ * RecheioContratoService.bloqueio; sem ele, aplicam-se as mesmas regras de aprovação.
+ */
+function motivoSemContrato(q) {
+    if (q.contratoId) {
+        return q.contratoNumero ? `A proposta já tem o contrato ${q.contratoNumero}.` : 'A proposta já tem contrato.';
+    }
+    if (q.bloqueioContrato) {
+        return q.bloqueioContrato;
+    }
+    if (q.aprovacao === 'Rejected') {
+        return 'A proposta foi recusada.';
+    }
+    if (q.aprovacao === 'Pending') {
+        return 'A proposta aguarda a aprovação da Comercial.';
+    }
+    if (q.requerAprovacao && q.aprovacao !== 'Approved') {
+        return 'A proposta precisa da aprovação da Comercial antes do contrato.';
+    }
+    return (q.linhas || []).length ? null : 'A proposta não tem artigos.';
+}
+
+function fraseContrato(q) {
+    if (q.contratoId) {
+        return ` O contrato ${q.contratoNumero || q.contratoNome} já foi criado a partir dela.`;
+    }
+    return motivoSemContrato(q) ? '' : ' Já podes criar o contrato Cardex: pede-me «Cria o contrato».';
+}
+
+function ligacaoContrato(q) {
+    return q.contratoId ? [{ id: q.contratoId, rotulo: 'Abrir o contrato', registoId: q.contratoId }] : [];
+}
+
+function propostaContrato(ctx) {
+    const q = ctx.proposta;
+    if (q.contratoId) {
+        return resposta(
+            'Contrato criado',
+            [],
+            `A ${q.nome} já deu origem ao contrato ${q.contratoNumero || q.contratoNome}. No painel do contrato tens o ciclo CLM, o documento com a marca Recheio e a assinatura por DocuSign.`,
+            { ligacoes: ligacaoContrato(q) }
+        );
+    }
+    const motivo = motivoSemContrato(q);
+    if (motivo) {
+        let texto = `Ainda não posso criar o contrato: ${inicialMinuscula(motivo)}`;
+        if (q.editavel && q.requerAprovacao && !q.aprovacao) {
+            texto += ' Quando a margem estiver pronta, envio-a à Comercial: pede-me «Envia para aprovação».';
+        } else if (/vers[aã]o mais recente/i.test(motivo)) {
+            texto += ' O contrato cria-se a partir da última versão.';
+        }
+        return resposta('Ainda sem contrato', [], texto);
+    }
+    const mg = margemDe(q);
+    const n = q.linhas.length;
+    const aprovada = q.aprovacao === 'Approved';
+    const pasos = detalhar(
+        [
+            passo('aprovacao', 'Confirmar a aprovação da proposta', 'aprovacao', 500),
+            passo('linhas', 'Ler os artigos e os preços líquidos', 'transacao'),
+            passo('clausulas', 'Escolher as cláusulas comerciais da biblioteca CLM', 'contrato', 800),
+            passo('modelo', 'Preparar o modelo Microsoft 365 da Recheio', 'contrato', 600)
+        ],
+        {
+            aprovacao: aprovada ? 'Aprovada pela Comercial' : 'Dentro da política de margens: não precisa de aprovação',
+            linhas: `${plural(n, 'artigo', 'artigos')} · ${euro(q.total)} por ano · margem ${pct(mg)}`,
+            clausulas: q.clausulas
+                ? `${plural(q.clausulas, 'cláusula ativa', 'cláusulas ativas')}, com os valores deste contrato`
+                : 'Cláusulas ativas da biblioteca, com os valores deste contrato',
+            modelo: 'Documento Word e PDF para o cliente assinar por DocuSign'
+        }
+    );
+    const clausulas = q.clausulas ? `as ${plural(q.clausulas, 'cláusula comercial', 'cláusulas comerciais')}` : 'as cláusulas comerciais';
+    const texto =
+        `A ${q.nome} ${aprovada ? 'está aprovada pela Comercial' : 'está toda dentro da política de margens'}. ` +
+        `Crio o contrato Cardex com ${n === 1 ? 'o artigo' : `os ${n} artigos`} aos preços da proposta e preencho os campos com os dados da proposta e da oportunidade: valor anual, margem, vigência, decisor e condições de pagamento. ` +
+        `Junto ${clausulas} da biblioteca CLM e gero o documento com a marca Recheio, pronto para o cliente assinar por DocuSign.\n\nCrio o contrato?`;
+    return resposta('Pronto para o contrato', pasos, texto, {
+        blocos: [
+            kpis([
+                { id: 'vl', rotulo: 'Valor anual', valor: euroCurto(q.total) },
+                { id: 'mg', rotulo: 'Margem', valor: pct(mg), tom: tomMargem(mg, objetivoDe(q)) },
+                { id: 'ar', rotulo: 'Artigos', valor: numero(n) },
+                { id: 'cl', rotulo: 'Cláusulas', valor: numero(q.clausulas || 0) }
+            ])
+        ],
+        acao: {
+            id: 'criarContrato',
+            parametros: {},
+            confirmar: 'Sim, cria o contrato',
+            titulo: 'A criar o contrato',
+            pasos: [
+                passo('contrato', 'Criar o contrato com os preços da proposta', 'contrato', 1600, true),
+                passo('campos', 'Preencher os campos da proposta e da oportunidade', 'crm', 600),
+                passo('clausulas', 'Juntar as cláusulas comerciais', 'contrato', 600),
+                passo('documento', 'Pôr o documento a gerar', 'contrato', 500)
+            ]
+        }
+    });
+}
+
 const GUIOES = {
     territorio: { visitas: territorioVisitas, cardex: territorioCardex, fugas: territorioFugas, dia: territorioDia },
     cliente: { resumo: clienteResumo, cardex: clienteCardex, venda: clienteVenda },
@@ -1202,16 +1700,22 @@ const GUIOES = {
     proposta: {
         margem: propostaMargem,
         substituir: propostaSubstituir,
-        detergentes: propostaDetergentes,
         limiar: propostaLimiar,
-        versao: propostaVersao,
-        submeter: propostaSubmeter
+        equivalentes: propostaEquivalentes,
+        reforcos: propostaReforcos,
+        submeter: propostaSubmeter,
+        contrato: propostaContrato
     }
 };
 
 // --- Resultado das ações ------------------------------------------------------------------
 
-const ROTULO_REGISTO = { Opportunity: 'Abrir a oportunidade', Quote: 'Abrir a proposta', Task: 'Abrir a tarefa' };
+const ROTULO_REGISTO = {
+    Opportunity: 'Abrir a oportunidade',
+    Quote: 'Abrir a proposta',
+    Task: 'Abrir a tarefa',
+    Contract: 'Abrir o contrato'
+};
 
 const FECHO = {
     agendarVisitas: 'Ficaram na tua lista de tarefas, com o motivo de cada visita.',
@@ -1221,24 +1725,27 @@ const FECHO = {
     criarProposta: 'Abre-a para ver o semáforo linha a linha: no painel da proposta continuo a ajudar-te.',
     substituirDescontinuados: 'A linha nova mantém a quantidade e o preço.',
     adicionarArtigos: 'Mantive o markup acima do objetivo da família.',
+    trocarEquivalentes: 'Cada linha nova mantém a quantidade, ao preço sugerido sobre o PVP da loja.',
     ajustarPrecos: 'O semáforo e o markup total já estão atualizados.',
-    criarVersao: 'A versão anterior fica intacta para comparar.',
-    submeter: 'A proposta fica bloqueada até à decisão. Quando a Comercial aprovar, podes gerar o PDF.'
+    submeter: 'A proposta fica bloqueada até à decisão. Quando a Comercial aprovar, crio o contrato contigo.',
+    criarContrato: 'O documento com a marca Recheio fica pronto dentro de segundos; no painel do contrato envias para assinatura por DocuSign.'
 };
 
-export function resultadoAcao(acao, r) {
+/** O resultado de uma ação. Não liga ao registo em que o agente já está (`atual`). */
+export function resultadoAcao(acao, r, atual) {
+    const abre = Boolean(r && r.registoId && r.registoId !== atual);
     if (!r || !r.ok) {
         const mensagem = (r && r.mensagem) || 'O Revenue Cloud não respondeu.';
         return {
             ok: false,
             texto: `Não consegui fazer isto: ${mensagem}`,
             blocos: [],
-            ligacoes: r && r.registoId ? [{ id: r.registoId, rotulo: ROTULO_REGISTO[r.registoTipo] || 'Abrir o registo', registoId: r.registoId }] : []
+            ligacoes: abre ? [{ id: r.registoId, rotulo: ROTULO_REGISTO[r.registoTipo] || 'Abrir o registo', registoId: r.registoId }] : []
         };
     }
     const nome = r.registoNome ? ` ${r.registoNome}` : '';
     let texto;
-    if (acao.id === 'criarProposta' || acao.id === 'criarVersao') {
+    if (acao.id === 'criarProposta') {
         texto = `Criei a${nome}. ${FECHO[acao.id]}`;
     } else {
         texto = `${r.mensagem}. ${FECHO[acao.id] || ''}`.trim();
@@ -1249,7 +1756,7 @@ export function resultadoAcao(acao, r) {
         texto,
         blocos: detalhes.length ? [lista(detalhes)] : [],
         ligacoes:
-            r.registoId && r.registoTipo !== 'Task'
+            abre && r.registoTipo !== 'Task'
                 ? [{ id: r.registoId, rotulo: ROTULO_REGISTO[r.registoTipo] || 'Abrir o registo', registoId: r.registoId }]
                 : []
     };

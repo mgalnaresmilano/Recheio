@@ -1,19 +1,52 @@
 <template>
-    <figure class="grafico">
-        <svg viewBox={viewBox} role="img" aria-label={titulo} class="grafico__svg">
+    <figure class="grafico" aria-label={titulo}>
+        <template lwc:if={temLegenda}>
+            <div class="legenda">
+                <span class="legenda__item"><span class="legenda__marca legenda__marca--atual"></span>{legendaAtual}</span>
+                <template lwc:if={temComparacao}>
+                    <span class="legenda__item"><span class="legenda__marca legenda__marca--comp"></span>{legendaComparacao}</span>
+                </template>
+            </div>
+        </template>
+        <div class="area" style={estiloArea}>
+            <template for:each={grelha} for:item="g">
+                <div key={g.id} class="grelha" style={g.estilo}><span class="grelha__texto">{g.texto}</span></div>
+            </template>
+            <div class="colunas" onmouseleave={sair}>
+                <template for:each={barras} for:item="b">
+                    <button key={b.id} type="button" class={b.classe} data-indice={b.indice} aria-label={b.aria}
+                        aria-pressed={b.pressionado} onmouseenter={entrar} onfocus={entrar} onblur={sair}
+                        onclick={clicar} onkeydown={teclar}>
+                        <span class="coluna__fundo"></span>
+                        <span class="coluna__barras">
+                            <template lwc:if={b.temComp}>
+                                <span class="barra barra--comp" style={b.estiloComp}></span>
+                            </template>
+                            <span class="barra barra--atual" style={b.estiloBarra}></span>
+                        </span>
+                        <span class="coluna__valor" style={b.estiloValor}>{b.valorTexto}</span>
+                    </button>
+                </template>
+            </div>
+            <template for:each={linhasRef} for:item="r">
+                <div key={r.id} class={r.classe} style={r.estilo}><span class="ref__texto">{r.texto}</span></div>
+            </template>
+            <template lwc:if={dica}>
+                <div class="rch-tt" style={dica.estilo}>
+                    <p class="rch-tt__titulo">{dica.titulo}</p>
+                    <template for:each={dica.linhas} for:item="l">
+                        <p key={l.id} class="rch-tt__linha"><span>{l.rotulo}</span><strong>{l.valor}</strong></p>
+                    </template>
+                    <template lwc:if={dica.pe}>
+                        <p class="rch-tt__pe">{dica.pe}</p>
+                    </template>
+                </div>
+            </template>
+        </div>
+        <div class="eixo">
             <template for:each={barras} for:item="b">
-                <g key={b.id}>
-                    <rect class={b.classe} x={b.x} y={b.y} width={b.largura} height={b.altura} rx="5">
-                        <title>{b.dica}</title>
-                    </rect>
-                    <text class="grafico__valor" x={b.rotuloX} y={b.valorY} text-anchor="middle">{b.valorTexto}</text>
-                    <text class="grafico__rotulo" x={b.rotuloX} y={b.rotuloY} text-anchor="middle">{b.rotulo}</text>
-                </g>
+                <span key={b.id} class={b.classeRotulo}>{b.rotulo}</span>
             </template>
-            <template lwc:if={temReferencia}>
-                <line class="grafico__ref" x1="0" x2={larguraTotal} y1={referenciaY} y2={referenciaY}></line>
-                <text class="grafico__ref-texto" x={larguraTotal} y={referenciaY} dy="-4" text-anchor="end">{referenciaTexto}</text>
-            </template>
-        </svg>
+        </div>
     </figure>
 </template>

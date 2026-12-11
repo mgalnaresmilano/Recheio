@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Margem__c</fullName>
+    <inlineHelpText>Ganho sobre o preço de venda: (total − custo) ÷ total. O markup mede o mesmo ganho, mas sobre o custo.</inlineHelpText>
+    <label>Margem</label>
+    <formula>IF(OR(ISBLANK(Recheio_Custo_Total__c), Recheio_Custo_Total__c = 0, ISBLANK(TotalPrice), TotalPrice = 0), NULL, (TotalPrice - Recheio_Custo_Total__c) / TotalPrice)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <precision>18</precision>
+    <scale>1</scale>
+    <type>Percent</type>
+</CustomField>

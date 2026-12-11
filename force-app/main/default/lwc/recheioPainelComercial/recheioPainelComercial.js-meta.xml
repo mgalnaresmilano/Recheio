@@ -16,7 +16,7 @@
             <property name="canalInicial" type="String" label="Canal inicial" datasource="Todos,Cash &amp; Carry,Masterchef" default="Todos" />
             <property name="limiarVerde" type="Integer" label="Margem verde a partir de (%)" default="17" min="1" max="60" />
             <property name="limiarVermelho" type="Integer" label="Margem vermelha abaixo de (%)" default="14" min="0" max="60" />
-            <property name="simularAtividade" type="Boolean" label="Simular atividade em tempo real" default="true" />
+            <property name="simularAtividade" type="Boolean" label="Simular atividade (descontinuado, sem efeito)" default="false" />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

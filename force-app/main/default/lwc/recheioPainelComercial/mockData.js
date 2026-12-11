@@ -153,14 +153,6 @@ export const FEED_INICIAL = [
     { id: 'f5', hora: 'Ontem, 19:10', icone: 'utility:sync', tipo: 'sistema', texto: 'Cardex ativado em SAP/POS · Tasca Velha do Mercado' }
 ];
 
-export const EVENTOS_AO_VIVO = [
-    { icone: 'utility:email', tipo: 'envio', texto: 'O Hotel Baía Azul Cascais abriu a proposta PRO-2026-0141' },
-    { icone: 'utility:approval', tipo: 'aprovacao', texto: 'Ana Ribeiro aprovou a PRO-2026-0139 · "Cliente estratégico"', efeito: { numero: 'PRO-2026-0139', estado: 'Aprovada' }, toast: true },
-    { icone: 'utility:cart', tipo: 'pedido', texto: 'Novo pedido no portal B2B: Pastelaria Doce Lisboa · 1,2 k€' },
-    { icone: 'utility:like', tipo: 'ganho', texto: 'O Catering Atlântico aceitou a PRO-2026-0131', efeito: { numero: 'PRO-2026-0131', estado: 'Adjudicada' }, toast: true },
-    { icone: 'utility:sync', tipo: 'sistema', texto: 'Custos atualizados em SAP: 37 artigos de Mercearia' }
-];
-
 // Markup s/ custo das linhas em propostas ativas; volume em k€.
 export const CATEGORIAS = {
     cc: [

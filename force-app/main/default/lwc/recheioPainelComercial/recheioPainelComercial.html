@@ -14,70 +14,75 @@
             <svg class="hero-arcos" viewBox="0 0 16 16" aria-hidden="true">
                 <path d={iconeRecheio}></path>
             </svg>
-            <div class="hero-principal">
-                <p class="hero-data">{dataHoje}</p>
-                <h1 class="hero-titulo">{saudacao}, {nomeComercial}</h1>
-                <p class="hero-sub">{subtituloHero}</p>
-                <div class="hero-stats">
-                    <template for:each={diaStats} for:item="s">
-                        <button key={s.id} type="button" class="stat" data-id={s.id} onclick={handleDiaStat} aria-label={s.aria}>
-                            <span class="stat-icone">
-                                <lightning-icon icon-name={s.icone} size="x-small" variant="inverse"></lightning-icon>
-                            </span>
-                            <span class="stat-texto">
-                                <span class="stat-valor">{s.valor}</span>
-                                <span class="stat-label">{s.label}</span>
-                                <span class="stat-detalhe">{s.detalhe}</span>
-                            </span>
-                        </button>
-                    </template>
-                </div>
-            </div>
-            <div class="hero-lateral">
-                <div class="objetivo dados">
-                    <div class="gauge-wrap">
-                        <svg class="gauge" viewBox="0 0 84 84" role="img" aria-label={gauge.aria}>
-                            <circle class="gauge-trilho" cx="42" cy="42" r="34"></circle>
-                            <circle
-                                class="gauge-valor"
-                                cx="42"
-                                cy="42"
-                                r="34"
-                                stroke-dasharray={gauge.dash}
-                                stroke-dashoffset={gauge.offset}
-                                transform="rotate(-90 42 42)"
-                            ></circle>
-                        </svg>
-                        <span class="gauge-pct">{gauge.pct}</span>
-                    </div>
-                    <div class="objetivo-texto">
-                        <p class="objetivo-label">{rotuloObjetivo}</p>
-                        <p class="objetivo-valor">{gauge.real}<span class="objetivo-meta"> de {gauge.meta}</span></p>
-                        <p class="objetivo-proj">{gauge.projecao}</p>
-                    </div>
-                </div>
-                <div class="filtros-hero">
-                    <div class="segmentado" role="group" aria-label="Canal">
-                        <template for:each={opcoesCanal} for:item="o">
-                            <button key={o.valor} type="button" class={o.classe} aria-pressed={o.pressed} data-valor={o.valor} onclick={handleCanal}>
-                                {o.label}
+            <div class="hero-coluna">
+                <div class="hero-principal">
+                    <p class="hero-data">{dataHoje}</p>
+                    <h1 class="hero-titulo">{saudacao}, {nomeComercial}</h1>
+                    <p class="hero-sub">{subtituloHero}</p>
+                    <div class="hero-stats">
+                        <template for:each={diaStats} for:item="s">
+                            <button key={s.id} type="button" class="stat" data-id={s.id} onclick={handleDiaStat} aria-label={s.aria}>
+                                <span class="stat-icone">
+                                    <lightning-icon icon-name={s.icone} size="x-small" variant="inverse"></lightning-icon>
+                                </span>
+                                <span class="stat-texto">
+                                    <span class="stat-valor">{s.valor}</span>
+                                    <span class="stat-label">{s.label}</span>
+                                    <span class="stat-detalhe">{s.detalhe}</span>
+                                </span>
                             </button>
                         </template>
                     </div>
-                    <div class="filtros-hero-linha">
-                        <div class="segmentado" role="group" aria-label="Período">
-                            <template for:each={opcoesPeriodo} for:item="o">
-                                <button key={o.valor} type="button" class={o.classe} aria-pressed={o.pressed} data-valor={o.valor} onclick={handlePeriodo}>
+                </div>
+                <div class="hero-lateral">
+                    <div class="objetivo dados">
+                        <div class="gauge-wrap">
+                            <svg class="gauge" viewBox="0 0 84 84" role="img" aria-label={gauge.aria}>
+                                <circle class="gauge-trilho" cx="42" cy="42" r="34"></circle>
+                                <circle
+                                    class="gauge-valor"
+                                    cx="42"
+                                    cy="42"
+                                    r="34"
+                                    stroke-dasharray={gauge.dash}
+                                    stroke-dashoffset={gauge.offset}
+                                    transform="rotate(-90 42 42)"
+                                ></circle>
+                            </svg>
+                            <span class="gauge-pct">{gauge.pct}</span>
+                        </div>
+                        <div class="objetivo-texto">
+                            <p class="objetivo-label">{rotuloObjetivo}</p>
+                            <p class="objetivo-valor">{gauge.real}<span class="objetivo-meta"> de {gauge.meta}</span></p>
+                            <p class="objetivo-proj">{gauge.projecao}</p>
+                        </div>
+                    </div>
+                    <div class="filtros-hero">
+                        <div class="segmentado" role="group" aria-label="Canal">
+                            <template for:each={opcoesCanal} for:item="o">
+                                <button key={o.valor} type="button" class={o.classe} aria-pressed={o.pressed} data-valor={o.valor} onclick={handleCanal}>
                                     {o.label}
                                 </button>
                             </template>
                         </div>
-                        <button type="button" class={classeAtualizar} onclick={handleAtualizar} aria-label="Atualizar dados" title="Atualizar dados">
-                            <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
-                        </button>
-                        <span class="atualizado" role="status">{textoEstadoDados}</span>
+                        <div class="filtros-hero-linha">
+                            <div class="segmentado" role="group" aria-label="Período">
+                                <template for:each={opcoesPeriodo} for:item="o">
+                                    <button key={o.valor} type="button" class={o.classe} aria-pressed={o.pressed} data-valor={o.valor} onclick={handlePeriodo}>
+                                        {o.label}
+                                    </button>
+                                </template>
+                            </div>
+                            <button type="button" class={classeAtualizar} onclick={handleAtualizar} aria-label="Atualizar dados" title="Atualizar dados">
+                                <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                            </button>
+                            <span class="atualizado" role="status">{textoEstadoDados}</span>
+                        </div>
                     </div>
                 </div>
+            </div>
+            <div class="hero-agente">
+                <c-recheio-agente modo="territorio" disposicao="ficha" nome-comercial={nomeComercial}></c-recheio-agente>
             </div>
         </section>
 
@@ -739,9 +744,6 @@
                         <h2 class="cartao-titulo">Atividade recente</h2>
                         <p class="cartao-sub">Propostas, aprovações e sistemas</p>
                     </div>
-                    <template lwc:if={simularAtividade}>
-                        <span class="ao-vivo"><span class="ao-vivo-ponto"></span>Ao vivo</span>
-                    </template>
                 </header>
                 <ol class="feed">
                     <template for:each={feedItens} for:item="f">

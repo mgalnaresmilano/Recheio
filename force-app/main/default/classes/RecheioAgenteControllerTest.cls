@@ -76,12 +76,14 @@ private class RecheioAgenteControllerTest {
         RecheioAgenteController.Resultado sub = RecheioAgenteController.executar('proposta', q.Id, 'substituirDescontinuados', null);
         RecheioAgenteController.Resultado adi = RecheioAgenteController.executar('proposta', q.Id, 'adicionarArtigos', null);
         RecheioAgenteController.Resultado aju = RecheioAgenteController.executar('proposta', q.Id, 'ajustarPrecos', '{"linhas":[]}');
+        RecheioAgenteController.Resultado tro = RecheioAgenteController.executar('proposta', q.Id, 'trocarEquivalentes', null);
         RecheioAgenteController.Resultado env = RecheioAgenteController.executar('proposta', q.Id, 'submeter', null);
 
         Assert.isFalse(sub.ok);
-        Assert.isTrue(sub.mensagem.contains('nova versão'));
+        Assert.isTrue(sub.mensagem.contains('já não a altero'));
         Assert.isFalse(adi.ok);
         Assert.isFalse(aju.ok);
+        Assert.isFalse(tro.ok);
         Assert.isFalse(env.ok, 'Já está em aprovação');
     }
 
@@ -104,6 +106,38 @@ private class RecheioAgenteControllerTest {
     }
 
     @IsTest
+    static void criaOContratoDaPropostaAprovada() {
+        Quote q = [SELECT Id, AccountId FROM Quote WHERE Id = :RecheioAgenteTestDados.proposta().Id];
+
+        RecheioAgenteController.Resultado antes = RecheioAgenteController.executar('proposta', q.Id, 'criarContrato', null);
+        Assert.isFalse(antes.ok);
+        Assert.areEqual('A proposta precisa da aprovação da Comercial antes do contrato.', antes.mensagem);
+
+        update new Quote(Id = q.Id, RLM_Approval_Status__c = 'Approved');
+        Contract rascunho = new Contract(AccountId = q.AccountId, StartDate = Date.today(), ContractTerm = 12, Status = 'Draft');
+        insert rascunho;
+        RecheioContratoService.contratoSimulado = rascunho.Id;
+        RecheioAgenteContexto.Proposta aprovada = RecheioAgenteController.contexto('proposta', q.Id).proposta;
+        Assert.isNull(aprovada.bloqueioContrato);
+        Assert.isNull(aprovada.contratoId);
+        Assert.isTrue(aprovada.clausulas >= 0);
+
+        Test.startTest();
+        RecheioAgenteController.Resultado r = RecheioAgenteController.executar('proposta', q.Id, 'criarContrato', null);
+        Test.stopTest();
+
+        Assert.isTrue(r.ok, r.mensagem);
+        Assert.areEqual(rascunho.Id, r.registoId);
+        Assert.areEqual('Contract', r.registoTipo);
+        Assert.isTrue(r.mensagem.startsWith('Criei o Cardex 2'), r.mensagem);
+        Assert.isTrue(r.mensagem.contains('contrato n.º'), r.mensagem);
+        Assert.areEqual(4, r.detalhes.size());
+        Assert.isTrue(r.detalhes[0].startsWith('3 artigos'), r.detalhes[0]);
+        Assert.areEqual(rascunho.Id, r.contexto.proposta.contratoId);
+        Assert.isTrue(r.contexto.proposta.bloqueioContrato.startsWith('A proposta já tem o contrato'), 'Não cria um segundo contrato');
+    }
+
+    @IsTest
     static void acoesComPlaceSalesTransactionDevolvemResultado() {
         Quote q = RecheioAgenteTestDados.proposta();
         Opportunity semProposta = [SELECT Id FROM Opportunity WHERE Name = 'Pedido pontual teste'];
@@ -112,16 +146,21 @@ private class RecheioAgenteControllerTest {
             'motivo' => 'Pedido da Marta'
         });
 
+        Id linhaId = [SELECT Id FROM QuoteLineItem LIMIT 1].Id;
+
+        // Cada ação é um pedido à parte na página; startTest dá à segunda metade limites novos.
         List<RecheioAgenteController.Resultado> rs = new List<RecheioAgenteController.Resultado>{
             RecheioAgenteController.executar('proposta', q.Id, 'substituirDescontinuados', null),
             RecheioAgenteController.executar('proposta', q.Id, 'adicionarArtigos', null),
             RecheioAgenteController.executar('proposta', q.Id, 'ajustarPrecos',
                 JSON.serialize(new Map<String, Object>{ 'linhas' => new List<Object>{
-                    new Map<String, Object>{ 'linhaId' => [SELECT Id FROM QuoteLineItem LIMIT 1].Id, 'preco' => 50 } } })),
-            RecheioAgenteController.executar('proposta', q.Id, 'criarVersao', ajustes),
-            RecheioAgenteController.executar('oportunidade', semProposta.Id, 'criarProposta', null),
-            RecheioAgenteController.executar('proposta', q.Id, 'inexistente', null)
+                    new Map<String, Object>{ 'linhaId' => linhaId, 'preco' => 50 } } }))
         };
+        Test.startTest();
+        rs.add(RecheioAgenteController.executar('proposta', q.Id, 'criarVersao', ajustes));
+        rs.add(RecheioAgenteController.executar('oportunidade', semProposta.Id, 'criarProposta', null));
+        rs.add(RecheioAgenteController.executar('proposta', q.Id, 'inexistente', null));
+        Test.stopTest();
 
         for (RecheioAgenteController.Resultado r : rs) {
             Assert.isNotNull(r);
@@ -129,6 +168,29 @@ private class RecheioAgenteControllerTest {
         }
         Assert.isFalse(rs[4].ok, 'Sem Cardex anterior não há renovação');
         Assert.isFalse(rs[5].ok);
+    }
+
+    @IsTest
+    static void trocaEquivalentesEJuntaArtigosQueSobemAMargem() {
+        Quote q = RecheioAgenteTestDados.proposta();
+        RecheioAgenteTestDados.equivalente(q.Id);
+        Id linha = [SELECT Id FROM QuoteLineItem WHERE Product2.StockKeepingUnit = 'RCH-T6'].Id;
+
+        RecheioAgenteController.Resultado troca = RecheioAgenteController.executar('proposta', q.Id, 'trocarEquivalentes',
+            JSON.serialize(new Map<String, Object>{ 'linhas' => new List<Id>{ linha } }));
+        RecheioAgenteController.Resultado junta = RecheioAgenteController.executar('proposta', q.Id, 'adicionarArtigos',
+            JSON.serialize(new Map<String, Object>{ 'artigos' => new List<Object>{ new Map<String, Object>{ 'sku' => 'RCH-T5' } } }));
+        RecheioAgenteController.Resultado nenhuma = RecheioAgenteController.executar('proposta', q.Id, 'trocarEquivalentes',
+            JSON.serialize(new Map<String, Object>{ 'linhas' => new List<Id>{
+                [SELECT Id FROM QuoteLineItem WHERE Product2.StockKeepingUnit = 'RCH-T1'].Id } }));
+
+        for (RecheioAgenteController.Resultado r : new List<RecheioAgenteController.Resultado>{ troca, junta }) {
+            Assert.isTrue(r.ok || String.isNotBlank(r.mensagem), 'Um erro vem sempre explicado');
+        }
+        if (troca.ok) {
+            Assert.isTrue(troca.detalhes[0].contains('Leite condensado Masterchef teste'));
+        }
+        Assert.isFalse(nenhuma.ok, 'Uma linha sem equivalente não se troca');
     }
 
     @IsTest

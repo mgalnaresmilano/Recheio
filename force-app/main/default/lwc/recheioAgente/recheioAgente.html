@@ -36,25 +36,27 @@
 
         <div class="chat__hilo">
             <div class="mensaje mensaje--agente">
-                <p class="burbuja">{boasVindas}</p>
+                <p class="burbuja burbuja--boas-vindas">{boasVindas}</p>
                 <template lwc:if={erro}>
                     <p class="aviso" role="alert">
                         <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
                         {erro}
                     </p>
                 </template>
-                <ul class="sugerencias" aria-label="Sugestões">
-                    <template for:each={sugestoes} for:item="s">
-                        <li key={s.id}>
-                            <button class="sugerencia" type="button" data-id={s.id} onclick={manejarSugerencia} disabled={agenteOcupado}>
-                                <span class="sugerencia__icono">
-                                    <lightning-icon icon-name={s.icone} size="xx-small"></lightning-icon>
-                                </span>
-                                <span class="sugerencia__etiqueta">{s.texto}</span>
-                            </button>
-                        </li>
-                    </template>
-                </ul>
+                <template lwc:if={haySugestoes}>
+                    <ul class="sugerencias" aria-label="Sugestões">
+                        <template for:each={sugestoes} for:item="s">
+                            <li key={s.id}>
+                                <button class="sugerencia" type="button" data-id={s.id} onclick={manejarSugerencia} disabled={agenteOcupado}>
+                                    <span class="sugerencia__icono">
+                                        <lightning-icon icon-name={s.icone} size="xx-small"></lightning-icon>
+                                    </span>
+                                    <span class="sugerencia__etiqueta">{s.texto}</span>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
             </div>
 
             <template for:each={turnosVista} for:item="turno">
@@ -87,11 +89,22 @@
                                     </template>
                                 </template>
                             </div>
-                            <template lwc:if={turno.pensando}>
-                                <div class="pensando" role="status">
-                                    <span class="pensando__circulo" aria-hidden="true"></span>
-                                    <span class="pensando__texto">A pensar…</span>
-                                </div>
+                            <template lwc:if={turno.hayPensamentos}>
+                                <ul class="pensamentos" aria-label="Raciocínio do agente" role="status">
+                                    <template for:each={turno.pensamentos} for:item="p">
+                                        <li key={p.id} class={p.clase}>
+                                            <span class="pensamento__icono" aria-hidden="true">
+                                                <template lwc:if={p.enCurso}>
+                                                    <span class="paso__giro"></span>
+                                                </template>
+                                                <template lwc:else>
+                                                    <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                                </template>
+                                            </span>
+                                            <span class="pensamento__texto">{p.texto}</span>
+                                        </li>
+                                    </template>
+                                </ul>
                             </template>
                             <template lwc:if={turno.verPasos}>
                                 <ol class="pasos" aria-label="Passos do agente">
@@ -108,6 +121,9 @@
                                             <span class="paso__titulo">{paso.titulo}</span>
                                             <template lwc:if={paso.fonte}>
                                                 <span class="paso__fonte">{paso.fonte}</span>
+                                            </template>
+                                            <template lwc:if={paso.temDetalhe}>
+                                                <span class="paso__detalhe">{paso.detalhe}</span>
                                             </template>
                                         </li>
                                     </template>
@@ -210,13 +226,19 @@
                                             <template for:each={o.linhas} for:item="l">
                                                 <li key={l.id} class={l.clase}>
                                                     <span class="opcion__artigo">{l.artigo}</span>
-                                                    <span class="opcion__precos">{l.antes} → <strong>{l.depois}</strong></span>
+                                                    <template lwc:if={l.temDetalhe}>
+                                                        <span class="opcion__precos">{l.detalhe}</span>
+                                                    </template>
+                                                    <template lwc:else>
+                                                        <span class="opcion__precos">{l.antes} → <strong>{l.depois}</strong></span>
+                                                    </template>
                                                 </li>
                                             </template>
                                         </ul>
                                         <div class="opcion__cifras">
-                                            <span class="opcion__custo">{o.custoTexto}</span>
-                                            <span class="opcion__abaixo">{o.abaixoTexto}</span>
+                                            <template for:each={o.cifras} for:item="c">
+                                                <span key={c.id} class={c.clase}>{c.texto}</span>
+                                            </template>
                                         </div>
                                         <template lwc:if={o.mostrarBoton}>
                                             <lightning-button
@@ -254,6 +276,30 @@
                                 <lightning-button class="confirmar__no" label="Não" onclick={manejarDescartar}></lightning-button>
                             </div>
                         </template>
+
+                        <template lwc:if={turno.haySeguintes}>
+                            <div class="seguintes">
+                                <p class="seguintes__titulo">{turno.tituloSeguintes}</p>
+                                <ul class="seguintes__lista" aria-label={turno.tituloSeguintes}>
+                                    <template for:each={turno.seguintes} for:item="s">
+                                        <li key={s.chave}>
+                                            <button class={s.clase} type="button" data-id={s.id} onclick={manejarSeguinte} disabled={agenteOcupado}>
+                                                <span class="sugerencia__icono">
+                                                    <lightning-icon icon-name={s.icone} size="xx-small"></lightning-icon>
+                                                </span>
+                                                <span class="seguinte__texto">
+                                                    <span class="sugerencia__etiqueta">{s.texto}</span>
+                                                    <span class="seguinte__detalhe">{s.detalhe}</span>
+                                                </span>
+                                                <template lwc:if={s.recomendado}>
+                                                    <span class="opcion__sello">Recomendado</span>
+                                                </template>
+                                            </button>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
                     </div>
                 </template>
             </template>
@@ -280,7 +326,6 @@
                     disabled={envioDeshabilitado}
                 ></lightning-button-icon>
             </div>
-            <p class="chat__legal">Simulação de Agentforce para a demo · as alterações no Revenue Cloud são reais.</p>
         </div>
     </div>
 </template>

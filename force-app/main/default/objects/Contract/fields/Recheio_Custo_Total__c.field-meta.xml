@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Custo_Total__c</fullName>
+    <inlineHelpText>Custo de hoje das quantidades de referência. Não aparece no documento do cliente.</inlineHelpText>
+    <label>Custo total Recheio</label>
+    <precision>16</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Currency</type>
+</CustomField>

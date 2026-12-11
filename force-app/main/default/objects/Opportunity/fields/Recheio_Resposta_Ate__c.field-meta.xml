@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Resposta_Ate__c</fullName>
+    <inlineHelpText>Data combinada com o cliente para responder à proposta.</inlineHelpText>
+    <label>Resposta do cliente até</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

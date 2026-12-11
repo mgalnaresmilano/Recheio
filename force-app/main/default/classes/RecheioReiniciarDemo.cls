@@ -1,8 +1,9 @@
 /**
  * @description Devolve a org ao ponto de partida da demo: a renovação do Grupo Sabores do Tejo em
- *              Identificação, sem propostas nem aprovações, o Grupo no Cardex 2026, o limiar do
- *              azeite da política de origem, sem registos criados pelos agentes e com a reunião com
- *              a Marta no dia de hoje.
+ *              Identificação, com os dados comerciais preenchidos e sem propostas nem aprovações, o
+ *              Grupo no Cardex 2026, o limiar do azeite da política de origem, as cláusulas da
+ *              biblioteca no modelo do contrato, sem registos criados pelos agentes e com a reunião
+ *              com a Marta no dia de hoje.
  */
 public with sharing class RecheioReiniciarDemo {
     @TestVisible
@@ -23,6 +24,20 @@ public with sharing class RecheioReiniciarDemo {
     private static final Decimal VALOR_RENOVACAO = 186400;
     private static final Integer DIAS_FECHO = 22;
     private static final String PROXIMO_PASSO = 'Preparar a proposta de renovação a partir do Cardex vigente';
+    @TestVisible
+    private static final String DECISOR = 'Marta Sousa';
+    @TestVisible
+    private static final Integer DIAS_RESPOSTA = 7;
+    @TestVisible
+    private static final String MOTIVO_RISCO = 'Concorrente';
+    @TestVisible
+    private static final String JUSTIFICACAO = 'Cliente estratégico: grupo de 3 restaurantes (Belém, Cascais e Oeiras) que também '
+        + 'compra na Makro. A Makro apresentou condições melhores em Bacalhau postas, Azeite Fio e Café em grão; manter estes '
+        + 'preços perto do limiar segura o volume do Cardex. O azeite segue o limiar da política de origem.';
+    @TestVisible
+    private static final String PEDIDOS = 'Email da Marta Sousa de 22/11: rever os preços de Bacalhau postas Masterchef congelado '
+        + '3 kg, Azeite Fio Dourado 5 L e Café em grão Delta Expresso Bar 1 kg, onde a Makro apresentou condições melhores. '
+        + 'Manter os restantes artigos do Cardex.';
     private static final String ARQUIVO = 'Arquivo · ';
     private static final String RT_CLIENTE = 'Recheio_Cliente';
 
@@ -105,11 +120,13 @@ public with sharing class RecheioReiniciarDemo {
         if (canceladas > 0) {
             r.passos.add(contagem(canceladas, 'aprovação pendente cancelada', 'aprovações pendentes canceladas'));
         }
-        Integer arquivados = arquivarCardexDeEnsaio(b, propostas.keySet());
+        List<Contract> ensaio = cardexDeEnsaio(b, propostas.keySet());
+        // Os documentos vêm antes: apagar o contrato desliga os ficheiros, mas não os apaga.
+        Integer documentos = apagarDocumentos(propostas.keySet(), ensaio);
+        Integer arquivados = arquivarCardexDeEnsaio(ensaio);
         if (arquivados > 0) {
             r.passos.add(contagem(arquivados, 'Cardex de ensaio arquivado', 'Cardex de ensaio arquivados'));
         }
-        Integer documentos = apagarDocumentos(propostas.keySet());
         if (documentos > 0) {
             r.passos.add(contagem(documentos, 'documento gerado apagado', 'documentos gerados apagados'));
         }
@@ -127,6 +144,11 @@ public with sharing class RecheioReiniciarDemo {
             r.passos.add(contagem(doAgente.size(), 'renovação aberta pelo agente apagada', 'renovações abertas pelo agente apagadas'));
         }
 
+        if (reporAzeite()) {
+            r.passos.add('Limiar do azeite reposto em ' + AZEITE_VERDE + ' % / ' + AZEITE_VERMELHO + ' %');
+        }
+        // O Cardex vigente com o custo de hoje depende do limiar do azeite: calcula-se depois de o repor.
+        RecheioOportunidadeController.Insight cardex = RecheioOportunidadeController.obter(b.renovacao.Id);
         update new Opportunity(
             Id = b.renovacao.Id,
             StageName = ETAPA_INICIAL,
@@ -135,11 +157,16 @@ public with sharing class RecheioReiniciarDemo {
             NextStep = PROXIMO_PASSO,
             Recheio_Estado_Aprovacao__c = SEM_APROVACAO,
             Recheio_Resumo_Agente__c = null,
-            Recheio_Markup_Previsto__c = null,
-            Recheio_Desconto_Medio__c = null,
-            Recheio_Linhas_Abaixo_Limiar__c = null
+            Recheio_Markup_Previsto__c = cardex.markupCardex != null ? cardex.markupCardex : b.grupo.Recheio_Markup_Medio__c,
+            Recheio_Desconto_Medio__c = cardex.descontoCardex,
+            Recheio_Linhas_Abaixo_Limiar__c = cardex.linhasVermelho,
+            Recheio_Decisor__c = decisor(b.grupo.Id),
+            Recheio_Justificacao_Margem__c = JUSTIFICACAO,
+            Recheio_Resposta_Ate__c = Date.today().addDays(DIAS_RESPOSTA),
+            Recheio_Pedidos_Cliente__c = PEDIDOS,
+            Recheio_Motivo_Perda__c = MOTIVO_RISCO
         );
-        r.passos.add('Renovação de volta a ' + ETAPA_INICIAL + ', sem aprovação nem resumo');
+        r.passos.add('Renovação de volta a ' + ETAPA_INICIAL + ' com os dados comerciais preenchidos, sem aprovação nem resumo');
 
         List<Account> contas = new List<Account>();
         for (Account a : [SELECT Id FROM Account WHERE Id = :b.grupo.Id OR ParentId = :b.grupo.Id]) {
@@ -149,8 +176,10 @@ public with sharing class RecheioReiniciarDemo {
         update new Contract(Id = b.cardex.Id, Recheio_Renovacao__c = b.renovacao.Id);
         r.passos.add('Grupo e restaurantes ligados ao ' + CARDEX_BASE);
 
-        if (reporAzeite()) {
-            r.passos.add('Limiar do azeite reposto em ' + AZEITE_VERDE + ' % / ' + AZEITE_VERMELHO + ' %');
+        Integer clausulas = RecheioClausulasContrato.associarAoModelo();
+        if (clausulas > 0) {
+            r.passos.add(contagem(clausulas, 'cláusula da biblioteca associada ao modelo do contrato',
+                'cláusulas da biblioteca associadas ao modelo do contrato'));
         }
         Integer dias = reprogramarAgenda(b.grupo.Id);
         if (dias != 0) {
@@ -164,7 +193,7 @@ public with sharing class RecheioReiniciarDemo {
 
     private static Base base() {
         Base b = new Base();
-        List<Account> grupos = [SELECT Id FROM Account WHERE Name = :GRUPO LIMIT 1];
+        List<Account> grupos = [SELECT Id, Recheio_Markup_Medio__c FROM Account WHERE Name = :GRUPO LIMIT 1];
         if (grupos.isEmpty()) {
             throw new RecheioReiniciarException('Não encontrei a conta ' + GRUPO + '. Carregue os dados da demo.');
         }
@@ -186,6 +215,18 @@ public with sharing class RecheioReiniciarDemo {
         }
         b.renovacao = renovacoes[0];
         return b;
+    }
+
+    /** A Marta Sousa; sem ela, o primeiro contacto do Grupo. */
+    private static Id decisor(Id grupoId) {
+        Id primeiro;
+        for (Contact c : [SELECT Id, Name FROM Contact WHERE AccountId = :grupoId ORDER BY CreatedDate ASC LIMIT 50]) {
+            if (c.Name == DECISOR) {
+                return c.Id;
+            }
+            primeiro = primeiro == null ? c.Id : primeiro;
+        }
+        return primeiro;
     }
 
     // Os registos criados pelos agentes trazem o marcador na descrição, que o SOQL não filtra.
@@ -240,27 +281,43 @@ public with sharing class RecheioReiniciarDemo {
         }
     }
 
-    /**
-     * Um contrato ativado não se apaga, não muda de estado nem de conta, e os seus preços também não
-     * se apagam: o Cardex do ensaio fica arquivado e sem insígnia. Os preços deixam de contar porque
-     * as propostas só os usam através do PricingContractId, que vem do Cardex vigente da conta.
-     */
-    private static Integer arquivarCardexDeEnsaio(Base b, Set<Id> propostas) {
-        List<Contract> ensaio = [
+    /** Contratos nascidos do ensaio: das propostas da renovação ou com o nome do Cardex 2027. */
+    private static List<Contract> cardexDeEnsaio(Base b, Set<Id> propostas) {
+        return [
             SELECT Id, Name, Status FROM Contract
             WHERE AccountId = :b.grupo.Id AND Id != :b.cardex.Id AND (NOT Name LIKE 'Arquivo%')
               AND (SourceQuoteId IN :propostas OR SourceOpportunityId = :b.renovacao.Id OR Name LIKE 'Cardex 2027%')
         ];
+    }
+
+    /**
+     * Os contratos por ativar (rascunho, à espera de assinatura, assinados) apagam-se; se a plataforma
+     * recusar apagar algum, fica arquivado como os ativados. Um contrato ativado não se apaga, não muda
+     * de estado nem de conta, e os seus preços também não se apagam: o Cardex do ensaio fica arquivado e
+     * sem insígnia. Os preços deixam de contar porque as propostas só os usam através do
+     * PricingContractId, que vem do Cardex vigente da conta.
+     */
+    private static Integer arquivarCardexDeEnsaio(List<Contract> ensaio) {
         if (ensaio.isEmpty()) {
             return 0;
         }
         List<Contract> rascunhos = new List<Contract>();
-        List<Contract> arquivados = new List<Contract>();
+        List<Contract> porArquivar = new List<Contract>();
         for (Contract c : ensaio) {
-            if (c.Status != 'Activated') {
+            if (c.Status == 'Activated') {
+                porArquivar.add(c);
+            } else {
                 rascunhos.add(c);
-                continue;
             }
+        }
+        List<Database.DeleteResult> apagados = Database.delete(rascunhos, false);
+        for (Integer i = 0; i < apagados.size(); i++) {
+            if (!apagados[i].isSuccess()) {
+                porArquivar.add(rascunhos[i]);
+            }
+        }
+        List<Contract> arquivados = new List<Contract>();
+        for (Contract c : porArquivar) {
             arquivados.add(new Contract(
                 Id = c.Id,
                 Name = (ARQUIVO + c.Name).left(80),
@@ -277,23 +334,32 @@ public with sharing class RecheioReiniciarDemo {
             semOrigem.add(new Contract(Id = c.Id, SourceQuoteId = null));
         }
         Database.update(semOrigem, false);
-        delete rascunhos;
         return ensaio.size();
     }
 
-    private static Integer apagarDocumentos(Set<Id> propostas) {
-        if (propostas.isEmpty()) {
+    /** PDF das propostas e documentos dos contratos: a revisão interna no contrato e o do cliente na versão CLM. */
+    private static Integer apagarDocumentos(Set<Id> propostas, List<Contract> contratos) {
+        Set<Id> alvos = new Set<Id>(propostas);
+        Set<Id> contratoIds = new Map<Id, Contract>(contratos).keySet();
+        alvos.addAll(contratoIds);
+        List<ContractDocumentVersion> versoes = contratoIds.isEmpty() ? new List<ContractDocumentVersion>()
+            : [SELECT Id FROM ContractDocumentVersion WHERE ContractId IN :contratoIds];
+        alvos.addAll(new Map<Id, ContractDocumentVersion>(versoes).keySet());
+        if (alvos.isEmpty()) {
             return 0;
         }
         Set<Id> docs = new Set<Id>();
-        for (ContentDocumentLink l : [SELECT ContentDocumentId FROM ContentDocumentLink WHERE LinkedEntityId IN :propostas]) {
+        for (ContentDocumentLink l : [SELECT ContentDocumentId FROM ContentDocumentLink WHERE LinkedEntityId IN :alvos]) {
             docs.add(l.ContentDocumentId);
         }
-        if (docs.isEmpty()) {
-            return 0;
+        // Os ficheiros de uma versão do documento CLM só se apagam com ela; os restantes, um a um.
+        Database.delete([SELECT Id FROM DocumentAuthoredContent WHERE ReferenceObjectId IN :versoes], false);
+        Database.delete(versoes, false);
+        Integer n = 0;
+        for (Database.DeleteResult res : Database.delete(new List<Id>(docs), false)) {
+            n += res.isSuccess() || res.getErrors()[0].getStatusCode() == StatusCode.ENTITY_IS_DELETED ? 1 : 0;
         }
-        delete [SELECT Id FROM ContentDocument WHERE Id IN :docs];
-        return docs.size();
+        return n;
     }
 
     private static Boolean reporAzeite() {

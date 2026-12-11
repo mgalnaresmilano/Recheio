@@ -23,14 +23,14 @@ private class RecheioCardexServiceTest {
     @IsTest
     static void criaDataEAtivaOCardex() {
         Quote q = [SELECT Id FROM Quote LIMIT 1];
-        RecheioCardexService.contratoSimulado = contrato().Id;
+        RecheioContratoService.contratoSimulado = contrato().Id;
 
         Test.startTest();
         RecheioCardexService.gerarCardex(new List<Id>{ q.Id, q.Id });
         Test.stopTest();
 
         Contract c = [SELECT Name, Status, StartDate, ContractTerm, Recheio_Insignia__c, Recheio_Estado_SAP__c
-                      FROM Contract WHERE Id = :RecheioCardexService.contratoSimulado];
+                      FROM Contract WHERE Id = :RecheioContratoService.contratoSimulado];
         Assert.areEqual('Cardex 2027 · Grupo Teste', c.Name);
         Assert.areEqual('Activated', c.Status);
         Assert.areEqual(Date.newInstance(2027, 1, 1), c.StartDate);

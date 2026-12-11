@@ -5,35 +5,64 @@
     <fieldName>StageName</fieldName>
     <masterLabel>Proposta comercial Recheio</masterLabel>
     <pathAssistantSteps>
-        <info>&lt;p&gt;Confirmar a necessidade: renovação, novo cliente ou concurso. Rever o Cardex vigente e a faturação dos últimos 12 meses.&lt;/p&gt;</info>
+        <fieldNames>Recheio_Tipo__c</fieldNames>
+        <fieldNames>Recheio_Origem__c</fieldNames>
+        <fieldNames>Recheio_Cardex_Anterior__c</fieldNames>
+        <fieldNames>Recheio_Decisor__c</fieldNames>
+        <fieldNames>Recheio_Canal__c</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;Qualificar a necessidade e enquadrar a proposta antes de mexer em preços.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Confirmar o tipo: renovação, novo cliente, concurso ou pedido pontual.&lt;/li&gt;&lt;li&gt;Rever o Cardex vigente e as linhas que o custo de hoje põe em risco.&lt;/li&gt;&lt;li&gt;Identificar o decisor: é a ele que se envia a proposta.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Identificação</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;Criar a proposta a partir do catálogo Recheio. O preço vem da política: PVP da loja, Cardex do cliente e custo.&lt;/p&gt;</info>
+        <fieldNames>Recheio_Vigencia_Inicio__c</fieldNames>
+        <fieldNames>Recheio_Vigencia_Fim__c</fieldNames>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <fieldNames>NextStep</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;Montar a proposta com o sortido certo e o preço que a política permite.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Criar a proposta a partir do Cardex (o Agente Recheio fá-lo por si).&lt;/li&gt;&lt;li&gt;O preço de cada linha vem da política: PVP da loja, preço Cardex e custo de hoje.&lt;/li&gt;&lt;li&gt;Definir a vigência do novo Cardex e o valor anual previsto.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Preparação da proposta</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;Rever o semáforo de markup. As linhas em vermelho precisam de justificação ou de um artigo substituto.&lt;/p&gt;</info>
+        <fieldNames>Recheio_Markup_Previsto__c</fieldNames>
+        <fieldNames>Recheio_Linhas_Abaixo_Limiar__c</fieldNames>
+        <fieldNames>Recheio_Desconto_Medio__c</fieldNames>
+        <fieldNames>Recheio_Concorrente__c</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;Garantir que cada linha cumpre a política de margem antes de pedir aprovação.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Linhas em vermelho: subir ao preço mínimo, trocar por marca própria ou justificar.&lt;/li&gt;&lt;li&gt;Descontos acima do máximo da família precisam de aprovação.&lt;/li&gt;&lt;li&gt;Sem exceções, a proposta segue direta para o cliente.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Validação de margem</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;A proposta está com a Comercial. O envio ao cliente fica bloqueado até à aprovação.&lt;/p&gt;</info>
+        <fieldNames>Recheio_Estado_Aprovacao__c</fieldNames>
+        <fieldNames>NextStep</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;A Comercial valida as exceções à política. O envio fica bloqueado até à decisão.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;O estado de aprovação atualiza-se sozinho.&lt;/li&gt;&lt;li&gt;Se a Comercial rejeitar, a oportunidade volta a Validação de margem.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Em aprovação</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;Documento enviado ao cliente com o modelo da insígnia (Recheio ou Masterchef).&lt;/p&gt;</info>
+        <fieldNames>Recheio_Decisor__c</fieldNames>
+        <fieldNames>Recheio_Resposta_Ate__c</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <fieldNames>NextStep</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;O cliente tem o documento na insígnia certa. Agora é garantir a resposta.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Documento gerado com o modelo Recheio ou Masterchef, válido 30 dias.&lt;/li&gt;&lt;li&gt;Combinar a data de resposta e marcar o seguimento.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Proposta enviada</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;Cada contraproposta é uma nova versão. Comparar v1 e v2 antes de voltar a submeter.&lt;/p&gt;</info>
+        <fieldNames>Recheio_Concorrente__c</fieldNames>
+        <fieldNames>NextStep</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <fieldNames>Amount</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;Cada contraproposta é uma nova versão. Negociar sem sair da política.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Registar o que o cliente pediu.&lt;/li&gt;&lt;li&gt;Comparar v1 e v2 em «Margem e versões» antes de voltar a enviar.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Em negociação</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;Proposta aceite: o Cardex é criado como contrato e enviado para SAP/POS.&lt;/p&gt;</info>
+        <fieldNames>Recheio_Vigencia_Inicio__c</fieldNames>
+        <fieldNames>Recheio_Vigencia_Fim__c</fieldNames>
+        <fieldNames>Amount</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;Proposta aceite: o Cardex é criado como contrato e enviado para SAP/POS.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;A vigência do Cardex é a da proposta aceite.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Adjudicada</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;Registar o motivo de perda e o concorrente.&lt;/p&gt;</info>
+        <fieldNames>Recheio_Motivo_Perda__c</fieldNames>
+        <fieldNames>Recheio_Concorrente__c</fieldNames>
+        <info>&lt;p&gt;&lt;b&gt;Registar porquê: é o que alimenta a análise de perdas.&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Motivo de perda e concorrente que ganhou.&lt;/li&gt;&lt;/ul&gt;</info>
         <picklistValueName>Perdida</picklistValueName>
     </pathAssistantSteps>
     <recordTypeName>Recheio_Proposta_Comercial</recordTypeName>

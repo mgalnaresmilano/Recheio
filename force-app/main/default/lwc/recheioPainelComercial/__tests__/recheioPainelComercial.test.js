@@ -2,9 +2,14 @@ import { createElement } from 'lwc';
 import Componente from 'c/recheioPainelComercial';
 import registos from '@salesforce/apex/RecheioPainelController.registos';
 import { registerRefreshHandler, unregisterRefreshHandler } from 'lightning/refresh';
+import obterContexto from '@salesforce/apex/RecheioAgenteController.contexto';
 
 // Dados reais da org, gravados com scripts/dev/capturar_contextos.mjs.
 const DADOS = require('./data/registos.json');
+const CONTEXTO_TERRITORIO = require('../../recheioAgente/__tests__/data/territorio.json');
+
+jest.mock('@salesforce/apex/RecheioAgenteController.contexto', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/apex/RecheioAgenteController.executar', () => ({ default: jest.fn() }), { virtual: true });
 
 jest.mock(
     '@salesforce/apex/RecheioPainelController.registos',
@@ -30,6 +35,7 @@ async function esvaziar() {
 describe('c-recheio-painel-comercial', () => {
     beforeEach(() => {
         jest.useFakeTimers();
+        obterContexto.mockResolvedValue(CONTEXTO_TERRITORIO);
     });
 
     afterEach(() => {
@@ -51,5 +57,22 @@ describe('c-recheio-painel-comercial', () => {
         expect(registerRefreshHandler).toHaveBeenCalledTimes(1);
         document.body.removeChild(el);
         expect(unregisterRefreshHandler).toHaveBeenCalledWith('refresco');
+    });
+
+    it('traz o agente do território como ficha no cabeçalho do dia', async () => {
+        const el = createElement('c-recheio-painel-comercial', { is: Componente });
+        el.nomeComercial = 'Rui';
+        document.body.appendChild(el);
+        registos.emit(DADOS);
+        await esvaziar();
+        const agente = el.shadowRoot.querySelector('.hero .hero-agente c-recheio-agente');
+        expect(agente).not.toBeNull();
+        expect(agente.disposicao).toBe('ficha');
+        expect(agente.modo).toBe('territorio');
+        expect(agente.nomeComercial).toBe('Rui');
+        const texto = agente.shadowRoot.textContent.replace(/\s+/g, ' ');
+        expect(texto).toContain('Agente do território');
+        expect(texto).toContain('Carteira de Rui');
+        expect(agente.shadowRoot.querySelectorAll('.faixa__item').length).toBe(3);
     });
 });

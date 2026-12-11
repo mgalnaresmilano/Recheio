@@ -1,18 +1,13 @@
 /**
- * @description Cardex: quando uma proposta Recheio é aceite, cria o contrato com os preços
- *              líquidos (ContractItemPrice, como o flow RLM_CreateContractFromQuote com Net Unit
- *              Price), data-o com a vigência da proposta, ativa-o e simula o envio das condições
- *              para SAP/POS (Pendente, Enviado, Confirmado).
+ * @description Cardex: quando uma proposta Recheio é aceite sem contrato, cria-o com os preços
+ *              líquidos (RecheioContratoService), ativa-o e acompanha o envio das condições para
+ *              SAP/POS (Pendente, Enviado, Confirmado). Também ativa os contratos assinados.
  */
 public with sharing class RecheioCardexService {
     @TestVisible
     private static final Integer ATRASO_SAP_MINUTOS = 1;
     private static final String ENVIADO = 'Enviado';
     private static final String CONFIRMADO = 'Confirmado';
-
-    /** @description Contrato devolvido em vez de chamar createContract (só em testes). */
-    @TestVisible
-    private static Id contratoSimulado;
 
     /** @description Erro ao criar o Cardex. */
     public class RecheioCardexException extends Exception {}
@@ -31,59 +26,39 @@ public with sharing class RecheioCardexService {
     }
 
     /**
-     * @description Cria, data e ativa o Cardex da proposta e liga-o à proposta, à conta e aos
-     *              restaurantes do grupo. Idempotente: não faz nada se a proposta já tem contrato.
+     * @description Cria o contrato da proposta com todos os campos Recheio (RecheioContratoService),
+     *              ativa-o e liga-o à proposta, à conta e aos restaurantes do grupo. Idempotente:
+     *              não faz nada se a proposta já tem contrato.
      * @param quoteId proposta aceite
      * @return Id do contrato criado, ou nulo se já existia
      */
     public static Id criarCardex(Id quoteId) {
-        Quote q = [
-            SELECT Id, ContractId, AccountId, Account.Name, OpportunityId, TotalPrice, Recheio_Canal__c, Recheio_Modelo_Documento__c,
-                   Recheio_Vigencia_Inicio__c, Recheio_Vigencia_Fim__c
-            FROM Quote WHERE Id = :quoteId LIMIT 1
-        ];
-        if (q.ContractId != null || ![SELECT Id FROM Contract WHERE SourceQuoteId = :quoteId LIMIT 1].isEmpty()) {
+        if (RecheioContratoService.contratoDe(quoteId) != null) {
             return null;
         }
-        Date inicio = q.Recheio_Vigencia_Inicio__c != null ? q.Recheio_Vigencia_Inicio__c : Date.today();
-        Date fim = q.Recheio_Vigencia_Fim__c != null ? q.Recheio_Vigencia_Fim__c : inicio.addYears(1).addDays(-1);
+        Id contratoId = RecheioContratoService.criarRascunho(quoteId);
+        ativar(contratoId);
+        return contratoId;
+    }
 
-        Id contratoId = criarContrato(q.Id);
-        update new Contract(Id = contratoId, SourceQuoteId = q.Id, SourceOpportunityId = q.OpportunityId);
-
-        // createContract começa o contrato hoje e a plataforma não deixa adiar o início de um
-        // contrato com ContractItemPrice: os preços saem, o contrato muda de datas e voltam a entrar.
-        List<ContractItemPrice> originais = Database.query(
-            'SELECT ' + String.join(camposPreco(), ', ') + ' FROM ContractItemPrice WHERE ContractId = :contratoId'
-        );
-        List<ContractItemPrice> precos = new List<ContractItemPrice>();
-        for (ContractItemPrice cip : originais) {
-            ContractItemPrice novo = cip.clone(false, true, false, false);
-            novo.StartDate = Datetime.newInstanceGmt(inicio.year(), inicio.month(), inicio.day(), 0, 0, 0);
-            novo.EndDate = Datetime.newInstanceGmt(fim.year(), fim.month(), fim.day(), 23, 59, 59);
-            precos.add(novo);
+    /**
+     * @description Ativa o contrato como Cardex vigente: estado SAP pendente no contrato e nas
+     *              propostas ligadas, e o Cardex nas contas do grupo até ao fim da vigência.
+     * @param contratoId contrato em rascunho ou assinado
+     */
+    public static void ativar(Id contratoId) {
+        update new Contract(Id = contratoId, Status = 'Activated', Recheio_Estado_SAP__c = 'Pendente');
+        Contract c = [SELECT AccountId, EndDate FROM Contract WHERE Id = :contratoId LIMIT 1];
+        List<Quote> propostas = [SELECT Id FROM Quote WHERE ContractId = :contratoId];
+        for (Quote q : propostas) {
+            q.Recheio_Estado_SAP__c = 'Pendente';
         }
-        delete originais;
-        update new Contract(
-            Id = contratoId,
-            Name = nomeCardex(inicio, q.Account.Name),
-            StartDate = inicio,
-            ContractTerm = Math.max(1, inicio.monthsBetween(fim.addDays(1))),
-            Recheio_Insignia__c = insignia(q),
-            Recheio_N_Artigos__c = precos.size(),
-            Recheio_Valor_Anual__c = q.TotalPrice,
-            Recheio_Estado_SAP__c = 'Pendente'
-        );
-        insert precos;
-        update new Contract(Id = contratoId, Status = 'Activated');
-        update new Quote(Id = q.Id, ContractId = contratoId, Recheio_Estado_SAP__c = 'Pendente');
-
+        update propostas;
         List<Account> contas = new List<Account>();
-        for (Account a : [SELECT Id FROM Account WHERE Id = :q.AccountId OR ParentId = :q.AccountId]) {
-            contas.add(new Account(Id = a.Id, Recheio_Cardex_Vigente__c = contratoId, Recheio_Fim_Cardex__c = fim));
+        for (Account a : [SELECT Id FROM Account WHERE Id = :c.AccountId OR ParentId = :c.AccountId]) {
+            contas.add(new Account(Id = a.Id, Recheio_Cardex_Vigente__c = contratoId, Recheio_Fim_Cardex__c = c.EndDate));
         }
         update contas;
-        return contratoId;
     }
 
     /**
@@ -119,44 +94,34 @@ public with sharing class RecheioCardexService {
         return '46' + digitos.leftPad(8, '0').right(8);
     }
 
-    @TestVisible
-    private static String nomeCardex(Date inicio, String conta) {
+    /**
+     * @description Nome do Cardex: ano de início e nome curto do cliente.
+     * @param inicio início da vigência
+     * @param conta nome da conta
+     * @return nome com até 80 caracteres
+     */
+    public static String nomeCardex(Date inicio, String conta) {
         String curto = conta == null ? '' : conta.replaceAll(',?\\s+(Lda|S\\.A|SA|Unipessoal)\\.?$', '');
         return ('Cardex ' + inicio.year() + ' · ' + curto).left(80);
     }
 
-    private static List<String> camposPreco() {
-        List<String> campos = new List<String>();
-        for (Schema.SObjectField f : Schema.SObjectType.ContractItemPrice.fields.getMap().values()) {
-            Schema.DescribeFieldResult d = f.getDescribe();
-            if (d.isCreateable()) {
-                campos.add(d.getName());
-            }
-        }
-        return campos;
-    }
-
-    private static String insignia(Quote q) {
+    /**
+     * @description Insígnia do Cardex: Masterchef para o canal ou modelo Masterchef.
+     * @param q proposta com Recheio_Modelo_Documento__c e Recheio_Canal__c
+     * @return insígnia
+     */
+    public static String insignia(Quote q) {
         Boolean masterchef = q.Recheio_Modelo_Documento__c == 'Proposta Masterchef'
             || (q.Recheio_Canal__c != null && q.Recheio_Canal__c.startsWith('Masterchef'));
         return masterchef ? 'Masterchef' : 'Recheio Cash & Carry';
     }
 
-    private static Id criarContrato(Id quoteId) {
-        if (Test.isRunningTest()) {
-            return contratoSimulado;
-        }
-        Invocable.Action acao = Invocable.Action.createStandardAction('createContract');
-        acao.setInvocationParameter('sourceId', String.valueOf(quoteId));
-        acao.setInvocationParameter('contractPriceOption', 'NET_UNIT_PRICE_ONLY');
-        Invocable.Action.Result r = acao.invoke()[0];
-        if (!r.isSuccess()) {
-            throw new RecheioCardexException(String.valueOf(r.getErrors()));
-        }
-        return (Id) r.getOutputParameters().get('contractId');
-    }
-
-    private static void agendarSap(Id contratoId, String estado) {
+    /**
+     * @description Agenda o próximo passo do envio para SAP/POS.
+     * @param contratoId contrato
+     * @param estado Enviado ou Confirmado
+     */
+    public static void agendarSap(Id contratoId, String estado) {
         if (!Test.isRunningTest()) {
             System.enqueueJob(new AvancarSap(contratoId, estado), ATRASO_SAP_MINUTOS);
         }

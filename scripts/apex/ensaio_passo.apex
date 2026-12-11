@@ -3,7 +3,9 @@
 //   aprovar     aprova o work item pendente da proposta (o que faz a Comercial no Approvals)
 //   pdf         gera o PDF da proposta com a plantilha do Recheio_Modelo_Documento__c (assíncrono)
 //   apresentar  marca a proposta como apresentada ao cliente (path da proposta)
-//   aceitar     marca a proposta como aceite: o flow Recheio_Gerar_Cardex cria o Cardex 2027
+//   aceitar     marca a proposta como aceite: o flow Recheio_Gerar_Cardex cria o Cardex 2027 (plano B)
+//   contrato    verifica o contrato criado a partir da proposta: campos, cláusulas e documento
+//   assinar     envia o contrato para assinatura (DocuSign): assinado e ativado ao fim de 2 minutos
 //   cardex      verifica o Cardex 2027, os preços de contrato e as contas ligadas
 //   preco       cria uma proposta nova com o Cardex vigente e compara com os preços de contrato
 String PASSO = '__PASSO__';
@@ -41,15 +43,48 @@ if (PASSO == 'aprovar') {
     update new Quote(Id = QUOTE, Status = 'Accepted');
     Quote q = [SELECT Status, Opportunity.StageName FROM Quote WHERE Id = :QUOTE];
     System.debug('ENSAIO OK ' + q.Status + ' · oportunidade ' + q.Opportunity.StageName);
+} else if (PASSO == 'contrato') {
+    Contract existente = RecheioContratoService.contratoDe(QUOTE);
+    if (existente == null) {
+        System.debug('ENSAIO FALHA a proposta não tem contrato');
+        return;
+    }
+    Contract c = [SELECT ContractNumber, Name, Status, RecordType.DeveloperName, StartDate, EndDate, Recheio_N_Artigos__c,
+                         Recheio_Valor_Anual__c, Recheio_Margem__c, Recheio_Decisor__r.Name, Recheio_Aprovado_Por__c,
+                         Recheio_Condicao_Pagamento__c, Recheio_Clausulas__c, Recheio_Estado_Assinatura__c
+                  FROM Contract WHERE Id = :existente.Id];
+    Integer precos = [SELECT COUNT() FROM ContractItemPrice WHERE ContractId = :c.Id];
+    Boolean documento = RecheioContratoService.temDocumento(c.Id);
+    Boolean ok = c.RecordType.DeveloperName == 'ContractLifecycleManagement' && c.Recheio_N_Artigos__c > 0
+        && precos == c.Recheio_N_Artigos__c && c.Recheio_Decisor__c != null && String.isNotBlank(c.Recheio_Clausulas__c)
+        && documento;
+    System.debug('ENSAIO ' + (ok ? 'OK ' : 'FALHA ') + c.ContractNumber + ' ' + c.Name + ' · ' + c.Status + ' · '
+        + c.Recheio_N_Artigos__c + ' artigos / ' + precos + ' preços · ' + c.Recheio_Valor_Anual__c + ' € · margem '
+        + c.Recheio_Margem__c + ' % · ' + String.valueOf(c.StartDate) + ' a ' + String.valueOf(c.EndDate)
+        + ' · decisor ' + c.Recheio_Decisor__r?.Name
+        + ' · aprovado por ' + c.Recheio_Aprovado_Por__c + ' · ' + c.Recheio_Condicao_Pagamento__c + ' · cláusulas '
+        + (String.isNotBlank(c.Recheio_Clausulas__c) ? 'sim' : 'não') + ' · documento ' + (documento ? 'sim' : 'não')
+        + ' · assinatura ' + c.Recheio_Estado_Assinatura__c);
+} else if (PASSO == 'assinar') {
+    Contract existente = RecheioContratoService.contratoDe(QUOTE);
+    if (existente == null) {
+        System.debug('ENSAIO FALHA a proposta não tem contrato');
+        return;
+    }
+    RecheioContratoService.enviarAssinatura(existente.Id);
+    Contract c = [SELECT Status, Recheio_Estado_Assinatura__c, Recheio_Envelope_DocuSign__c FROM Contract WHERE Id = :existente.Id];
+    System.debug('ENSAIO OK ' + c.Status + ' · DocuSign ' + c.Recheio_Estado_Assinatura__c + ' · envelope '
+        + c.Recheio_Envelope_DocuSign__c);
 } else if (PASSO == 'cardex') {
     Account g = [SELECT Recheio_Cardex_Vigente__c, Recheio_Cardex_Vigente__r.Name, Recheio_Fim_Cardex__c
                  FROM Account WHERE Name = :GRUPO LIMIT 1];
-    Contract c = [SELECT Name, Status, StartDate, EndDate, Recheio_Estado_SAP__c, SourceQuoteId
+    Contract c = [SELECT Name, Status, StartDate, EndDate, Recheio_Estado_SAP__c, Recheio_Estado_Assinatura__c, SourceQuoteId
                   FROM Contract WHERE Id = :g.Recheio_Cardex_Vigente__c];
     Integer precos = [SELECT COUNT() FROM ContractItemPrice WHERE ContractId = :c.Id];
     Boolean ok = c.Name.startsWith('Cardex 2027') && c.Status == 'Activated' && c.SourceQuoteId == QUOTE && precos > 0;
     System.debug('ENSAIO ' + (ok ? 'OK ' : 'FALHA ') + c.Name + ' · ' + c.Status + ' · ' + precos
-        + ' preços · SAP ' + c.Recheio_Estado_SAP__c + ' · fim ' + g.Recheio_Fim_Cardex__c);
+        + ' preços · assinatura ' + c.Recheio_Estado_Assinatura__c + ' · SAP ' + c.Recheio_Estado_SAP__c
+        + ' · fim ' + g.Recheio_Fim_Cardex__c);
 } else if (PASSO == 'preco') {
     Quote origem = [SELECT OpportunityId FROM Quote WHERE Id = :QUOTE];
     Id contratoId = [SELECT Recheio_Cardex_Vigente__c FROM Account WHERE Name = :GRUPO LIMIT 1].Recheio_Cardex_Vigente__c;

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo Recheio · Resumen para el equipo comercial</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 16mm 15mm; }
+  :root {
+    --verde: #26693a;
+    --verde-osc: #1b4d2a;
+    --verde-claro: #eaf3ec;
+    --verde-medio: #cfe4d4;
+    --ambar: #d98e04;
+    --ambar-claro: #fdf3dc;
+    --rojo: #c0392b;
+    --texto: #1f2a24;
+    --gris: #5e6b63;
+    --linea: #dfe6e1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.42;
+    color: var(--texto);
+  }
+  h1, h2, h3 { margin: 0; color: var(--verde-osc); }
+  p { margin: 0; }
+
+  .cabecera { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 2px solid var(--verde); }
+  .cabecera img { height: 34px; }
+  .cabecera .etiqueta { text-align: right; font-size: 8.4pt; color: var(--gris); line-height: 1.35; }
+  .cabecera .etiqueta b { color: var(--verde); font-size: 9pt; }
+
+  .titulo { margin: 16px 0 12px; }
+  .titulo .pre { font-size: 8.6pt; letter-spacing: .12em; text-transform: uppercase; color: var(--verde); font-weight: 700; }
+  .titulo h1 { font-size: 23pt; line-height: 1.12; margin: 4px 0 6px; }
+  .titulo .lead { font-size: 10.6pt; color: var(--gris); max-width: 160mm; }
+
+  .datos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 14px; }
+  .dato { background: var(--verde-claro); border-radius: 8px; padding: 8px 10px; }
+  .dato .k { font-size: 7.6pt; text-transform: uppercase; letter-spacing: .08em; color: var(--verde); font-weight: 700; }
+  .dato .v { font-size: 9.4pt; font-weight: 600; margin-top: 2px; line-height: 1.3; }
+
+  .mensaje { background: var(--verde); color: #fff; border-radius: 10px; padding: 13px 16px; margin-bottom: 15px; }
+  .mensaje .k { font-size: 7.8pt; text-transform: uppercase; letter-spacing: .12em; opacity: .85; font-weight: 700; }
+  .mensaje p { font-size: 11pt; line-height: 1.45; margin-top: 4px; }
+
+  h2 { font-size: 12.6pt; margin: 0 0 7px; display: flex; align-items: center; gap: 8px; }
+  h2 { break-after: avoid; }
+  h2::before { content: ""; width: 4px; height: 15px; background: var(--verde); border-radius: 2px; display: inline-block; }
+  .seccion { margin-bottom: 14px; break-inside: avoid; }
+
+  .contexto { font-size: 9pt; color: var(--gris); margin-bottom: 7px; }
+  .dolores { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 0; margin: 0; list-style: none; }
+  .dolores li { position: relative; padding-left: 16px; }
+  .dolores li::before { content: ""; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--rojo); opacity: .85; }
+  .dolores b { color: var(--texto); }
+
+  .personajes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .persona { border: 1px solid var(--linea); border-radius: 8px; padding: 9px 10px; }
+  .persona .cab { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; flex: none; }
+  .avatar.cliente { background: var(--ambar); }
+  .avatar.marta { background: #8a6d1d; }
+  .avatar.ana { background: var(--verde-osc); }
+  .persona .n { font-weight: 700; font-size: 9.4pt; line-height: 1.2; }
+  .persona .r { font-size: 7.8pt; color: var(--gris); line-height: 1.25; }
+  .persona p { font-size: 8.5pt; line-height: 1.38; }
+
+  .historia { background: var(--ambar-claro); border-left: 4px solid var(--ambar); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 10pt; line-height: 1.5; }
+
+  .recorrido { display: flex; align-items: flex-start; justify-content: space-between; margin: 10px 0 14px; position: relative; }
+  .recorrido::before { content: ""; position: absolute; left: 4%; right: 4%; top: 13px; height: 2px; background: var(--verde-medio); }
+  .parada { width: 12.5%; text-align: center; position: relative; }
+  .parada .c { width: 27px; height: 27px; margin: 0 auto 4px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 700; font-size: 9.4pt; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--verde-medio); }
+  .parada.extra .c { background: #fff; color: var(--verde); border-color: #fff; box-shadow: 0 0 0 2px var(--verde); }
+  .parada .t { font-size: 7.8pt; line-height: 1.25; font-weight: 600; }
+
+  .salto { break-before: page; }
+
+  .paso { display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 9px 0 10px; border-bottom: 1px solid var(--linea); break-inside: avoid; }
+  .paso:last-child { border-bottom: none; }
+  .paso .num { width: 34px; height: 34px; border-radius: 9px; background: var(--verde); color: #fff; font-weight: 700; font-size: 12pt; display: flex; align-items: center; justify-content: center; }
+  .paso .num.sec { background: var(--verde-claro); color: var(--verde); font-size: 9pt; }
+  .paso .cab { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .paso h3 { font-size: 11pt; }
+  .paso .min { font-size: 8pt; color: var(--gris); }
+  .wow { font-size: 7.4pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a5a00; background: var(--ambar-claro); border: 1px solid #f0d48a; border-radius: 20px; padding: 1px 8px; }
+  .paso .cuerpo { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
+  .paso .k { font-size: 7.4pt; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--gris); margin-bottom: 2px; }
+  .paso .valor { background: var(--verde-claro); border-radius: 7px; padding: 6px 9px; }
+  .paso .valor .k { color: var(--verde); }
+  .paso p { font-size: 9pt; line-height: 1.42; }
+  .paso .frase { margin-top: 5px; font-style: italic; color: var(--verde-osc); font-size: 8.8pt; }
+
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+  .momento { border: 1px solid #f0d48a; background: var(--ambar-claro); border-radius: 9px; padding: 10px 11px; }
+  .momento .e { font-size: 7.6pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a5a00; }
+  .momento h3 { font-size: 10.4pt; margin: 3px 0 4px; color: var(--texto); }
+  .momento p { font-size: 8.8pt; line-height: 1.4; }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 8.9pt; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+  th { background: var(--verde); color: #fff; text-align: left; padding: 6px 10px; font-size: 8.6pt; letter-spacing: .03em; }
+  th:first-child { background: #6b7770; }
+  td { padding: 5px 10px; border-top: 1px solid var(--linea); vertical-align: top; line-height: 1.35; }
+  td:first-child { color: var(--gris); width: 46%; }
+  td:last-child { font-weight: 600; }
+  tr:nth-child(even) td { background: #f7faf8; }
+
+  .cierre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 8px; }
+  .pregunta { border-top: 3px solid var(--verde); background: #f7faf8; border-radius: 0 0 8px 8px; padding: 8px 10px; }
+  .pregunta .n { font-weight: 700; font-size: 9.4pt; margin-bottom: 3px; color: var(--verde-osc); }
+  .pregunta p { font-size: 8.7pt; line-height: 1.38; }
+  .final { font-style: italic; color: var(--verde-osc); font-size: 9.6pt; margin: 6px 0 14px; padding-left: 10px; border-left: 3px solid var(--verde-medio); }
+
+  .interno { border: 1.5px dashed #9aa79f; border-radius: 9px; padding: 10px 13px; break-inside: avoid; }
+  .interno h2 { font-size: 11pt; }
+  .interno h2::before { background: #9aa79f; }
+  .interno ul { margin: 0; padding-left: 16px; }
+  .interno li { margin-bottom: 3px; font-size: 8.9pt; }
+</style>
+</head>
+<body>
+
+<div class="cabecera">
+  <img src="../force-app/main/default/staticresources/RecheioLogo.png" alt="Recheio">
+  <div class="etiqueta"><b>Revenue Cloud + Agentforce</b><br>Resumen de la demo para el equipo comercial · diciembre 2026</div>
+</div>
+
+<div class="titulo">
+  <div class="pre">Qué vamos a ver en la demo</div>
+  <h1>De la renovación del Cardex al contrato firmado, sin un solo Excel</h1>
+  <p class="lead">La historia que vamos a contar, en qué orden y qué gana Recheio en cada paso. Se lee en cinco minutos.</p>
+</div>
+
+<div class="datos">
+  <div class="dato"><div class="k">Duración</div><div class="v">Unos 45 minutos<br>(hay versión de 25)</div></div>
+  <div class="dato"><div class="k">Sobre qué datos</div><div class="v">Su catálogo real: artículos, tarifas y costes</div></div>
+  <div class="dato"><div class="k">Idioma</div><div class="v">Pantallas, asistentes y documentos en portugués</div></div>
+  <div class="dato"><div class="k">Hilo conductor</div><div class="v">Un día de trabajo de un comercial de Recheio</div></div>
+</div>
+
+<div class="mensaje">
+  <div class="k">La idea que se tienen que llevar</div>
+  <p>Todo lo que hoy saben sus Excel (precios, costes, umbrales de margen, artículos descatalogados) pasa a vivir en un único catálogo con reglas. El comercial prepara la propuesta en minutos con ayuda de la IA, la política de margen protege la rentabilidad, la Comercial aprueba con contexto y el precio pactado llega a SAP y a las tiendas sin que nadie lo vuelva a teclear.</p>
+</div>
+
+<div class="seccion">
+  <h2>Por qué le importa a Recheio</h2>
+  <p class="contexto">Recheio es el líder mayorista alimentario de Portugal (grupo Jerónimo Martins): 1.399 M€ de ventas en 2025, 39 tiendas cash &amp; carry y la marca profesional Masterchef. Ya usa Salesforce en su portal B2B de pedidos. Esto es lo que ellos mismos describen en su documento de proceso:</p>
+  <ul class="dolores">
+    <li><b>Propuestas montadas en Excel sueltos</b> (la "Bíblia" de la tienda, el simulador de precios, hojas de márgenes): no hay una única fuente fiable.</li>
+    <li><b>Cruce manual de artículos</b>, surtidos y descatalogados: lento y con errores.</li>
+    <li><b>Sin control de versiones:</b> no se sabe qué se envió al cliente ni cuándo.</li>
+    <li><b>Aprobaciones por email o teléfono</b>, sin trazabilidad.</li>
+    <li><b>Los precios pactados se vuelven a teclear</b> en SAP y en caja: doble trabajo y riesgo de facturar mal.</li>
+    <li><b>Picos de concursos</b> a principio de año, con cientos o miles de artículos.</li>
+  </ul>
+</div>
+
+<div class="seccion">
+  <h2>Los personajes</h2>
+  <div class="personajes">
+    <div class="persona">
+      <div class="cab"><div class="avatar">R</div><div><div class="n">Rui</div><div class="r">Comercial HoReCa</div></div></div>
+      <p>Tienda de Alfragide, territorio Lisboa Oeste, 18 clientes. Es quien conduce la demo.</p>
+    </div>
+    <div class="persona">
+      <div class="cab"><div class="avatar cliente">ST</div><div><div class="n">Grupo Sabores do Tejo</div><div class="r">El cliente</div></div></div>
+      <p>3 restaurantes (Belém, Cascais y Oeiras), 186 mil € al año. Su Cardex vence el 31 de diciembre y también compra en Makro.</p>
+    </div>
+    <div class="persona">
+      <div class="cab"><div class="avatar marta">MS</div><div><div class="n">Marta Sousa</div><div class="r">Decisora del cliente</div></div></div>
+      <p>Ha pedido por email revisar el precio de tres artículos. Es quien firma el contrato.</p>
+    </div>
+    <div class="persona">
+      <div class="cab"><div class="avatar ana">AR</div><div><div class="n">Ana Ribeiro</div><div class="r">A Comercial (dirección)</div></div></div>
+      <p>Aprueba las propuestas que bajan del margen y decide la política de precios.</p>
+    </div>
+  </div>
+</div>
+
+<div class="seccion salto">
+  <h2>La historia en 30 segundos</h2>
+  <div class="historia">
+    El <b>Cardex</b> (los precios especiales pactados con el cliente para todo el año) del Grupo Sabores do Tejo vence en pocas semanas y todavía no hay propuesta. El precio pactado hace un año ya no aguanta el coste de hoy: <b>8 artículos pierden margen</b>. El sistema avisa a Rui, el asistente de IA prepara la renovación, la política de margen señala las líneas malas y ayuda a llevar la propuesta al objetivo, Ana aprueba y sale la propuesta con la marca Recheio. De ahí nace el contrato: Marta lo firma por DocuSign y el <b>Cardex 2027</b> entra en vigor con sus precios, listo para SAP y para las tiendas. La historia empieza y acaba en la pantalla de inicio de Rui.
+  </div>
+</div>
+
+<div class="recorrido">
+  <div class="parada"><div class="c">1</div><div class="t">La mañana de Rui</div></div>
+  <div class="parada"><div class="c">2</div><div class="t">El cliente y la renovación</div></div>
+  <div class="parada"><div class="c">3</div><div class="t">La propuesta</div></div>
+  <div class="parada"><div class="c">4</div><div class="t">La política de margen</div></div>
+  <div class="parada"><div class="c">5</div><div class="t">La aprobación</div></div>
+  <div class="parada"><div class="c">6</div><div class="t">El documento</div></div>
+  <div class="parada"><div class="c">7</div><div class="t">Contrato, firma y Cardex 2027</div></div>
+  <div class="parada extra"><div class="c">+</div><div class="t">Ana cambia la regla</div></div>
+</div>
+
+<h2>La demo, paso a paso</h2>
+
+<div class="paso">
+  <div class="num sec">0</div>
+  <div>
+    <div class="cab"><h3>Apertura: sus Excel caben en un catálogo</h3><span class="min">3 min</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>Una diapositiva con sus propias hojas (el maestro de precios, el simulador con semáforo, la lista de descatalogados y la propuesta de 4 columnas) y dónde vive cada cosa en Salesforce.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>No cambia su forma de vender: su conocimiento se convierte en reglas que cualquier comercial, o un agente, aplica sin equivocarse.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num">1</div>
+  <div>
+    <div class="cab"><h3>La mañana de Rui</h3><span class="min">4 min · pantalla de inicio</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>Su agenda del día, su cartera en un mapa, los Cardex que caducan y el margen en riesgo del territorio (24 mil € al año). El asistente de IA le resume el día, abre las renovaciones que faltaban y le dice a qué clientes visitar esta semana.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>El sistema le dice al comercial qué hacer hoy. Ninguna renovación se escapa por despiste.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num">2</div>
+  <div>
+    <div class="cab"><h3>El cliente y la renovación</h3><span class="min">5 min · ficha del cliente y oportunidad</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>Una vista 360 del grupo: lo que compra, cuánto gana Recheio con él y su contrato. El asistente detecta que 8 artículos pierden margen con el coste de hoy, que hay un artículo descatalogado y que Marta pidió por email revisar tres precios. Con un clic crea la propuesta de renovación.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>Preparar una renovación pasa de horas cruzando listados a unos minutos. Con un cliente que también compra en Makro, llegar a tiempo es retenerlo.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num">3</div>
+  <div>
+    <div class="cab"><h3>La propuesta, guiada hasta el margen objetivo</h3><span class="min">6 min</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>Los 41 artículos del Cardex con el precio del año pasado frente al coste y la tarifa de hoy, cada uno con su semáforo verde, amarillo o rojo. El asistente propone, paso a paso: sustituir el descatalogado, cambiar artículos por equivalentes con más margen y añadir productos que tienen sentido para este cliente. El margen de la propuesta se mueve en pantalla con cada decisión hasta llegar al objetivo del 22 %.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>Es su simulador de precios, pero para toda la propuesta a la vez. Rui decide; el sistema calcula, sugiere y no se equivoca.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num">4</div>
+  <div>
+    <div class="cab"><h3>El precio lo pone la política</h3><span class="min">6 min</span><span class="wow">★ Momento clave</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>El leite condensado: una línea <b>sin ningún descuento</b> que se vende por debajo del coste y pierde dinero en cada caja. Una regla basada solo en descuentos nunca la habría detectado; la política de margen, sí.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>Protege la rentabilidad justo donde hoy nadie mira.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num">5</div>
+  <div>
+    <div class="cab"><h3>La aprobación de la Comercial</h3><span class="min">5 min</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>Rui no puede enviar la propuesta sin aprobación. Ana recibe un resumen con las líneas en rojo y el motivo de cada una, aprueba con un comentario y queda registrado quién, cuándo y por qué.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>Control del margen sin emails ni llamadas, y trazabilidad completa de cada decisión.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num">6</div>
+  <div>
+    <div class="cab"><h3>La propuesta con su marca</h3><span class="min">3 min</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>En un clic, el PDF de la propuesta con la imagen de Recheio (o de Masterchef), guardado en el propio registro del cliente.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>Hoy envían una lista de 4 columnas sin cliente ni vigencia. Ahora, un documento profesional y constancia de qué se envió y cuándo.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num">7</div>
+  <div>
+    <div class="cab"><h3>Contrato, firma y Cardex 2027</h3><span class="min">8 min</span><span class="wow">★ Momento clave</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>De la propuesta aprobada nace el contrato con todos sus datos y con las cláusulas de la biblioteca legal ya rellenas para este cliente. Marta lo firma por DocuSign, el Cardex 2027 entra en vigor y se envía a SAP y a las tiendas. La ficha del cliente y la pantalla de Rui se actualizan solas.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>Nadie vuelve a teclear un precio: menos errores de facturación. Y el ciclo se cierra: dentro de once meses, Rui recibirá el mismo aviso con el que empezó la demo.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="paso">
+  <div class="num sec">+</div>
+  <div>
+    <div class="cab"><h3>Extra: Ana cambia la regla</h3><span class="min">2 min · si hay tiempo</span><span class="wow">★ Momento clave</span></div>
+    <div class="cuerpo">
+      <div><div class="k">Lo que se ve</div><p>Ana baja el umbral de margen del aceite desde una pantalla de negocio y todas las propuestas abiertas se recalculan al momento.</p></div>
+      <div class="valor"><div class="k">Qué gana Recheio</div><p>La regla la gobierna el negocio, no una fórmula escondida en un Excel ni un proyecto de IT.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="seccion" style="margin-top: 14px">
+  <h2>Los tres momentos que tienen que recordar</h2>
+  <div class="tres">
+    <div class="momento">
+      <div class="e">Momento 1 · paso 4</div>
+      <h3>La línea que nadie habría revisado</h3>
+      <p>Sin descuento y perdiendo dinero. Como el coste está en el catálogo, el sistema la caza antes de que llegue a la cuenta de resultados.</p>
+    </div>
+    <div class="momento">
+      <div class="e">Momento 2 · paso 7</div>
+      <h3>Del sí de Ana al Cardex firmado, sin teclear</h3>
+      <p>Contrato, cláusulas, firma y envío a SAP salen de la propuesta aprobada. El precio pactado ya forma parte del catálogo para ese cliente.</p>
+    </div>
+    <div class="momento">
+      <div class="e">Momento 3 · extra</div>
+      <h3>La regla la cambia el negocio</h3>
+      <p>La Comercial ajusta un umbral y se aplica al instante a todas las propuestas abiertas. Sin tocar ningún fichero.</p>
+    </div>
+  </div>
+</div>
+
+<div class="seccion">
+  <h2>Antes y después</h2>
+  <table>
+    <tr><th>Hoy en Recheio</th><th>Con Revenue Cloud y Agentforce</th></tr>
+    <tr><td>Excel dispersos y la "Bíblia" de cada tienda</td><td>Un único catálogo con precios, costes y reglas</td></tr>
+    <tr><td>El comercial cruza listados a mano</td><td>El asistente prepara la renovación y propone sustitutos</td></tr>
+    <tr><td>Semáforo de margen artículo a artículo en una hoja</td><td>Margen de toda la propuesta, en tiempo real</td></tr>
+    <tr><td>Aprobaciones por email o teléfono</td><td>Aprobación con contexto y registro de quién y por qué</td></tr>
+    <tr><td>Lista de 4 columnas sin cliente ni vigencia</td><td>PDF con la marca Recheio o Masterchef</td></tr>
+    <tr><td>No se sabe qué se envió ni cuándo</td><td>Todo queda en la ficha del cliente</td></tr>
+    <tr><td>Precios tecleados de nuevo en SAP y en caja</td><td>El Cardex firmado llega a SAP y a las tiendas</td></tr>
+    <tr><td>Cambiar un umbral obliga a tocar el Excel</td><td>La Comercial cambia la regla y se aplica al momento</td></tr>
+    <tr><td>Las renovaciones dependen de la memoria del comercial</td><td>Aviso automático antes de que caduque el Cardex</td></tr>
+  </table>
+</div>
+
+<div class="seccion">
+  <h2>Cómo cerramos: respuesta a sus tres preguntas</h2>
+  <div class="cierre">
+    <div class="pregunta"><div class="n">Una sola fuente de verdad</div><p>El catálogo se alimenta de SAP (artículos, costes, tarifas y promociones) y el Cardex aprobado vuelve a SAP y al punto de venta.</p></div>
+    <div class="pregunta"><div class="n">Concursos grandes</div><p>La lista del cliente se importa y se cruza con el catálogo. Hasta 1.000 líneas por propuesta (ampliable); los más grandes se dividen por categoría.</p></div>
+    <div class="pregunta"><div class="n">Clientes nuevos</div><p>Entran desde el formulario "Torne-se cliente Recheio" de su portal y siguen el mismo flujo, con validación de NIF y crédito antes del Cardex.</p></div>
+  </div>
+  <p class="final">"Ya tenéis Salesforce en vuestro portal, con vuestros productos. No empezamos de cero: le damos a ese catálogo la inteligencia de precios y de reglas para que vuestros comerciales vendan con él."</p>
+</div>
+
+<div class="interno">
+  <h2>Solo para ti: lo que conviene saber antes de la reunión</h2>
+  <ul>
+    <li><b>Producto que hay detrás:</b> Revenue Cloud (catálogo, precios, aprobaciones, documentos y contratos) con Agentforce como asistente de IA.</li>
+    <li><b>Los asistentes de IA</b> están preparados para esta historia: enseñan cómo trabajaría Agentforce con los datos de Recheio, y lo que confirman se guarda de verdad en Salesforce. Si preguntan, se dice con naturalidad.</li>
+    <li><b>La firma con DocuSign y el envío a SAP y a las tiendas están simulados</b> en la demo. En el proyecto real son integraciones a dimensionar.</li>
+    <li><b>Idioma:</b> la demo va en portugués, pero el agente de IA de Revenue Cloud solo está disponible oficialmente en inglés. Mejor no comprometer fechas de portugués sin validarlo antes.</li>
+    <li><b>Tema abierto con el cliente:</b> si la aprobación se decide por descuento, por margen o por ambos. La demo enseña por qué el margen importa (momento 1); es un buen gancho para la siguiente sesión de trabajo.</li>
+  </ul>
+</div>
+
+</body>
+</html>

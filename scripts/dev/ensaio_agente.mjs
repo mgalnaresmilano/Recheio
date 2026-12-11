@@ -75,14 +75,32 @@ function mostrarBlocos(blocos) {
     }
 }
 
+function mostrarRaciocinio(r) {
+    (r.raciocinio || []).forEach((linha) => console.log(`   ~ ${linha}`));
+    (r.pasos || []).forEach((p) => console.log(`   ${p.titulo} [${p.fonte}]${p.detalhe ? `\n       ${p.detalhe}` : ''}`));
+}
+
 function mostrarResposta(r) {
     console.log(`   ## ${r.titulo}`);
-    if (r.pasos && r.pasos.length) console.log('   passos: ' + r.pasos.map((p) => `${p.titulo} [${p.fonte}]`).join(' → '));
+    mostrarRaciocinio(r);
     console.log('   ' + String(r.texto || '').replace(/\n/g, '\n   '));
     mostrarBlocos(r.blocos);
-    (r.opcoes || []).forEach((o) => console.log(`   [opção ${o.clave}] ${o.titulo} — ${o.descricao || ''} → ${o.acao && o.acao.id}`));
+    (r.opcoes || []).forEach((o) => {
+        console.log(`   [opção ${o.clave}] ${o.titulo} — ${o.descricao || ''} → ${o.acao && o.acao.id}`);
+        (o.linhas || []).forEach((l) => console.log(`       · ${l.artigo} ${l.detalhe || `${l.antes} → ${l.depois}`}`));
+        const cifras = o.cifras ? o.cifras.map((c) => c.texto) : [o.custoTexto, o.abaixoTexto];
+        console.log(`       ${cifras.filter(Boolean).join(' | ')}`);
+    });
     (r.ligacoes || []).forEach((l) => console.log(`   [ligação] ${l.rotulo} ${l.registoId}`));
-    if (r.acao) console.log(`   [ação] ${r.acao.id} «${r.acao.confirmar}» ${JSON.stringify(r.acao.parametros || {}).slice(0, 400)}`);
+    if (r.acao) {
+        console.log(`   [ação] ${r.acao.id} «${r.acao.confirmar}» ${JSON.stringify(r.acao.parametros || {}).slice(0, 400)}`);
+        mostrarRaciocinio(r.acao);
+    }
+    mostrarSeguintes(r.acao ? [] : r.seguintes);
+}
+
+function mostrarSeguintes(seguintes) {
+    (seguintes || []).forEach((s) => console.log(`   [passo ${s.id}${s.recomendado ? ' *' : ''}] ${s.texto} — ${s.detalhe || ''}`));
 }
 
 let ctx = contexto();
@@ -105,7 +123,7 @@ for (const passo of passos) {
         }
         console.log(`\n» ${intencao ? passo : acao.confirmar}${clave ? ` · ${clave}` : ''}`);
         const r = executar(acao);
-        const res = motor.resultadoAcao(acao, r);
+        const res = motor.resultadoAcao(acao, r, recordId);
         console.log(`   ${res.ok ? 'OK' : 'FALHOU'}: ${res.texto}`);
         mostrarBlocos(res.blocos);
         if (r.registoId) {
@@ -113,7 +131,14 @@ for (const passo of passos) {
             criados[r.registoTipo] = r.registoId;
         }
         if (!res.ok) falhas++;
+        const antes = ctx;
         if (r.contexto) ctx = r.contexto;
+        if (res.ok && motor.seguimento) {
+            const seg = motor.seguimento(acao, antes, ctx, modo);
+            if (seg.texto) console.log('   ' + seg.texto.replace(/\n/g, '\n   '));
+            mostrarBlocos(seg.blocos);
+            mostrarSeguintes(seg.seguintes);
+        }
         ultima = undefined;
         continue;
     }

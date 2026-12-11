@@ -103,6 +103,10 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Readonly</behavior>
+                <field>Recheio_Margem__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
                 <field>Recheio_Markup_Total__c</field>
             </layoutItems>
             <layoutItems>

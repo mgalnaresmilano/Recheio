@@ -1,0 +1,87 @@
+<template>
+    <lightning-quick-action-panel header="Criar contrato Cardex">
+        <div class="cc">
+            <template lwc:if={carregando}>
+                <div class="cc__carregar" role="status">
+                    <lightning-spinner alternative-text="A ler a proposta" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={erro}>
+                <p class="cc__aviso cc__aviso--erro" role="alert">
+                    <lightning-icon icon-name="utility:error" size="x-small" variant="error"></lightning-icon>
+                    <span>{erro}</span>
+                </p>
+            </template>
+
+            <template lwc:if={estado}>
+                <header class="cc__cab">
+                    <div>
+                        <p class="cc__rotulo">{estado.conta}</p>
+                        <h2 class="cc__titulo">{estado.proposta}</h2>
+                    </div>
+                    <span class={aprovacaoClasse}>{estado.aprovacao}</span>
+                </header>
+
+                <template lwc:if={temContrato}>
+                    <div class="cc__aviso cc__aviso--ok" role="status">
+                        <lightning-icon icon-name="utility:contract" size="x-small"></lightning-icon>
+                        <div class="cc__aviso-texto">
+                            <p><strong>Esta proposta já tem contrato.</strong> {textoContrato}</p>
+                            <button type="button" class="rch-botao-mini rch-botao-mini--forte" onclick={abrirContrato}>Abrir o contrato</button>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:elseif={bloqueado}>
+                    <p class="cc__aviso cc__aviso--alerta" role="alert">
+                        <lightning-icon icon-name="utility:warning" size="x-small" variant="warning"></lightning-icon>
+                        <span>{estado.motivo}</span>
+                    </p>
+                </template>
+
+                <dl class="cc__factos">
+                    <template for:each={factos} for:item="f">
+                        <div key={f.id} class={f.classe}>
+                            <dt>{f.rotulo}</dt>
+                            <dd>{f.valor}</dd>
+                        </div>
+                    </template>
+                </dl>
+
+                <template lwc:if={podeCriar}>
+                    <h3 class="cc__sub">O que fica criado</h3>
+                    <ol class="cc__passos">
+                        <template for:each={passos} for:item="p">
+                            <li key={p.id} class="cc__passo">
+                                <span class="cc__passo-icone"><lightning-icon icon-name={p.icone} size="x-small"></lightning-icon></span>
+                                <div>
+                                    <p class="cc__passo-titulo">{p.titulo}</p>
+                                    <p class="cc__passo-texto">{p.texto}</p>
+                                </div>
+                            </li>
+                        </template>
+                    </ol>
+                </template>
+
+                <template lwc:if={aCriar}>
+                    <div class="cc__a-criar" role="status">
+                        <lightning-spinner alternative-text="A criar o contrato" size="small"></lightning-spinner>
+                        <p>A criar o contrato e a preencher os campos…</p>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <div slot="footer">
+            <lightning-button label="Cancelar" onclick={fechar} class="cc__cancelar"></lightning-button>
+            <lightning-button
+                variant="brand"
+                label={rotuloCriar}
+                icon-name="utility:contract"
+                disabled={naoPodeCriar}
+                onclick={criar}
+                class="cc__criar"
+            ></lightning-button>
+        </div>
+    </lightning-quick-action-panel>
+</template>

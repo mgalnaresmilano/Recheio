@@ -10,11 +10,28 @@ RAIZ = Path(__file__).resolve().parent.parent / "force-app" / "main" / "default"
 
 # --- Blocos XML -----------------------------------------------------------------------------
 
+def regra(criterios, filtro=None):
+    """Regra de visibilidade: criterios = [(campo, operador, valor)], filtro = '1 OR 2'."""
+    corpo = "".join(
+        f"<criteria><leftValue>{{!Record.{campo}}}</leftValue><operator>{op}</operator>"
+        f"<rightValue>{escape(valor)}</rightValue></criteria>"
+        for campo, op, valor in criterios
+    )
+    filtro_xml = f"<booleanFilter>{filtro}</booleanFilter>" if filtro else ""
+    return f"<visibilityRule>{filtro_xml}{corpo}</visibilityRule>"
+
+
+def item_lista(v):
+    """Item de uma lista: texto, ou (texto, regra) para mostrar só quando a regra se cumpre."""
+    if isinstance(v, tuple):
+        valor, regra_xml = v
+        return f"<valueListItems><value>{escape(valor)}</value>{regra_xml}</valueListItems>"
+    return f"<valueListItems><value>{escape(v)}</value></valueListItems>"
+
+
 def prop(nome, valor=None, lista=None):
     if lista is not None:
-        itens = "".join(
-            f"<valueListItems><value>{escape(v)}</value></valueListItems>" for v in lista
-        )
+        itens = "".join(item_lista(v) for v in lista)
         return f"<componentInstanceProperties><name>{nome}</name><valueList>{itens}</valueList></componentInstanceProperties>"
     return f"<componentInstanceProperties><name>{nome}</name><value>{escape(str(valor))}</value></componentInstanceProperties>"
 
@@ -118,30 +135,28 @@ def home():
             prop("limiarVermelho", 14),
             prop("loja", "Alfragide"),
             prop("nomeComercial", "Rui"),
-            prop("simularAtividade", "true"),
             prop("territorio", "Lisboa Oeste"),
         ],
     )
     return pagina(
         "Recheio · Home",
         "HomePage",
-        "home:desktopTemplate",
-        [
-            regiao("top", [painel]),
-            regiao("sidebar", [agente("territorio", nome="Rui")]),
-        ],
-        descricao="Home do comercial: painel do território e agente do território",
+        "industries_common:homeTemplateOneRegion",
+        [regiao("main", [painel])],
+        descricao="Home do comercial: painel do território com o agente do território embebido",
     )
 
 
-def registo(rotulo, objeto, principal, agente_modo, abas_extra=(), acoes=None, com_caminho=False):
+def registo(rotulo, objeto, principal, agente_modo, abas_extra=(), acoes=None, com_caminho=False, caminho_proprio=None):
     tabset, facets = separadores(
         objeto.lower(),
         [("Standard.Tab.relatedLists", [relacionados("force_relatedListContainer")]), ("Standard.Tab.detail", [detalhe("force_detailPanel")])]
         + list(abas_extra),
     )
     cabecalho = [destaques(acoes)]
-    if com_caminho:
+    if caminho_proprio:
+        cabecalho.append(comp(caminho_proprio, f"c_{caminho_proprio}"))
+    elif com_caminho:
         cabecalho.append(caminho())
     lateral = []
     if agente_modo:
@@ -188,6 +203,14 @@ DETALHE_LINHA = [
     "QuoteLineItem.NetTotalPrice",
 ]
 
+# Rodapé do Quote Summary: os totais standard e a margem, que acompanha as linhas.
+RODAPE_RESUMO = [
+    "Quote.Subtotal",
+    "Quote.Discount",
+    "Quote.GrandTotal",
+    "Quote.Recheio_Margem__c",
+]
+
 
 def proposta():
     linhas = comp(
@@ -204,7 +227,11 @@ def proposta():
     resumo = comp(
         "runtime_revenue_foundation:transactionSummary",
         "runtime_revenue_foundation_transactionSummary",
-        [prop("defaultState", "false"), prop("displayTotalPriceBreakdown", "true")],
+        [
+            prop("defaultState", "false"),
+            prop("displayTotalPriceBreakdown", "true"),
+            prop("footerFields", lista=RODAPE_RESUMO),
+        ],
     )
     margem = comp("recheioPropostaMargem", "c_recheioPropostaMargem")
     tabset, facets = separadores(
@@ -216,7 +243,13 @@ def proposta():
             ("Standard.Tab.relatedLists", [relacionados("force_relatedListContainer")]),
         ],
     )
+    # Criar contrato só aparece com a proposta aprovada ou dentro da política de margens.
+    criar_contrato = regra(
+        [("RLM_Approval_Status__c", "EQUAL", "Approved"), ("Recheio_Requer_Aprovacao__c", "EQUAL", "false")],
+        "1 OR 2",
+    )
     acoes = [
+        ("Quote.Recheio_Criar_Contrato", criar_contrato),
         "BrowseCatalog",
         "Quote.Recheio_Submeter_Comercial",
         "Quote.RLM_Create_Proposal",
@@ -268,10 +301,12 @@ PAGINAS = {
         "Opportunity",
         [comp("recheioOportunidadeInsight", "c_recheioOportunidadeInsight")],
         "oportunidade",
-        com_caminho=True,
+        caminho_proprio="recheioCaminhoVenda",
     ),
     "Recheio_Proposta": proposta,
-    "Recheio_Contrato": lambda: registo("Recheio · Cardex", "Contract", [], None, com_caminho=True),
+    "Recheio_Contrato": lambda: registo(
+        "Recheio · Cardex", "Contract", [comp("recheioContrato360", "c_recheioContrato360")], None, com_caminho=True
+    ),
     "Recheio_Politica_Margem": politica,
     "Recheio_Preparar_Demo": preparar,
 }

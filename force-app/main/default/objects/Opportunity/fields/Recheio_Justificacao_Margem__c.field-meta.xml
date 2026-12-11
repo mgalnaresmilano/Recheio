@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Justificacao_Margem__c</fullName>
+    <inlineHelpText>Porque é que os preços abaixo do limiar se justificam (volume, cliente estratégico, concorrência). A Comercial lê-a na aprovação.</inlineHelpText>
+    <label>Justificação da margem</label>
+    <length>4000</length>
+    <type>LongTextArea</type>
+    <visibleLines>6</visibleLines>
+</CustomField>

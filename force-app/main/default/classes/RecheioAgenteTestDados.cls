@@ -118,6 +118,35 @@ public class RecheioAgenteTestDados {
         return q;
     }
 
+    /**
+     * @description Junta à proposta uma linha em vermelho (leite condensado de marca, abaixo do
+     *              custo) que tem no catálogo um equivalente Masterchef com mais margem.
+     */
+    public static void equivalente(Id quoteId) {
+        Product2 marca = new Product2(Name = 'Leite condensado cozido teste', StockKeepingUnit = 'RCH-T6', IsActive = true,
+            Recheio_Familia__c = 'Mercearia', Recheio_Subfamilia__c = 'Sobremesas', Recheio_Estado_Artigo__c = 'Ativo',
+            Recheio_Disponivel_Lisboa__c = true);
+        Product2 propria = new Product2(Name = 'Leite condensado Masterchef teste', StockKeepingUnit = 'RCH-T7', IsActive = true,
+            Recheio_Familia__c = 'Mercearia', Recheio_Subfamilia__c = 'Sobremesas', Recheio_Marca_Propria__c = true,
+            Recheio_Estado_Artigo__c = 'Ativo', Recheio_Disponivel_Lisboa__c = true);
+        insert new List<Product2>{ marca, propria };
+        Id spb = Test.getStandardPricebookId();
+        PricebookEntry e = new PricebookEntry(Pricebook2Id = spb, Product2Id = marca.Id, UnitPrice = 2.17, IsActive = true,
+            CurrencyIsoCode = 'EUR');
+        insert new List<PricebookEntry>{
+            e,
+            new PricebookEntry(Pricebook2Id = spb, Product2Id = propria.Id, UnitPrice = 1.39, IsActive = true, CurrencyIsoCode = 'EUR')
+        };
+        Id cb = [SELECT Id FROM CostBook WHERE Name = 'Standard Cost Book' LIMIT 1].Id;
+        insert new List<CostBookEntry>{
+            new CostBookEntry(CostBookId = cb, ProductId = marca.Id, Cost = 2.55, CurrencyIsoCode = 'EUR',
+                EffectiveFrom = Datetime.now().addMonths(-1)),
+            new CostBookEntry(CostBookId = cb, ProductId = propria.Id, Cost = 0.96, CurrencyIsoCode = 'EUR',
+                EffectiveFrom = Datetime.now().addMonths(-1))
+        };
+        insert linha(quoteId, e, 100, 2.17, 2.55);
+    }
+
     private static QuoteLineItem linha(Id quoteId, PricebookEntry e, Decimal qtd, Decimal preco, Decimal custo) {
         return new QuoteLineItem(QuoteId = quoteId, Product2Id = e.Product2Id, PricebookEntryId = e.Id, Quantity = qtd,
             UnitPrice = preco, UnitCost = custo);

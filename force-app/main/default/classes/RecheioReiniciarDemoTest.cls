@@ -6,8 +6,10 @@ private class RecheioReiniciarDemoTest {
         Id rtOpp = Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName()
             .get(RecheioAgenteContexto.RT_OPORTUNIDADE).getRecordTypeId();
         Account grupo = new Account(Name = RecheioReiniciarDemo.GRUPO, RecordTypeId = rtConta,
-            Recheio_Proxima_Visita__c = Date.today().addDays(-3));
+            Recheio_Proxima_Visita__c = Date.today().addDays(-3), Recheio_Markup_Medio__c = 18.2);
         insert grupo;
+        insert new Contact(FirstName = 'Pedro', LastName = 'Sousa', AccountId = grupo.Id);
+        insert new Contact(FirstName = 'Marta', LastName = 'Sousa', AccountId = grupo.Id);
         Account restaurante = new Account(Name = 'Restaurante ensaio', ParentId = grupo.Id, RecordTypeId = rtConta);
         insert restaurante;
         Contract base = new Contract(AccountId = grupo.Id, Name = RecheioReiniciarDemo.CARDEX_BASE,
@@ -27,6 +29,12 @@ private class RecheioReiniciarDemoTest {
         insert q;
         insert new ContentVersion(Title = 'Proposta ensaio', PathOnClient = 'proposta.pdf',
             VersionData = Blob.valueOf('pdf'), FirstPublishLocationId = q.Id);
+        Contract daProposta = new Contract(AccountId = grupo.Id, Name = 'Cardex 2027 · Grupo Sabores do Tejo',
+            StartDate = Date.newInstance(2027, 1, 1), ContractTerm = 12, Status = 'Draft');
+        insert daProposta;
+        update new Contract(Id = daProposta.Id, SourceQuoteId = q.Id, Status = 'Awaiting Signature');
+        insert new ContentVersion(Title = 'Revisão interna · Cardex 2027', PathOnClient = 'revisao.pdf',
+            VersionData = Blob.valueOf('pdf'), FirstPublishLocationId = daProposta.Id);
         Contract ensaio = new Contract(AccountId = grupo.Id, Name = 'Cardex 2027 · Grupo Sabores do Tejo',
             StartDate = Date.newInstance(2027, 1, 1), ContractTerm = 12, Status = 'Draft', Recheio_Insignia__c = 'Recheio Cash & Carry');
         insert ensaio;
@@ -73,14 +81,24 @@ private class RecheioReiniciarDemoTest {
         Assert.isFalse(r.passos.isEmpty());
 
         Opportunity o = [SELECT StageName, Amount, CloseDate, Recheio_Estado_Aprovacao__c, Recheio_Resumo_Agente__c,
-                         Recheio_Markup_Previsto__c FROM Opportunity WHERE Name = :RecheioReiniciarDemo.RENOVACAO];
+                         Recheio_Markup_Previsto__c, Recheio_Linhas_Abaixo_Limiar__c, Recheio_Decisor__r.Name,
+                         Recheio_Justificacao_Margem__c, Recheio_Resposta_Ate__c, Recheio_Pedidos_Cliente__c, Recheio_Motivo_Perda__c
+                         FROM Opportunity WHERE Name = :RecheioReiniciarDemo.RENOVACAO];
         Assert.areEqual('Identificação', o.StageName);
         Assert.areEqual(186400, o.Amount);
         Assert.areEqual(Date.today().addDays(22), o.CloseDate);
         Assert.isNull(o.Recheio_Resumo_Agente__c);
-        Assert.isNull(o.Recheio_Markup_Previsto__c);
+        Assert.areEqual(18.2, o.Recheio_Markup_Previsto__c, 'Sem Cardex com custos, o markup médio do Grupo');
+        Assert.areEqual(0, o.Recheio_Linhas_Abaixo_Limiar__c);
+        Assert.areEqual(RecheioReiniciarDemo.DECISOR, o.Recheio_Decisor__r.Name);
+        Assert.areEqual(RecheioReiniciarDemo.JUSTIFICACAO, o.Recheio_Justificacao_Margem__c);
+        Assert.areEqual(Date.today().addDays(RecheioReiniciarDemo.DIAS_RESPOSTA), o.Recheio_Resposta_Ate__c);
+        Assert.areEqual(RecheioReiniciarDemo.PEDIDOS, o.Recheio_Pedidos_Cliente__c);
+        Assert.areEqual(RecheioReiniciarDemo.MOTIVO_RISCO, o.Recheio_Motivo_Perda__c);
         Assert.areEqual(0, [SELECT COUNT() FROM Quote]);
-        Assert.areEqual(0, [SELECT COUNT() FROM ContentDocument]);
+        Assert.areEqual(0, [SELECT COUNT() FROM ContentDocument], 'Apaga o PDF da proposta e a revisão interna do contrato');
+        Assert.isTrue(r.passos.contains('2 Cardex de ensaio arquivados'), String.valueOf(r.passos));
+        Assert.isTrue(r.passos.contains('2 documentos gerados apagados'), String.valueOf(r.passos));
         Assert.areEqual(0, [SELECT COUNT() FROM Opportunity WHERE Name LIKE 'Renovação Cardex 2027 · Restaurante%']);
         Assert.areEqual(1, [SELECT COUNT() FROM Task], 'Só a tarefa do agente é apagada');
 

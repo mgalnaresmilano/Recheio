@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionSubtype>ScreenAction</actionSubtype>
+    <description>Cria o contrato Cardex (CLM) da proposta aprovada, com os campos, as cláusulas e o documento.</description>
+    <label>Criar contrato</label>
+    <lightningWebComponent>recheioCriarContrato</lightningWebComponent>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>LightningWebComponent</type>
+</QuickAction>

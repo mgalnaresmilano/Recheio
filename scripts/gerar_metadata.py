@@ -36,6 +36,10 @@ def pick(api, label, valores, **kw):
     return F(api, label, "Picklist", valores=valores, **kw)
 
 
+def a(*nomes):
+    return [f"{P}{n}__c" for n in nomes]
+
+
 CAMPOS = {
     "Account": [
         F("NIF", "NIF", "Text", length=9, help="Número de identificação fiscal do cliente."),
@@ -87,6 +91,14 @@ CAMPOS = {
         pick("Concorrente", "Concorrente", CONCORRENTES),
         F("Cardex_Anterior", "Cardex anterior", "Lookup", ref="Contract", rel="Recheio_Renovacoes"),
         F("Resumo_Agente", "Resumo do agente", "LongTextArea", length=8000),
+        F("Decisor", "Decisor do cliente", "Lookup", ref="Contact", rel="Recheio_Oportunidades_Decisor",
+          help="Quem aprova o Cardex do lado do cliente e recebe a proposta."),
+        F("Justificacao_Margem", "Justificação da margem", "LongTextArea", length=4000,
+          help="Porque é que os preços abaixo do limiar se justificam (volume, cliente estratégico, concorrência). A Comercial lê-a na aprovação."),
+        F("Resposta_Ate", "Resposta do cliente até", "Date",
+          help="Data combinada com o cliente para responder à proposta."),
+        F("Pedidos_Cliente", "Pedidos do cliente", "LongTextArea", length=4000,
+          help="O que o cliente pediu na contraproposta: artigos, preços ou prazos. É a base da nova versão."),
     ],
     "Quote": [
         pick("Canal", "Canal", CANAIS),
@@ -102,6 +114,9 @@ CAMPOS = {
         F("Custo_Total", "Custo total", "Summary", op="sum", child="QuoteLineItem.QuoteId", campo="QuoteLineItem.TotalCost"),
         F("Markup_Total", "Markup da proposta", "Formula", ret="Percent",
           formula=f"IF(OR(ISBLANK({P}Custo_Total__c), {P}Custo_Total__c = 0), NULL, (TotalPrice - {P}Custo_Total__c) / {P}Custo_Total__c)"),
+        F("Margem", "Margem", "Formula", ret="Percent",
+          formula=f"IF(OR(ISBLANK({P}Custo_Total__c), {P}Custo_Total__c = 0, ISBLANK(TotalPrice), TotalPrice = 0), NULL, (TotalPrice - {P}Custo_Total__c) / TotalPrice)",
+          help="Ganho sobre o preço de venda: (total − custo) ÷ total. O markup mede o mesmo ganho, mas sobre o custo."),
         F("Requer_Aprovacao", "Requer aprovação", "Formula", ret="Checkbox",
           formula=f"OR({P}Linhas_Vermelho__c > 0, {P}Linhas_Desconto__c > 0)"),
         pick("Estado_SAP", "Estado SAP/POS", ["Não aplicável", "Pendente", "Enviado", "Confirmado"]),
@@ -155,6 +170,45 @@ CAMPOS = {
           formula="IF(ISBLANK(EndDate), NULL, EndDate - TODAY())"),
         F("Renovacao", "Oportunidade de renovação", "Lookup", ref="Opportunity", rel="Recheio_Cardex_Renovados",
           help="Criada pela alerta de renovação 30 dias antes do fim do contrato."),
+        # Preenchidos por RecheioContratoService a partir da proposta aprovada e da oportunidade.
+        pick("Canal", "Canal", CANAIS),
+        F("Loja", "Loja", "Text", length=40),
+        F("Restaurantes", "Restaurantes abrangidos", "Number", precision=4, scale=0),
+        F("Proposta_Versao", "Versão da proposta", "Number", precision=3, scale=0),
+        F("Valor_PVP", "Valor anual a PVP", "Currency", help="Quantidades de referência ao PVP da loja."),
+        F("Poupanca_Cliente", "Poupança do cliente", "Formula", ret="Currency",
+          formula=f"{P}Valor_PVP__c - {P}Valor_Anual__c"),
+        F("Desconto_Medio", "Desconto médio s/ PVP", "Percent", precision=5, scale=1),
+        F("Custo_Total", "Custo total Recheio", "Currency",
+          help="Custo de hoje das quantidades de referência. Não aparece no documento do cliente."),
+        F("Margem_Valor", "Margem anual", "Formula", ret="Currency", formula=f"{P}Valor_Anual__c - {P}Custo_Total__c"),
+        F("Margem", "Margem", "Percent", precision=5, scale=1),
+        F("Markup", "Markup", "Percent", precision=5, scale=1),
+        F("Linhas_Vermelho", "Linhas em vermelho", "Number", precision=4, scale=0),
+        F("Linhas_Desconto", "Linhas com desconto acima do limite", "Number", precision=4, scale=0),
+        F("Aprovado_Por", "Aprovado por", "Text", length=80),
+        F("Data_Aprovacao", "Aprovado em", "DateTime"),
+        F("Justificacao_Margem", "Justificação da margem", "LongTextArea", length=4000),
+        F("Concorrente", "Concorrente de referência", "Text", length=80),
+        F("Decisor", "Decisor do cliente", "Lookup", ref="Contact", rel="Recheio_Contratos_Decisor",
+          help="Quem assina pelo cliente (DocuSign)."),
+        F("Signatario", "Signatário Recheio", "Lookup", ref="User", rel="Recheio_Contratos_Signatario",
+          help="Quem assina pela Recheio (DocuSign)."),
+        F("Condicao_Pagamento", "Condição de pagamento", "Text", length=80,
+          help="Texto que entra na cláusula de pagamento, a partir da condição do cliente."),
+        F("Prazo_Pagamento", "Prazo de pagamento (dias)", "Number", precision=3, scale=0),
+        F("Teto_Revisao", "Teto de revisão de preços", "Percent", precision=4, scale=1),
+        F("Pre_Aviso_Revisao", "Pré-aviso de revisão (dias)", "Number", precision=3, scale=0),
+        F("Pre_Aviso_Renovacao", "Pré-aviso de renovação (dias)", "Number", precision=3, scale=0),
+        F("Rappel", "Rappel anual", "Percent", precision=4, scale=1),
+        F("Volume_Rappel", "Volume para rappel", "Currency"),
+        F("Modelo_Documento", "Modelo do documento", "Text", length=80),
+        pick("Estado_Assinatura", "Assinatura DocuSign", ["Por enviar", "Enviado", "Aberto pelo cliente", "Assinado", "Recusado"]),
+        F("Envio_Assinatura", "Enviado para assinatura em", "DateTime"),
+        F("Data_Assinatura", "Assinado em", "DateTime"),
+        F("Envelope_DocuSign", "Envelope DocuSign", "Text", length=40),
+        F("Clausulas", "Cláusulas do contrato", "Html",
+          help="Texto das cláusulas ativas da biblioteca CLM, com os valores deste contrato. Atualiza-se ao gerar o documento."),
     ],
 }
 
@@ -219,6 +273,8 @@ def campo_xml(c):
         linhas += ["    <required>false</required>", "    <type>TextArea</type>"]
     elif t == "LongTextArea":
         linhas += [f"    <length>{c.get('length', 32000)}</length>", "    <type>LongTextArea</type>", "    <visibleLines>6</visibleLines>"]
+    elif t == "Html":
+        linhas += [f"    <length>{c.get('length', 131072)}</length>", "    <type>Html</type>", "    <visibleLines>25</visibleLines>"]
     elif t in ("Currency", "Number", "Percent"):
         prec = c.get("precision", 16 if t == "Currency" else 18)
         scale = c.get("scale", 2 if t != "Percent" else 1)
@@ -327,16 +383,56 @@ ETAPAS = [
     ("Adjudicada", 100, "Closed", True, True, "#008047"),
     ("Perdida", 0, "Omitted", True, False, "#BA0517"),
 ]
+# Path standard (a página Recheio · Oportunidade usa o LWC recheioCaminhoVenda, com o mesmo conteúdo).
+# Etapa: (campos-chave, objetivo, pontos da guia). Máximo de 5 campos por etapa.
 GUIA_ETAPAS = {
-    "Identificação": "Confirmar a necessidade: renovação, novo cliente ou concurso. Rever o Cardex vigente e a faturação dos últimos 12 meses.",
-    "Preparação da proposta": "Criar a proposta a partir do catálogo Recheio. O preço vem da política: PVP da loja, Cardex do cliente e custo.",
-    "Validação de margem": "Rever o semáforo de markup. As linhas em vermelho precisam de justificação ou de um artigo substituto.",
-    "Em aprovação": "A proposta está com a Comercial. O envio ao cliente fica bloqueado até à aprovação.",
-    "Proposta enviada": "Documento enviado ao cliente com o modelo da insígnia (Recheio ou Masterchef).",
-    "Em negociação": "Cada contraproposta é uma nova versão. Comparar v1 e v2 antes de voltar a submeter.",
-    "Adjudicada": "Proposta aceite: o Cardex é criado como contrato e enviado para SAP/POS.",
-    "Perdida": "Registar o motivo de perda e o concorrente.",
+    "Identificação": (
+        a("Tipo", "Origem", "Cardex_Anterior", "Decisor", "Canal"),
+        "Qualificar a necessidade e enquadrar a proposta antes de mexer em preços.",
+        ["Confirmar o tipo: renovação, novo cliente, concurso ou pedido pontual.",
+         "Rever o Cardex vigente e as linhas que o custo de hoje põe em risco.",
+         "Identificar o decisor: é a ele que se envia a proposta."]),
+    "Preparação da proposta": (
+        a("Vigencia_Inicio", "Vigencia_Fim") + ["Amount", "CloseDate", "NextStep"],
+        "Montar a proposta com o sortido certo e o preço que a política permite.",
+        ["Criar a proposta a partir do Cardex (o Agente Recheio fá-lo por si).",
+         "O preço de cada linha vem da política: PVP da loja, preço Cardex e custo de hoje.",
+         "Definir a vigência do novo Cardex e o valor anual previsto."]),
+    "Validação de margem": (
+        a("Markup_Previsto", "Linhas_Abaixo_Limiar", "Desconto_Medio", "Concorrente"),
+        "Garantir que cada linha cumpre a política de margem antes de pedir aprovação.",
+        ["Linhas em vermelho: subir ao preço mínimo, trocar por marca própria ou justificar.",
+         "Descontos acima do máximo da família precisam de aprovação.",
+         "Sem exceções, a proposta segue direta para o cliente."]),
+    "Em aprovação": (
+        a("Estado_Aprovacao") + ["NextStep"],
+        "A Comercial valida as exceções à política. O envio fica bloqueado até à decisão.",
+        ["O estado de aprovação atualiza-se sozinho.",
+         "Se a Comercial rejeitar, a oportunidade volta a Validação de margem."]),
+    "Proposta enviada": (
+        a("Decisor", "Resposta_Ate") + ["CloseDate", "NextStep"],
+        "O cliente tem o documento na insígnia certa. Agora é garantir a resposta.",
+        ["Documento gerado com o modelo Recheio ou Masterchef, válido 30 dias.",
+         "Combinar a data de resposta e marcar o seguimento."]),
+    "Em negociação": (
+        a("Concorrente") + ["NextStep", "CloseDate", "Amount"],
+        "Cada contraproposta é uma nova versão. Negociar sem sair da política.",
+        ["Registar o que o cliente pediu.",
+         "Comparar v1 e v2 em «Margem e versões» antes de voltar a enviar."]),
+    "Adjudicada": (
+        a("Vigencia_Inicio", "Vigencia_Fim") + ["Amount"],
+        "Proposta aceite: o Cardex é criado como contrato e enviado para SAP/POS.",
+        ["A vigência do Cardex é a da proposta aceite."]),
+    "Perdida": (
+        a("Motivo_Perda", "Concorrente"),
+        "Registar porquê: é o que alimenta a análise de perdas.",
+        ["Motivo de perda e concorrente que ganhou."]),
 }
+
+
+def guia_html(objetivo, pontos):
+    itens = "".join(f"<li>{escape(p)}</li>" for p in pontos)
+    return f"<p><b>{escape(objetivo)}</b></p><ul>{itens}</ul>"
 
 
 def gerar_etapas():
@@ -367,10 +463,14 @@ def gerar_etapas():
 {valores}
 </BusinessProcess>
 """)
-    passos = "\n".join(f"""    <pathAssistantSteps>
-        <info>&lt;p&gt;{escape(escape(GUIA_ETAPAS[n]))}&lt;/p&gt;</info>
+    def passo(n):
+        campos, objetivo, pontos = GUIA_ETAPAS[n]
+        nomes = "".join(f"\n        <fieldNames>{c}</fieldNames>" for c in campos)
+        return f"""    <pathAssistantSteps>{nomes}
+        <info>{escape(guia_html(objetivo, pontos))}</info>
         <picklistValueName>{escape(n)}</picklistValueName>
-    </pathAssistantSteps>""" for (n, *_r) in ETAPAS)
+    </pathAssistantSteps>"""
+    passos = "\n".join(passo(n) for (n, *_r) in ETAPAS)
     escrever("pathAssistants/Recheio_Proposta_Comercial.pathAssistant-meta.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
     <active>true</active>
@@ -459,10 +559,6 @@ def so_leitura(obj):
     return out
 
 
-def a(*nomes):
-    return [f"{P}{n}__c" for n in nomes]
-
-
 LAYOUTS = {
     ("Account", "Account-Account Layout", "Account-Recheio Cliente"): [
         ("Identificação Recheio", a("NIF", "Cartao", "Segmento", "Canal", "Modo_Abastecimento", "Classificacao_ABC"),
@@ -473,14 +569,15 @@ LAYOUTS = {
         ("Relação comercial", a("Risco_Perda", "Concorrente_Principal", "Preferencias"), a("Ultima_Visita", "Proxima_Visita")),
     ],
     ("Opportunity", "Opportunity-Opportunity Layout", "Opportunity-Recheio Proposta Comercial"): [
-        ("Proposta Recheio", a("Tipo", "Origem", "Canal", "Loja", "Cardex_Anterior"), a("Vigencia_Inicio", "Vigencia_Fim", "N_Artigos")),
-        ("Margem e aprovação", a("Markup_Previsto", "Desconto_Medio", "Linhas_Abaixo_Limiar"), a("Estado_Aprovacao")),
+        ("Proposta Recheio", a("Tipo", "Origem", "Canal", "Loja", "Cardex_Anterior", "Decisor"), a("Vigencia_Inicio", "Vigencia_Fim", "N_Artigos")),
+        ("Margem e aprovação", a("Markup_Previsto", "Desconto_Medio", "Linhas_Abaixo_Limiar"), a("Estado_Aprovacao", "Justificacao_Margem")),
+        ("Envio e negociação", a("Resposta_Ate"), a("Pedidos_Cliente")),
         ("Fecho", a("Motivo_Perda", "Concorrente"), []),
         ("Agentforce", a("Resumo_Agente"), []),
     ],
     ("Quote", "Quote-Quote Layout", "Quote-Recheio Proposta"): [
         ("Proposta Recheio", a("Canal", "Loja", "Versao", "Motivo_Versao", "Modelo_Documento"), a("Vigencia_Inicio", "Vigencia_Fim", "Estado_SAP") + ["ContractId"]),
-        ("Margem e aprovação", a("Markup_Total", "Custo_Total", "Requer_Aprovacao"), a("Linhas_Vermelho", "Linhas_Desconto") + ["RLM_Approval_Status__c"]),
+        ("Margem e aprovação", a("Margem", "Markup_Total", "Custo_Total", "Requer_Aprovacao"), a("Linhas_Vermelho", "Linhas_Desconto") + ["RLM_Approval_Status__c"]),
     ],
     ("QuoteLineItem", "QuoteLineItem-Quote Line Item Layout", "QuoteLineItem-Recheio Linha Proposta"): [
         ("Margem Recheio", a("PVP", "Preco_Cardex", "Desconto_PVP", "Desconto_Acima", "Familia"), ["UnitCost", f"{P}Markup__c", f"{P}Semaforo__c", f"{P}Motivo_Alerta__c", f"{P}Promocao__c"]),
@@ -518,6 +615,78 @@ def gerar_layouts():
             i2 = xml.index("<relatedLists>")
             xml = xml[:i2 - 4] + extra + xml[i2 - 4:]
         escrever(f"layouts/{destino}.layout-meta.xml", xml)
+
+
+# Layout do record type CLM (ContractLifecycleManagement), gerado de raiz: não depende dos layouts
+# standard recuperados. As listas relacionadas são as do «RLM Contract Layout».
+CONTRATO_SECOES = [
+    ("Contrato", ["Name", "ContractNumber", "AccountId", "Status", "OwnerId"],
+     ["StartDate", "EndDate", "ContractTerm", f"{P}Insignia__c", "Pricebook2Id"]),
+    ("Origem e aprovação", ["SourceOpportunityId", "SourceQuoteId", f"{P}Proposta_Versao__c", f"{P}Renovacao__c"],
+     a("Aprovado_Por", "Data_Aprovacao", "Concorrente")),
+    ("Valor e margem", a("Valor_Anual", "Valor_PVP", "Poupanca_Cliente", "Desconto_Medio", "N_Artigos"),
+     a("Custo_Total", "Margem_Valor", "Margem", "Markup", "Linhas_Vermelho", "Linhas_Desconto")),
+    ("Condições comerciais", a("Canal", "Loja", "Restaurantes", "Condicao_Pagamento", "Prazo_Pagamento"),
+     a("Teto_Revisao", "Pre_Aviso_Revisao", "Pre_Aviso_Renovacao", "Rappel", "Volume_Rappel")),
+    ("Justificação da margem", a("Justificacao_Margem"), []),
+    ("Cláusulas do contrato", a("Clausulas"), []),
+    ("Assinatura (DocuSign)", a("Decisor", "Signatario", "Estado_Assinatura", "Envelope_DocuSign", "Modelo_Documento"),
+     a("Envio_Assinatura", "Data_Assinatura") + ["CustomerSignedId", "CustomerSignedDate", "CompanySignedId", "CompanySignedDate"]),
+    ("SAP / POS", a("Estado_SAP", "Referencia_SAP"), a("Envio_SAP", "Dias_Fim")),
+    ("Sistema", ["CreatedById"], ["LastModifiedById"]),
+]
+CONTRATO_COMPORTAMENTO = {"AccountId": "Required", "Status": "Required", "ContractNumber": "Readonly",
+                          "EndDate": "Readonly", "CreatedById": "Readonly", "LastModifiedById": "Readonly",
+                          f"{P}Clausulas__c": "Readonly"}
+CONTRATO_LISTAS = [
+    (["Name", "Item", "Price", "DiscountType", "DiscountValue", "StartDate", "EndDate"], "ContractItemPrice"),
+    (["QUOTE.QUOTENUMBER", "QUOTE.NAME", "QUOTE.EXPIRATIONDATE", "QUOTE.TOTALPRICE", "CreatedBy"], "RelatedQuoteList"),
+    (["ORDERS.ORDER_NUMBER", "ORDERS.STATUS", "ORDERS.EFFECTIVE_DATE", "ORDERS.TOTAL_AMOUNT"], "RelatedOrderList"),
+    (["Name", "Asset", "StartDate", "EndDate"], "AssetContractRelationship"),
+    ([], "RelatedEntityHistoryList"),
+    (["TASK.SUBJECT", "TASK.WHO_NAME", "ACTIVITY.TASK", "TASK.DUE_DATE", "TASK.STATUS", "CORE.USERS.FULL_NAME"], "RelatedActivityList"),
+    (["TASK.SUBJECT", "TASK.WHO_NAME", "ACTIVITY.TASK", "TASK.DUE_DATE", "CORE.USERS.FULL_NAME", "TASK.LAST_UPDATE"], "RelatedHistoryList"),
+    ([], "RelatedNoteList"),
+]
+
+
+def gerar_layout_contrato():
+    ro = so_leitura("Contract")
+
+    def coluna(campos):
+        itens = "".join(f"""
+            <layoutItems>
+                <behavior>{CONTRATO_COMPORTAMENTO.get(f, 'Readonly' if f in ro else 'Edit')}</behavior>
+                <field>{f}</field>
+            </layoutItems>""" for f in campos)
+        return f"\n        <layoutColumns>{itens}\n        </layoutColumns>"
+
+    secoes = "".join(f"""    <layoutSections>
+        <customLabel>true</customLabel>
+        <detailHeading>true</detailHeading>
+        <editHeading>true</editHeading>
+        <label>{escape(label)}</label>{coluna(esq)}{coluna(dir_) if dir_ else ''}
+        <style>{'TwoColumnsTopToBottom' if dir_ else 'OneColumn'}</style>
+    </layoutSections>
+""" for (label, esq, dir_) in CONTRATO_SECOES)
+    listas = "".join("    <relatedLists>\n" + "".join(f"        <fields>{c}</fields>\n" for c in campos)
+                     + f"        <relatedList>{lista}</relatedList>\n    </relatedLists>\n" for campos, lista in CONTRATO_LISTAS)
+    acoes = "".join(f"        <quickActionListItems>\n            <quickActionName>{q}</quickActionName>\n        </quickActionListItems>\n"
+                    for q in ["NewEvent", "NewTask", "LogACall", "SendEmail"])
+    escrever("layouts/Contract-Recheio Contrato.layout-meta.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
+<Layout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <excludeButtons>Submit</excludeButtons>
+    <excludeButtons>headlessPricingAction</excludeButtons>
+{secoes}    <quickActionList>
+{acoes}    </quickActionList>
+{listas}    <relatedObjects>AccountId</relatedObjects>
+    <showEmailCheckbox>false</showEmailCheckbox>
+    <showHighlightsPanel>false</showHighlightsPanel>
+    <showInteractionLogPanel>false</showInteractionLogPanel>
+    <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
+    <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
+</Layout>
+""")
 
 
 # ---------------------------------------------------------------- list views
@@ -564,6 +733,7 @@ CLASSES_LWC = [
     "RecheioPoliticaController",
     "RecheioReiniciarDemo",
     "RecheioPropostaController",
+    "RecheioContratoController",
 ]
 
 
@@ -602,7 +772,7 @@ def gerar_permset():
     apps = "\n".join(f"    <applicationVisibilities>\n        <application>{a}</application>\n        <visible>true</visible>\n    </applicationVisibilities>"
                      for a in ["Recheio_Comercial"] if (RAIZ / "applications" / f"{a}.app-meta.xml").exists())
     rts = "\n".join(f"    <recordTypeVisibilities>\n        <recordType>{r}</recordType>\n        <visible>true</visible>\n    </recordTypeVisibilities>"
-                    for r in ["Account.Recheio_Cliente", "Opportunity.Recheio_Proposta_Comercial"])
+                    for r in ["Account.Recheio_Cliente", "Contract.ContractLifecycleManagement", "Opportunity.Recheio_Proposta_Comercial"])
     classes = "\n".join(f"    <classAccesses>\n        <apexClass>{c}</apexClass>\n        <enabled>true</enabled>\n    </classAccesses>"
                         for c in CLASSES_LWC if (RAIZ / "classes" / f"{c}.cls").exists())
     escrever("permissionsets/Recheio_Demo.permissionset-meta.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -626,12 +796,18 @@ def gerar_perfil():
         ("Account-Recheio Cliente", None), ("Account-Recheio Cliente", "Account.Recheio_Cliente"),
         ("Opportunity-Recheio Proposta Comercial", "Opportunity.Recheio_Proposta_Comercial"),
         ("Quote-Recheio Proposta", None), ("QuoteLineItem-Recheio Linha Proposta", None), ("Product2-Recheio Artigo", None),
+        ("Contract-Recheio Contrato", "Contract.ContractLifecycleManagement"),
     ]
     blocos = "\n".join("    <layoutAssignments>\n        <layout>%s</layout>%s\n    </layoutAssignments>" % (
         escape(l), f"\n        <recordType>{r}</recordType>" if r else "") for (l, r) in la)
     rtv = """    <recordTypeVisibilities>
         <default>true</default>
         <recordType>Account.Recheio_Cliente</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>true</default>
+        <recordType>Contract.ContractLifecycleManagement</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
@@ -653,6 +829,7 @@ if __name__ == "__main__":
     gerar_etapas()
     gerar_record_types()
     gerar_layouts()
+    gerar_layout_contrato()
     gerar_listviews()
     gerar_permset()
     gerar_perfil()

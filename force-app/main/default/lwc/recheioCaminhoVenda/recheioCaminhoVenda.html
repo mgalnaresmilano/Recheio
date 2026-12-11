@@ -1,0 +1,394 @@
+<template>
+    <article class={classeCaminho}>
+        <template lwc:if={carregando}>
+            <div class="rch-estado">A carregar o processo comercial…</div>
+        </template>
+        <template lwc:elseif={erro}>
+            <div class="rch-estado rch-estado--erro">{erro}</div>
+        </template>
+        <template lwc:elseif={conhecida}>
+            <div class="faixa">
+                <header class="faixa__cab">
+                    <img class="rch-barra__logo" src={logoUrl} alt="Recheio" />
+                    <div class="faixa__titulos">
+                        <p class="faixa__app">Processo comercial</p>
+                        <h2 class="faixa__titulo">{tituloFaixa}</h2>
+                    </div>
+                    <div class="faixa__fim">
+                        <template for:each={chips} for:item="c">
+                            <span key={c.id} class="rch-chip">{c.texto}</span>
+                        </template>
+                        <button type="button" class="botao-icone" title={textoAlternar} aria-label={textoAlternar}
+                            aria-expanded={expandido} aria-controls="painel-etapa" onclick={alternar}>
+                            <lightning-icon icon-name={iconeAlternar} size="x-small" variant="inverse"></lightning-icon>
+                        </button>
+                    </div>
+                </header>
+
+                <nav aria-label="Etapas da oportunidade">
+                    <ol class="trilho">
+                        <template for:each={passos} for:item="p">
+                            <li key={p.valor} class={p.classe}>
+                                <button type="button" class="etapa__botao" data-valor={p.valor} onclick={selecionar}
+                                    title={p.titulo} aria-current={p.atual} aria-pressed={p.pressionada}>
+                                    <span class="etapa__no">
+                                        <lightning-icon icon-name={p.icone} size="x-small"></lightning-icon>
+                                    </span>
+                                    <span class="etapa__nome">{p.rotulo}</span>
+                                    <span class="etapa__meta">{p.meta}</span>
+                                </button>
+                            </li>
+                        </template>
+                    </ol>
+                </nav>
+            </div>
+
+            <template lwc:if={mostrarPainel}>
+                <section class="painel" id="painel-etapa" aria-live="polite">
+                    <template lwc:if={aGuardar}>
+                        <lightning-spinner alternative-text="A guardar" size="small"></lightning-spinner>
+                    </template>
+
+                    <!-- Etapas em curso -->
+                    <template lwc:if={painelAberta}>
+                        <header class="painel__cab">
+                            <span class="painel__icone">
+                                <lightning-icon icon-name={painel.icone} size="small"></lightning-icon>
+                            </span>
+                            <div class="painel__titulos">
+                                <p class="painel__eyebrow">
+                                    <span class={painel.estadoClasse}>{painel.estadoTexto}</span>
+                                    <span>Etapa {painel.numero} de {painel.total} · probabilidade {painel.probabilidadeTexto}</span>
+                                </p>
+                                <h3 class="painel__titulo">{painel.valor}</h3>
+                                <p class="painel__objetivo">{painel.objetivo}</p>
+                            </div>
+                            <template lwc:if={painel.temCriterios}>
+                                <div class="prontidao">
+                                    <div class="anel">
+                                        <svg viewBox="0 0 56 56" class="anel__svg" aria-hidden="true">
+                                            <circle class="anel__trilho" cx="28" cy="28" r="22"></circle>
+                                            <circle class={painel.anelClasse} cx="28" cy="28" r="22" stroke-dasharray={painel.dash}
+                                                stroke-dashoffset={painel.offset} transform="rotate(-90 28 28)"></circle>
+                                        </svg>
+                                        <span class="anel__texto">{painel.feitos}/{painel.totalCriterios}</span>
+                                    </div>
+                                    <div class="prontidao__texto">
+                                        <span class="prontidao__rotulo">Critérios da etapa</span>
+                                        <span class={painel.prontidaoClasse}>{painel.prontidaoTexto}</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </header>
+
+                        <template lwc:if={painel.temIndicadores}>
+                            <ul class="indicadores" aria-label="Indicadores da etapa">
+                                <template for:each={painel.indicadores} for:item="x">
+                                    <li key={x.id} class={x.classe}>
+                                        <span class="indicador__rotulo">{x.rotulo}</span>
+                                        <span class="indicador__valor">{x.valor}</span>
+                                        <span class="indicador__detalhe">{x.detalhe}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+
+                        <template lwc:if={painel.temFases}>
+                            <ol class="fases" aria-label="Aprovação da Comercial">
+                                <template for:each={painel.fases} for:item="f">
+                                    <li key={f.id} class={f.classe}>
+                                        <span class="fase__ponto"></span>
+                                        <span class="fase__rotulo">{f.rotulo}</span>
+                                        <span class="fase__linha"></span>
+                                    </li>
+                                </template>
+                            </ol>
+                        </template>
+
+                        <div class="painel__grelha">
+                            <div class="rch-cartao formulario">
+                                <div class="rch-cartao__cab">
+                                    <h4 class="rch-cartao__titulo">Campos a preencher</h4>
+                                    <span class="rch-cartao__meta">{painel.preenchidosTexto}</span>
+                                </div>
+                                <lightning-record-edit-form record-id={recordId} object-api-name="Opportunity"
+                                    onsuccess={aoGuardar} onerror={aoErro}>
+                                    <lightning-messages></lightning-messages>
+                                    <div class="campos">
+                                        <template for:each={painel.campos} for:item="c">
+                                            <div key={c.chave} class={c.classe}>
+                                                <div class="campo__cab">
+                                                    <span class={c.marcaClasse}>
+                                                        <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                                    </span>
+                                                    <span class="campo__rotulo">{c.rotulo}</span>
+                                                    <template lwc:if={c.obrigatorio}>
+                                                        <abbr class="campo__obrig" title="Necessário para avançar">*</abbr>
+                                                    </template>
+                                                    <template lwc:if={c.leitura}>
+                                                        <span class="rch-chip rch-chip--cinza campo__auto">Automático</span>
+                                                    </template>
+                                                </div>
+                                                <template lwc:if={c.leitura}>
+                                                    <lightning-output-field field-name={c.api} variant="label-hidden"></lightning-output-field>
+                                                </template>
+                                                <template lwc:else>
+                                                    <lightning-input-field field-name={c.api} variant="label-hidden"
+                                                        onchange={aoMudarCampo}></lightning-input-field>
+                                                </template>
+                                                <p class="campo__ajuda">{c.ajuda}</p>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </lightning-record-edit-form>
+
+                                <template lwc:if={avisoFalta}>
+                                    <div class="aviso" role="alert">
+                                        <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
+                                        <div class="aviso__corpo">
+                                            <p><strong>Faltam campos para fechar a etapa:</strong> {textoEmFalta}.</p>
+                                            <button type="button" class="rch-ligacao" onclick={avancarMesmoAssim}
+                                                disabled={aGuardar}>Avançar mesmo assim</button>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <footer class="acoes">
+                                    <button type="button" class="rch-botao rch-botao--sec rch-botao--grande" onclick={guardar}
+                                        disabled={aGuardar}>
+                                        <lightning-icon icon-name="utility:save" size="xx-small"></lightning-icon>
+                                        Guardar
+                                    </button>
+                                    <template lwc:if={mostrarAvancar}>
+                                        <button type="button" class="rch-botao rch-botao--grande" onclick={avancar}
+                                            disabled={aGuardar}>
+                                            {textoAvancar}
+                                            <lightning-icon icon-name="utility:forward" size="xx-small" variant="inverse"></lightning-icon>
+                                        </button>
+                                    </template>
+                                    <template lwc:if={mostrarDefinirAtual}>
+                                        <button type="button" class="rch-botao rch-botao--grande" onclick={definirAtual}
+                                            disabled={aGuardar}>
+                                            <lightning-icon icon-name="utility:check" size="xx-small" variant="inverse"></lightning-icon>
+                                            {textoDefinirAtual}
+                                        </button>
+                                    </template>
+                                </footer>
+                            </div>
+
+                            <aside class="rch-cartao guia" aria-label="Guia para o sucesso">
+                                <h4 class="guia__titulo">
+                                    <lightning-icon icon-name="utility:knowledge_base" size="x-small"></lightning-icon>
+                                    Guia para o sucesso
+                                </h4>
+                                <template lwc:if={painel.temCriterios}>
+                                    <ul class="criterios">
+                                        <template for:each={painel.criterios} for:item="x">
+                                            <li key={x.id} class={x.classe}>
+                                                <span class={x.marcaClasse}>
+                                                    <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                                </span>
+                                                <span class="criterio__texto">{x.texto}</span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <div class="guia__bloco guia__bloco--auto">
+                                    <lightning-icon icon-name="utility:flow" size="x-small"></lightning-icon>
+                                    <p><strong>Automático.</strong> {painel.automacao}</p>
+                                </div>
+                                <div class="guia__bloco guia__bloco--dica">
+                                    <lightning-icon icon-name="utility:light_bulb" size="x-small"></lightning-icon>
+                                    <p><strong>Dica Recheio.</strong> {painel.dica}</p>
+                                </div>
+                                <template lwc:if={painel.temAgente}>
+                                    <div class="guia__bloco guia__bloco--agente">
+                                        <img class="guia__agentforce" src={logoAgentforce} alt="" />
+                                        <p>
+                                            <span class="guia__onde">Peça ao {painel.agente.onde}</span>
+                                            <span class="guia__pedido">«{painel.agente.pedido}»</span>
+                                        </p>
+                                    </div>
+                                </template>
+                            </aside>
+                        </div>
+                    </template>
+
+                    <!-- Fecho por decidir -->
+                    <template lwc:elseif={painelFecho}>
+                        <header class="painel__cab">
+                            <span class="painel__icone">
+                                <lightning-icon icon-name="utility:flag" size="small"></lightning-icon>
+                            </span>
+                            <div class="painel__titulos">
+                                <p class="painel__eyebrow">
+                                    <span class="rch-chip rch-chip--cinza">Última etapa</span>
+                                </p>
+                                <h3 class="painel__titulo">Fecho da oportunidade</h3>
+                                <p class="painel__objetivo">{etapaSel.objetivo}</p>
+                            </div>
+                        </header>
+                        <div class="fecho">
+                            <div class="rch-cartao opcao opcao--ganho">
+                                <div class="opcao__cab">
+                                    <span class="opcao__icone">
+                                        <lightning-icon icon-name="utility:ribbon" size="small"></lightning-icon>
+                                    </span>
+                                    <div>
+                                        <h4 class="opcao__titulo">Adjudicada</h4>
+                                        <p class="rch-nota">O cliente aceita a versão final.</p>
+                                    </div>
+                                </div>
+                                <ol class="opcao__passos">
+                                    <li>Na proposta, marque a versão final como <strong>Accepted</strong>.</li>
+                                    <li>A oportunidade fecha sozinha como <strong>Adjudicada</strong>.</li>
+                                    <li>O Cardex é criado com a vigência da proposta e enviado para SAP/POS.</li>
+                                </ol>
+                                <template lwc:if={temProposta}>
+                                    <p class="opcao__versao">Versão final: <strong>{resumoUltima}</strong></p>
+                                    <div class="acoes">
+                                        <button type="button" class="rch-botao rch-botao--grande" onclick={abrirProposta}>
+                                            Abrir a proposta
+                                            <lightning-icon icon-name="utility:new_window" size="xx-small" variant="inverse"></lightning-icon>
+                                        </button>
+                                    </div>
+                                </template>
+                                <template lwc:else>
+                                    <p class="rch-nota">Ainda não há proposta: crie-a com o Agente Recheio.</p>
+                                </template>
+                            </div>
+
+                            <div class="rch-cartao opcao opcao--perda">
+                                <div class="opcao__cab">
+                                    <span class="opcao__icone">
+                                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                                    </span>
+                                    <div>
+                                        <h4 class="opcao__titulo">Perdida</h4>
+                                        <p class="rch-nota">Registe porquê: é o que alimenta a análise de perdas.</p>
+                                    </div>
+                                </div>
+                                <lightning-record-edit-form record-id={recordId} object-api-name="Opportunity"
+                                    onsuccess={aoGuardar} onerror={aoErro}>
+                                    <lightning-messages></lightning-messages>
+                                    <div class="campos campos--uma">
+                                        <template for:each={camposPerda} for:item="c">
+                                            <div key={c.chave} class={c.classe}>
+                                                <div class="campo__cab">
+                                                    <span class={c.marcaClasse}>
+                                                        <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                                    </span>
+                                                    <span class="campo__rotulo">{c.rotulo}</span>
+                                                    <template lwc:if={c.obrigatorio}>
+                                                        <abbr class="campo__obrig" title="Obrigatório">*</abbr>
+                                                    </template>
+                                                </div>
+                                                <lightning-input-field field-name={c.api} variant="label-hidden"
+                                                    onchange={aoMudarCampo}></lightning-input-field>
+                                                <p class="campo__ajuda">{c.ajuda}</p>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </lightning-record-edit-form>
+                                <template lwc:if={avisoMotivo}>
+                                    <div class="aviso aviso--erro" role="alert">
+                                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                                        <p>Indique o motivo de perda antes de fechar.</p>
+                                    </div>
+                                </template>
+                                <div class="acoes">
+                                    <button type="button" class="rch-botao rch-botao--perigo rch-botao--grande"
+                                        onclick={fecharPerdida} disabled={aGuardar}>Fechar como perdida</button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Adjudicada -->
+                    <template lwc:elseif={painelGanha}>
+                        <div class="vitoria">
+                            <span class="vitoria__medalha">
+                                <lightning-icon icon-name="utility:ribbon" size="medium"></lightning-icon>
+                            </span>
+                            <p class="vitoria__eyebrow">Oportunidade adjudicada</p>
+                            <h3 class="vitoria__titulo">Cardex ganho</h3>
+                            <p class="vitoria__texto">{vitoria.texto}</p>
+                            <ul class="indicadores vitoria__numeros">
+                                <li class="indicador indicador--verde">
+                                    <span class="indicador__rotulo">Vigência do Cardex</span>
+                                    <span class="indicador__valor">{vitoria.vigencia}</span>
+                                </li>
+                                <li class="indicador indicador--verde">
+                                    <span class="indicador__rotulo">Valor anual</span>
+                                    <span class="indicador__valor">{vitoria.valor}</span>
+                                </li>
+                                <li class="indicador indicador--verde">
+                                    <span class="indicador__rotulo">Versão aceite</span>
+                                    <span class="indicador__valor">{vitoria.versao}</span>
+                                </li>
+                            </ul>
+                            <template lwc:if={temProposta}>
+                                <button type="button" class="rch-botao rch-botao--grande" onclick={abrirProposta}>
+                                    Abrir a proposta aceite
+                                    <lightning-icon icon-name="utility:new_window" size="xx-small" variant="inverse"></lightning-icon>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+
+                    <!-- Perdida -->
+                    <template lwc:elseif={painelPerdida}>
+                        <header class="painel__cab">
+                            <span class="painel__icone painel__icone--perda">
+                                <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                            </span>
+                            <div class="painel__titulos">
+                                <p class="painel__eyebrow"><span class="rch-chip rch-chip--vermelho">Fechada</span></p>
+                                <h3 class="painel__titulo">Oportunidade perdida</h3>
+                                <p class="painel__objetivo">Mantenha o motivo e o concorrente atualizados: alimentam a análise de perdas.
+                                    Para reabrir, escolha uma etapa no trilho.</p>
+                            </div>
+                        </header>
+                        <div class="rch-cartao formulario">
+                            <lightning-record-edit-form record-id={recordId} object-api-name="Opportunity"
+                                onsuccess={aoGuardar} onerror={aoErro}>
+                                <lightning-messages></lightning-messages>
+                                <div class="campos">
+                                    <template for:each={camposPerda} for:item="c">
+                                        <div key={c.chave} class={c.classe}>
+                                            <div class="campo__cab">
+                                                <span class={c.marcaClasse}>
+                                                    <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                                </span>
+                                                <span class="campo__rotulo">{c.rotulo}</span>
+                                            </div>
+                                            <lightning-input-field field-name={c.api} variant="label-hidden"
+                                                onchange={aoMudarCampo}></lightning-input-field>
+                                            <p class="campo__ajuda">{c.ajuda}</p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </lightning-record-edit-form>
+                            <div class="acoes">
+                                <button type="button" class="rch-botao rch-botao--grande" onclick={guardar} disabled={aGuardar}>
+                                    Guardar
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+            </template>
+
+            <template lwc:if={festa}>
+                <div class="confetes" aria-hidden="true">
+                    <template for:each={confetes} for:item="c">
+                        <span key={c.id} class="confete" style={c.estilo}></span>
+                    </template>
+                </div>
+            </template>
+        </template>
+        <template lwc:else>
+            <div class="rch-estado">Esta oportunidade não segue o processo comercial Recheio.</div>
+        </template>
+    </article>
+</template>

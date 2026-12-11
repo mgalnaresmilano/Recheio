@@ -7,12 +7,39 @@ import obterContexto from '@salesforce/apex/RecheioAgenteController.contexto';
 import executarAcao from '@salesforce/apex/RecheioAgenteController.executar';
 import LOGO_AGENTFORCE from '@salesforce/resourceUrl/RecheioAgentforce';
 import { mensagemErro } from 'c/recheioFormato';
-import { FONTES, MODOS, faixa, interpretar, responder, resultadoAcao, subtitulo } from 'c/recheioAgenteMotor';
+import {
+    FONTES,
+    MODOS,
+    enumerar,
+    faixa,
+    interpretar,
+    proximosPassos,
+    responder,
+    resultadoAcao,
+    seguimento,
+    subtitulo
+} from 'c/recheioAgenteMotor';
 
-export const PENSANDO_MS = 2600;
-const PENSANDO_CURTO_MS = 900;
+// O agente trabalha a um ritmo que se consegue ler em voz alta durante a demo.
+export const RITMO = 1.35;
+export const PENSANDO_MS = 3500;
+const PENSANDO_CURTO_MS = 1200;
 const TICK_MS = 100;
-const ESCRITA_TICKS = 14;
+const ESCRITA_TICKS = 19;
+const DISPOSICOES = ['lateral', 'painel', 'ficha'];
+const CLASE_CIFRA = { custo: 'opcion__custo', ganho: 'opcion__ganho', neutro: 'opcion__abaixo' };
+
+function duracao(paso) {
+    return Math.round((paso.duracao * RITMO) / TICK_MS) * TICK_MS;
+}
+
+function saudacao() {
+    const h = new Date().getHours();
+    if (h < 12) {
+        return 'Bom dia';
+    }
+    return h < 20 ? 'Boa tarde' : 'Boa noite';
+}
 
 export default class RecheioAgente extends NavigationMixin(LightningElement) {
     @api recordId;
@@ -36,6 +63,7 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
     connectedCallback() {
         this.refrescar().finally(() => {
             this.carregando = false;
+            this.arrancar();
         });
     }
 
@@ -83,7 +111,11 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
 
     get boasVindas() {
         const nome = this.nome;
-        return nome && this.modo === 'territorio' ? `Bom dia, ${nome}. ${this.config.boasVindas}` : this.config.boasVindas;
+        // Na ficha do painel, a saudação já está ao lado, no cabeçalho do dia.
+        if (!nome || this.modo !== 'territorio' || this.disposicao === 'ficha') {
+            return this.config.boasVindas;
+        }
+        return `${saudacao()}, ${nome}. ${this.config.boasVindas}`;
     }
 
     get indicadores() {
@@ -94,12 +126,17 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         return this.indicadores.length > 0;
     }
 
+    /** Num agente que abre sozinho, os próximos passos vão debaixo de cada resposta e não aqui. */
     get sugestoes() {
-        return this.config.sugestoes;
+        return this.config.inicio && !this.erro ? [] : this.config.sugestoes;
+    }
+
+    get haySugestoes() {
+        return this.sugestoes.length > 0;
     }
 
     get claseRaiz() {
-        return `agente agente--${this.disposicao === 'painel' ? 'painel' : 'lateral'}`;
+        return `agente agente--${DISPOSICOES.includes(this.disposicao) ? this.disposicao : 'lateral'}`;
     }
 
     // --- Estado do chat ---------------------------------------------------------------------
@@ -147,9 +184,11 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         const escrevendo = turno.fase === 'escrevendo';
         const listo = turno.fase === 'listo';
         const clavePasos = `${turno.id}-pasos`;
+        const expandida = Boolean(this.expandidas[clavePasos]);
+        const chavesFontes = [...new Set(r.pasos.map((p) => p.fonte).filter((f) => FONTES[f]))];
         let inicio = espera;
         const pasos = r.pasos.map((paso) => {
-            const fin = inicio + paso.duracao;
+            const fin = inicio + duracao(paso);
             let estado = 'pendiente';
             if (!trabalhando || turno.transcurridoMs >= fin) {
                 estado = 'hecho';
@@ -158,34 +197,48 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
             }
             inicio = fin;
             const fonte = FONTES[paso.fonte];
+            const detalhe = estado === 'pendiente' ? undefined : paso.detalhe;
             return {
                 id: `${turno.id}-${paso.id}`,
                 titulo: paso.titulo,
                 fonte: fonte ? fonte.rotulo : undefined,
+                detalhe,
+                temDetalhe: Boolean(detalhe),
                 hecho: estado === 'hecho',
                 enCurso: estado === 'en-curso',
                 clase: `paso paso--${estado}`
             };
         });
-        const fontes = [...new Set(r.pasos.map((p) => p.fonte).filter((f) => FONTES[f]))].map((f) => ({
+        const fontes = chavesFontes.map((f) => ({
             id: `${turno.id}-f-${f}`,
             rotulo: FONTES[f].rotulo,
             icone: FONTES[f].icone
         }));
-        const verPasos = (trabalhando && !pensando) || Boolean(this.expandidas[clavePasos]);
+        let titulo = r.titulo;
+        if (pensando) {
+            titulo = 'A pensar';
+        } else if (trabalhando) {
+            const atual = Math.min(pasos.filter((p) => p.hecho).length + 1, pasos.length);
+            titulo = `${turno.esAcao ? r.titulo : 'A analisar os dados'} · passo ${atual} de ${pasos.length}`;
+        }
+        const pensamentos = trabalhando || expandida ? this.pensamentos(turno, r, chavesFontes, pensando) : [];
+        const verPasos = (trabalhando && !pensando) || expandida;
         const ultimo = this.turnos.length && this.turnos[this.turnos.length - 1].id === turno.id;
         const accionable = listo && ultimo && !turno.cerrado;
         const texto = turno.texto !== undefined ? turno.texto : r.texto;
         const visivel = escrevendo ? texto.slice(0, turno.mostrados) : texto;
         const blocos = listo ? (turno.blocos || r.blocos || []).map((b, i) => this.vistaBloco(b, `${turno.id}-b${i}`)) : [];
         const ligacoes = listo ? turno.ligacoes || r.ligacoes || [] : [];
+        const hayConfirmacion = accionable && Boolean(r.acao) && !turno.semAcao;
+        const seguintes = accionable && !hayConfirmacion ? turno.seguintes || r.seguintes || [] : [];
         return {
             id: turno.id,
             clase: `mensaje mensaje--agente${turno.falhou ? ' mensaje--erro' : ''}`,
             claseLog: `log${trabalhando ? '' : ' log--cerrado'}`,
             trabalhando,
-            pensando,
-            titulo: r.titulo,
+            titulo,
+            pensamentos,
+            hayPensamentos: pensamentos.length > 0,
             hayPasos: r.pasos.length > 0,
             verPasos: verPasos && r.pasos.length > 0,
             pasos,
@@ -203,9 +256,42 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
             hayLigacoes: ligacoes.length > 0,
             opcoes: listo ? (r.opcoes || []).map((o) => this.vistaOpcion(o, accionable)) : [],
             hayOpciones: listo && (r.opcoes || []).length > 0,
-            hayConfirmacion: accionable && Boolean(r.acao) && !turno.semAcao,
-            etiquetaConfirmar: r.acao ? r.acao.confirmar : 'Sim'
+            hayConfirmacion,
+            etiquetaConfirmar: r.acao ? r.acao.confirmar : 'Sim',
+            seguintes: seguintes.map((s) => ({
+                ...s,
+                chave: `${turno.id}-s-${s.id}`,
+                clase: `sugerencia seguinte${s.recomendado ? ' seguinte--recomendado' : ''}`
+            })),
+            haySeguintes: seguintes.length > 0,
+            tituloSeguintes: seguintes.length === 1 ? 'Próximo passo' : 'Próximos passos'
         };
+    }
+
+    /** O raciocínio antes dos passos: o que o agente lê, o que percebeu do pedido e o plano. */
+    pensamentos(turno, r, chavesFontes, pensando) {
+        const linhas = [turno.esAcao ? 'A preparar a execução no Salesforce' : 'A ler os dados atuais no Salesforce', ...(r.raciocinio || [])];
+        if (r.pasos.length) {
+            const n = r.pasos.length;
+            linhas.push(`Plano: ${n} ${n === 1 ? 'passo' : 'passos'} em ${enumerar(chavesFontes.map((f) => FONTES[f].rotulo))}.`);
+        }
+        const fatia = turno.pensandoMs / linhas.length;
+        return linhas
+            .map((texto, i) => {
+                let estado = 'hecho';
+                if (pensando && turno.transcurridoMs < (i + 1) * fatia) {
+                    estado = turno.transcurridoMs >= i * fatia ? 'en-curso' : 'pendiente';
+                }
+                return {
+                    id: `${turno.id}-r${i}`,
+                    texto,
+                    estado,
+                    hecho: estado === 'hecho',
+                    enCurso: estado === 'en-curso',
+                    clase: `pensamento pensamento--${estado}`
+                };
+            })
+            .filter((p) => p.estado !== 'pendiente');
     }
 
     vistaBloco(b, id) {
@@ -241,10 +327,19 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
     }
 
     vistaOpcion(o, accionable) {
+        const cifras = o.cifras || [
+            { id: 'custo', texto: o.custoTexto, tom: 'custo' },
+            { id: 'abaixo', texto: o.abaixoTexto, tom: 'neutro' }
+        ];
         return {
             ...o,
             clase: `opcion${o.recomendada ? ' opcion--recomendada' : ''}`,
-            linhas: o.linhas.map((l) => ({ ...l, clase: `opcion__linha${l.mantem ? ' opcion__linha--mantem' : ''}` })),
+            linhas: o.linhas.map((l) => ({
+                ...l,
+                temDetalhe: Boolean(l.detalhe),
+                clase: `opcion__linha${l.mantem ? ' opcion__linha--mantem' : ''}`
+            })),
+            cifras: cifras.filter((c) => c.texto).map((c) => ({ ...c, clase: CLASE_CIFRA[c.tom] || CLASE_CIFRA.neutro })),
             etiquetaBoton: o.acao.confirmar,
             varianteBoton: o.recomendada ? 'brand' : 'neutral',
             mostrarBoton: accionable
@@ -257,6 +352,15 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         const s = this.sugestoes.find((x) => x.id === event.currentTarget.dataset.id);
         if (s) {
             this.enviar(s.texto);
+        }
+    }
+
+    manejarSeguinte(event) {
+        const turno = this.turnos[this.turnos.length - 1];
+        const seguintes = (turno && (turno.seguintes || (turno.respuesta && turno.respuesta.seguintes))) || [];
+        const s = seguintes.find((x) => x.id === event.currentTarget.dataset.id);
+        if (s) {
+            this.enviar(s.texto, { tipo: s.id });
         }
     }
 
@@ -324,7 +428,7 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         this.turnos = [];
         this.expandidas = {};
         this._pendiente = undefined;
-        this.refrescar();
+        this.refrescar().then(() => this.arrancar());
     }
 
     notificar(title, message, variant) {
@@ -339,12 +443,21 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         this.turnos = [...this.turnos, { id: `t${this._contador}-u`, rol: 'usuario', texto }];
     }
 
-    enviar(texto) {
+    /** Abre a conversa sem pedido do utilizador, nos agentes com um ponto de partida. */
+    arrancar() {
+        const inicio = this.config.inicio;
+        if (!inicio || !this.contexto || this.turnos.length) {
+            return;
+        }
+        this.lanzarTurno(undefined, () => Promise.resolve(responder({ tipo: inicio }, this.contexto, this.modo)));
+    }
+
+    enviar(texto, intencaoEscolhida) {
         if (this.agenteOcupado || !texto) {
             return;
         }
         this.agregarUsuario(texto);
-        const intencao = interpretar(texto, this.modo);
+        const intencao = intencaoEscolhida || interpretar(texto, this.modo);
         if (intencao.tipo === 'sim') {
             if (this._pendiente) {
                 this.ejecutar(this._pendiente);
@@ -359,7 +472,12 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
 
     ejecutar(acao) {
         this._pendiente = undefined;
-        const id = this.lanzarTurno({ titulo: acao.titulo, pasos: acao.pasos, texto: '', blocos: [], opcoes: [], ligacoes: [] });
+        const antes = this.contexto;
+        const id = this.lanzarTurno(
+            { titulo: acao.titulo, pasos: acao.pasos, raciocinio: acao.raciocinio, texto: '', blocos: [], opcoes: [], ligacoes: [] },
+            undefined,
+            true
+        );
         this.actualizarTurno(id, { esperando: true });
         executarAcao({
             modo: this.modo,
@@ -368,11 +486,21 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
             parametros: JSON.stringify(acao.parametros || {})
         })
             .then((r) => {
-                const res = resultadoAcao(acao, r);
+                const res = resultadoAcao(acao, r, this.recordId);
                 if (r && r.contexto) {
                     this.contexto = r.contexto;
                 }
-                this.actualizarTurno(id, { esperando: false, texto: res.texto, blocos: res.blocos, ligacoes: res.ligacoes, falhou: !res.ok });
+                const seg = res.ok
+                    ? seguimento(acao, antes, this.contexto, this.modo)
+                    : { texto: '', blocos: [], seguintes: proximosPassos(this.contexto) };
+                this.actualizarTurno(id, {
+                    esperando: false,
+                    texto: [res.texto, seg.texto].filter(Boolean).join('\n\n'),
+                    blocos: [...res.blocos, ...seg.blocos],
+                    ligacoes: res.ligacoes,
+                    seguintes: seg.seguintes,
+                    falhou: !res.ok
+                });
                 if (res.ok) {
                     this.refrescarPagina(r.registoId);
                     this.notificar(acao.titulo.replace(/^A /, '').replace(/^\w/, (c) => c.toUpperCase()), r.mensagem, 'success');
@@ -382,7 +510,12 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
             })
             .catch((e) => {
                 const mensagem = mensagemErro(e);
-                this.actualizarTurno(id, { esperando: false, texto: `Não consegui fazer isto: ${mensagem}`, falhou: true });
+                this.actualizarTurno(id, {
+                    esperando: false,
+                    texto: `Não consegui fazer isto: ${mensagem}`,
+                    seguintes: proximosPassos(this.contexto),
+                    falhou: true
+                });
                 this.notificar('O agente não conseguiu', mensagem, 'error');
             });
     }
@@ -395,13 +528,16 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         this.dispatchEvent(new RefreshEvent());
     }
 
-    /** Abre um turno do agente: «A pensar…», os passos, o texto a escrever-se e os blocos. */
-    lanzarTurno(respuesta, preparar) {
+    /** Abre um turno do agente: o raciocínio, os passos, o texto a escrever-se e os blocos. */
+    lanzarTurno(respuesta, preparar, esAcao = false) {
         this.cerrarAcciones();
         this._contador += 1;
         const id = `t${this._contador}-a`;
         const pensandoMs = respuesta && !respuesta.pasos.length ? PENSANDO_CURTO_MS : PENSANDO_MS;
-        this.turnos = [...this.turnos, { id, rol: 'agente', respuesta, fase: 'trabalhando', transcurridoMs: 0, pensandoMs, esperando: false, mostrados: 0 }];
+        this.turnos = [
+            ...this.turnos,
+            { id, rol: 'agente', respuesta, esAcao, fase: 'trabalhando', transcurridoMs: 0, pensandoMs, esperando: false, mostrados: 0 }
+        ];
         this._desplazar = true;
         if (preparar) {
             preparar()
@@ -453,13 +589,13 @@ export default class RecheioAgente extends NavigationMixin(LightningElement) {
         }
         let fin = turno.pensandoMs;
         for (const paso of r.pasos) {
-            fin += paso.duracao;
+            fin += duracao(paso);
             if (paso.esperaApex && turno.esperando && transcurrido >= fin) {
                 transcurrido = fin - TICK_MS;
                 break;
             }
         }
-        const total = turno.pensandoMs + r.pasos.reduce((s, p) => s + p.duracao, 0);
+        const total = turno.pensandoMs + r.pasos.reduce((s, p) => s + duracao(p), 0);
         if (transcurrido >= total && !turno.esperando) {
             this.actualizarTurno(turno.id, { transcurridoMs: total, fase: 'escrevendo', mostrados: 0 });
             this._desplazar = true;

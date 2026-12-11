@@ -114,6 +114,7 @@ g[role='button']:focus-visible {
     position: relative;
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
     gap: 1.5rem;
     justify-content: space-between;
     padding: 1.5rem 1.5rem 1.375rem;
@@ -138,9 +139,30 @@ g[role='button']:focus-visible {
     transform: rotate(-12deg);
 }
 
+.hero-coluna {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
 .hero-principal {
     position: relative;
-    flex: 1 1 420px;
+    min-width: 0;
+}
+
+.hero-agente {
+    position: relative;
+    display: grid;
+    flex: 1 1 26rem;
+    align-self: stretch;
+    min-width: 340px;
+}
+
+.hero-agente c-recheio-agente {
+    display: grid;
     min-width: 0;
 }
 
@@ -163,10 +185,13 @@ g[role='button']:focus-visible {
     opacity: 0.82;
 }
 
+/* width 0 + min-width 100%: os cartões ocupam a coluna sem a alargar; a largura vem do objetivo e dos filtros. */
 .hero-stats {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 0.625rem;
+    width: 0;
+    min-width: 100%;
     margin-top: 1.125rem;
 }
 
@@ -222,10 +247,9 @@ g[role='button']:focus-visible {
 .hero-lateral {
     position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    flex: 0 1 360px;
-    min-width: 280px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
 }
 
 .objetivo {
@@ -2635,25 +2659,6 @@ button.categoria:hover {
 
 /* ---------- atividade ---------- */
 
-.ao-vivo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    color: var(--rch-vermelho);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-
-.ao-vivo-ponto {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--rch-vermelho);
-    animation: pulsar 1.6s ease-in-out infinite;
-}
-
 .feed {
     list-style: none;
     margin: 0;
@@ -3357,18 +3362,6 @@ button.categoria:hover {
     }
 }
 
-@keyframes pulsar {
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
-    50% {
-        transform: scale(1.5);
-        opacity: 0.4;
-    }
-}
-
 @keyframes respirar {
     0%,
     100% {
@@ -3398,6 +3391,14 @@ button.categoria:hover {
     }
 }
 
+@media (max-width: 1100px) {
+    .hero-coluna,
+    .hero-agente {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+}
+
 @media (max-width: 760px) {
     .kpis {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3409,10 +3410,6 @@ button.categoria:hover {
 
     .hero-titulo {
         font-size: 1.45rem;
-    }
-
-    .hero-lateral {
-        flex-basis: 100%;
     }
 
     .agenda-item {

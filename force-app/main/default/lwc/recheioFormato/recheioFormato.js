@@ -55,8 +55,36 @@ export function pctSinal(v, casas = 1) {
     return `${sinal}${Math.abs(n).toLocaleString(LOCALE, { minimumFractionDigits: casas, maximumFractionDigits: casas })} %`;
 }
 
+/** +1 234,56 € ou −1 234,56 € */
+export function euroSinal(v) {
+    if (vazio(v)) {
+        return '—';
+    }
+    const n = Number(v);
+    const sinal = n > 0 ? '+' : n < 0 ? '−' : '';
+    return `${sinal}${euroFmt.format(Math.abs(n))}`;
+}
+
 export function numero(v) {
     return vazio(v) ? '—' : numeroFmt.format(Number(v));
+}
+
+/** Hoje, Amanhã, Ontem, Em 4 dias, Há 3 dias */
+export function relativo(dias) {
+    if (vazio(dias)) {
+        return '';
+    }
+    const n = Number(dias);
+    if (n === 0) {
+        return 'Hoje';
+    }
+    if (n === 1) {
+        return 'Amanhã';
+    }
+    if (n === -1) {
+        return 'Ontem';
+    }
+    return n > 0 ? `Em ${n} dias` : `Há ${-n} dias`;
 }
 
 function paraData(v) {

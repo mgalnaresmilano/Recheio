@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recheio_Signatario__c</fullName>
+    <inlineHelpText>Quem assina pela Recheio (DocuSign).</inlineHelpText>
+    <label>Signatário Recheio</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Signatário Recheio</relationshipLabel>
+    <relationshipName>Recheio_Contratos_Signatario</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

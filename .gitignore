@@ -8,3 +8,7 @@ __pycache__/
 data/sfdmu/*/source/
 data/sfdmu/*/target/
 data/sfdmu/*/reports/
+# Os resultados do Robot trazem o session id da org.
+robot/**/results/
+**/lwc/jsconfig.json
+.vscode/
